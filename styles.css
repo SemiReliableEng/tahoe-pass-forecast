@@ -1032,8 +1032,99 @@ a.status-badge:focus-visible {
   border-top: 2px solid var(--border-hairline);
 }
 
+.data-table tr.block-row-past {
+  background: var(--chart-past-tint);
+}
+
+.data-table tr.block-row-today {
+  background: var(--accent-r2-soft);
+}
+
+.data-table tr.block-row-today td:first-child {
+  box-shadow: inset 3px 0 0 var(--accent-r2);
+}
+
+.data-table tr.block-row-current {
+  background: var(--accent-r2-soft);
+}
+
+.data-table tr.block-row-current td:first-child {
+  box-shadow: inset 3px 0 0 var(--accent-r2);
+}
+
 .data-table tbody tr:hover {
   background: var(--bg-subtle);
+}
+
+.data-table tbody tr.block-row-today:hover,
+.data-table tbody tr.block-row-current:hover {
+  background: var(--accent-r2-soft);
+}
+
+.day-pill {
+  display: inline-block;
+  font-size: 0.66rem;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  margin-left: 6px;
+  vertical-align: middle;
+  background: var(--bg-inset);
+  color: var(--ink-secondary);
+}
+
+.day-pill-today {
+  background: var(--accent-r2-soft);
+  color: var(--accent-r2);
+}
+
+.day-pill-now {
+  background: var(--accent-r2);
+  color: #ffffff;
+}
+
+.obs-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.obs-chip-open {
+  background: var(--accent-clear-soft);
+  color: var(--accent-clear);
+}
+
+.obs-chip-r1 {
+  background: var(--accent-warn-soft);
+  color: var(--accent-warn);
+}
+
+.obs-chip-r2 {
+  background: var(--accent-r2-soft);
+  color: var(--accent-r2);
+}
+
+.obs-chip-closed {
+  background: var(--accent-closure-soft);
+  color: var(--accent-closure);
+}
+
+.obs-chip-acc {
+  background: var(--accent-accident-soft);
+  color: var(--accent-accident);
+}
+
+.obs-chip-muted {
+  background: var(--bg-inset);
+  color: var(--ink-muted);
+  font-weight: 600;
 }
 
 .prob-cell {
@@ -1085,6 +1176,10 @@ a.status-badge:focus-visible {
   overflow: hidden;
 }
 
+.day-card-today {
+  border-color: var(--accent-r2);
+}
+
 .day-card-header {
   display: flex;
   align-items: center;
@@ -1094,6 +1189,10 @@ a.status-badge:focus-visible {
   font-size: 0.78rem;
   font-weight: 700;
   color: var(--ink-primary);
+}
+
+.day-card-today .day-card-header {
+  background: var(--accent-r2-soft);
 }
 
 .day-card-cols {
@@ -1113,17 +1212,30 @@ a.status-badge:focus-visible {
   background: var(--bg-surface);
 }
 
+.day-card-past .day-card-row {
+  background: var(--chart-past-tint);
+}
+
+.day-card-row-current {
+  background: var(--accent-r2-soft) !important;
+  box-shadow: inset 3px 0 0 var(--accent-r2);
+}
+
 .day-row-time {
   font-family: var(--font-mono);
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--ink-primary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
 .day-row-wx {
   font-size: 0.75rem;
   color: var(--ink-muted);
-  margin-top: 1px;
+  margin-top: 2px;
 }
 
 .day-row-pills {

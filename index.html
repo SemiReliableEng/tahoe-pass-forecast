@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=cf4c9b24">
+  <link rel="stylesheet" href="./styles.css?v=f58c7073">
 </head>
 <body>
   <header class="site-header">
@@ -115,8 +115,15 @@
       <div class="panel">
         <div class="panel-header">
           <div>
-            <h2 class="panel-title">6-Hour Window Breakdown (PST)</h2>
-            <p class="panel-subtitle">Peak hourly probability, 6-hour forecast snowfall, mean summit temperature, and peak wind gusts.</p>
+            <h2 class="panel-title" id="blocks-title">Recent Observed &amp; 7-Day Breakdown (6h PST)</h2>
+            <p class="panel-subtitle" id="blocks-subtitle">Past 7 days (observed Caltrans status, SNOTEL/ASOS weather &amp; model hindcast) flowing into Today and the 7-day forecast.</p>
+          </div>
+          <div class="panel-actions">
+            <div class="segmented" id="blocks-range-picker" aria-label="Filter breakdown time range">
+              <button class="seg-btn active" data-range="all">All (14d)</button>
+              <button class="seg-btn" data-range="past">Past 7d</button>
+              <button class="seg-btn" data-range="future">Next 7d</button>
+            </div>
           </div>
         </div>
         <div class="table-scroll" id="blocks-table-wrap">
@@ -233,6 +240,6 @@
     </div>
   </footer>
 
-  <script type="module" src="./app.js?v=3819dc89"></script>
+  <script type="module" src="./app.js?v=0cbffd52"></script>
 </body>
 </html>

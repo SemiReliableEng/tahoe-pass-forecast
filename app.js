@@ -86,6 +86,7 @@ const state = {
   themeOverride: initialUrlState.themeOverride,
   outlookZoom: isMobileViewport() ? "48h" : "7d",
   userPickedZoom: false,
+  blocksRange: "all",
   replayTarget: "r2",
   replayLead: "0-24h",
 };
@@ -347,21 +348,8 @@ function corridorSummaryMetrics(route, c) {
 
 function renderHeaderMeta() {
   const updated = formatPstShort(state.latest.generated_at_utc);
-  const model = state.latest.model_version || "v1";
-  setHtml(
-    "header-meta",
-    `
-    <strong>Updated ${escapeHtml(updated)}</strong>
-    <span class="mono">${escapeHtml(model)}</span>
-  `
-  );
-  setHtml(
-    "mobile-meta-bar",
-    `
-    <span>Updated ${escapeHtml(updated)}</span>
-    <span class="mono">${escapeHtml(model)}</span>
-  `
-  );
+  setHtml("header-meta", `<span>Updated <strong>${escapeHtml(updated)}</strong></span>`);
+  setHtml("mobile-meta-bar", `<span>Updated <strong>${escapeHtml(updated)}</strong></span>`);
 }
 
 function renderMobilePassTabs() {
@@ -558,8 +546,8 @@ function renderOutlookDetail() {
   );
 
   renderOutlookChart(route, c);
-  renderBlocksTable(route, c.blocks_6h || []);
-  renderMobileBlocksList(route, c.blocks_6h || []);
+  renderBlocksTable(route, c);
+  renderMobileBlocksList(route, c);
   renderLiveBulletin(route, c);
 }
 
@@ -1149,7 +1137,10 @@ function renderOutlookChart(route, corridor) {
 }
 
 function renderProbCell(p, cls) {
-  const pct = Math.round((p || 0) * 100);
+  if (p == null || Number.isNaN(p)) {
+    return `<span class="prob-cell"><span class="mono" style="color:var(--ink-muted);">—</span></span>`;
+  }
+  const pct = Math.round(p * 100);
   return `
     <span class="prob-cell">
       <span class="mono">${pct}%</span>
@@ -1158,14 +1149,55 @@ function renderProbCell(p, cls) {
   `;
 }
 
-function renderBlocksTable(route, blocks) {
+function obsStatusChipHtml(b) {
+  if (b.period === "forecast") {
+    return `<span style="color:var(--ink-muted);">—</span>`;
+  }
+  const badge = b.observed_status;
+  if (!badge) {
+    return `<span class="obs-chip obs-chip-muted" title="No Caltrans bulletin archived for this window">No obs</span>`;
+  }
+  let cls = "obs-chip-acc";
+  if (badge === "OPEN") cls = "obs-chip-open";
+  else if (badge === "R-1") cls = "obs-chip-r1";
+  else if (badge === "R-2") cls = "obs-chip-r2";
+  else if (badge === "R-3" || badge === "AVY_CLOSED" || badge === "WX_CLOSED" || badge === "CLOSED") cls = "obs-chip-closed";
+  return `<span class="obs-chip ${cls}" title="${escapeHtml(badgeMeta(badge).label)}">${escapeHtml(shortActualLabel(badge))}</span>`;
+}
+
+function getFilteredBlocks(corridor) {
+  const past = corridor?.past_blocks_6h || [];
+  const currAndFuture = corridor?.blocks_6h || [];
+  const all = [...past, ...currAndFuture];
+  if (state.blocksRange === "past") {
+    return all.filter((b) => b.period === "past" || b.period === "current");
+  }
+  if (state.blocksRange === "future") {
+    return currAndFuture.filter((b) => b.period !== "past");
+  }
+  return all;
+}
+
+function syncBlocksRangeButtons() {
+  document.querySelectorAll("#blocks-range-picker .seg-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.range === state.blocksRange);
+  });
+}
+
+function renderBlocksTable(route, corridor) {
   const isSr88 = route === "SR-88";
+  const passName = corridor?.pass_name || ROUTE_DEFAULT_NAMES[route] || route;
+  setText("blocks-title", `${route} ${passName} — Recent Observed & 7-Day Breakdown (6h PST)`);
+  syncBlocksRangeButtons();
+
+  const blocks = getFilteredBlocks(corridor);
   setHtml(
     "blocks-thead",
     `
     <tr>
       <th>Day</th>
       <th>Window (PST)</th>
+      <th>Status</th>
       <th class="num">Snow</th>
       <th class="num">Temp</th>
       <th class="num">Peak Gust</th>
@@ -1182,10 +1214,18 @@ function renderBlocksTable(route, blocks) {
       .map((b) => {
         const newDay = b.day_label !== prevDay;
         prevDay = b.day_label;
+        const rowClasses = [];
+        if (newDay) rowClasses.push("day-divider");
+        if (b.period === "current") rowClasses.push("block-row-current");
+        else if (b.is_today) rowClasses.push("block-row-today");
+        else if (b.period === "past") rowClasses.push("block-row-past");
+        const dayBadge = newDay && b.is_today ? `<span class="day-pill day-pill-today">Today</span>` : "";
+        const nowBadge = b.period === "current" ? `<span class="day-pill day-pill-now">Now</span>` : "";
         return `
-        <tr class="${newDay ? "day-divider" : ""}">
-          <td><strong>${newDay ? escapeHtml(b.day_label) : ""}</strong></td>
-          <td class="mono">${escapeHtml(b.window_pst)}</td>
+        <tr class="${rowClasses.join(" ")}">
+          <td><strong>${newDay ? escapeHtml(b.day_label) : ""}</strong>${dayBadge}</td>
+          <td class="mono">${escapeHtml(b.window_pst)}${nowBadge}</td>
+          <td>${obsStatusChipHtml(b)}</td>
           <td class="num mono">${b.snow_in > 0 ? `${b.snow_in.toFixed(1)}"` : "—"}</td>
           <td class="num mono">${b.temp_f != null ? `${b.temp_f}°F` : "—"}</td>
           <td class="num mono">${b.gust_mph != null ? `${b.gust_mph} mph` : "—"}</td>
@@ -1202,15 +1242,21 @@ function renderBlocksTable(route, blocks) {
   );
 }
 
-function renderMobileBlocksList(route, blocks) {
+function renderMobileBlocksList(route, corridor) {
   const isSr88 = route === "SR-88";
+  const blocks = getFilteredBlocks(corridor);
   const groups = [];
   blocks.forEach((b) => {
     const last = groups[groups.length - 1];
     if (last && last.day === b.day_label) {
       last.rows.push(b);
     } else {
-      groups.push({ day: b.day_label, rows: [b] });
+      groups.push({
+        day: b.day_label,
+        isToday: Boolean(b.is_today),
+        isPastDay: b.period === "past" && !b.is_today,
+        rows: [b],
+      });
     }
   });
 
@@ -1221,9 +1267,9 @@ function renderMobileBlocksList(route, blocks) {
     groups
       .map(
         (g) => `
-      <div class="day-card">
+      <div class="day-card ${g.isToday ? "day-card-today" : g.isPastDay ? "day-card-past" : ""}">
         <div class="day-card-header">
-          <span>${escapeHtml(g.day)}</span>
+          <span>${escapeHtml(g.day)}${g.isToday ? `<span class="day-pill day-pill-today">Today</span>` : ""}</span>
           <span class="day-card-cols">${colHint}</span>
         </div>
         ${g.rows
@@ -1231,10 +1277,12 @@ function renderMobileBlocksList(route, blocks) {
             const snowStr = b.snow_in > 0 ? `${b.snow_in.toFixed(1)}" snow` : "Dry";
             const tempStr = b.temp_f != null ? `${b.temp_f}°F` : "—";
             const gustStr = b.gust_mph != null ? `${b.gust_mph} mph` : "—";
+            const statusInline = b.period !== "forecast" ? obsStatusChipHtml(b) : "";
+            const nowInline = b.period === "current" ? `<span class="day-pill day-pill-now">Now</span>` : "";
             return `
-            <div class="day-card-row">
+            <div class="day-card-row ${b.period === "current" ? "day-card-row-current" : ""}">
               <div>
-                <div class="day-row-time">${escapeHtml(b.window_pst)}</div>
+                <div class="day-row-time"><span>${escapeHtml(b.window_pst)}</span>${nowInline}${statusInline}</div>
                 <div class="day-row-wx">${snowStr} · ${tempStr} · ${gustStr}</div>
               </div>
               <div class="day-row-pills">
@@ -1741,6 +1789,21 @@ function bindEvents() {
       if (state.latest) {
         const c = state.latest.corridors[state.selectedRoute];
         if (c) renderOutlookChart(state.selectedRoute, c);
+      }
+    });
+  });
+
+  document.querySelectorAll("#blocks-range-picker .seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const next = btn.dataset.range;
+      state.blocksRange = next === "past" || next === "future" ? next : "all";
+      syncBlocksRangeButtons();
+      if (state.latest) {
+        const c = state.latest.corridors[state.selectedRoute];
+        if (c) {
+          renderBlocksTable(state.selectedRoute, c);
+          renderMobileBlocksList(state.selectedRoute, c);
+        }
       }
     });
   });
