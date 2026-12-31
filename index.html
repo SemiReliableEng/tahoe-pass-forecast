@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sierra Pass Outlook — I-80, US-50 &amp; SR-88 Winter Chain Control &amp; Closure Forecasts</title>
+  <meta name="description" content="Probabilistic 7-day winter chain control (R-2+) and weather/avalanche closure forecasts for Donner Pass (I-80), Echo Summit (US-50), and Carson Spur &amp; Pass (SR-88), with live going-forward verification against Caltrans road conditions.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f1e2e'/%3E%3Cpath d='M5 24l7-13 5 8 4-6 6 11H5z' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#outlook" id="brand-home">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 19l6-11 4 7 3-5 5 9H3z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Sierra Pass Outlook</div>
+          <div class="brand-sub">I-80 · US-50 · SR-88</div>
+        </div>
+      </a>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Primary views">
+        <button id="tab-outlook" class="nav-tab" role="tab" aria-selected="true" aria-controls="view-outlook">
+          7-Day Outlook
+        </button>
+        <button id="tab-verification" class="nav-tab" role="tab" aria-selected="false" aria-controls="view-verification">
+          Predictions vs. Actuals
+        </button>
+      </nav>
+
+      <div class="header-meta" id="header-meta">
+        <span>Loading latest run…</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="loading-state" class="loading-state">Loading live Sierra pass conditions and 7-day forecasts…</div>
+    <div id="error-state" class="error-state" hidden></div>
+
+    <!-- VIEW 1: 7-DAY OUTLOOK -->
+    <section id="view-outlook" class="view-section" hidden>
+      <div class="page-intro">
+        <div>
+          <h1>7-Day Sierra Pass Risk Outlook</h1>
+          <p>
+            Probabilistic forecasts for <strong>R-2+ chain control</strong> and <strong>non-accident weather/avalanche closures</strong>
+            trained on 16 winters of Caltrans road bulletins, NRCS SNOTEL snowpack, and NOAA GHCNh wind gusts, scored against live 7-day NWS grid forecasts.
+          </p>
+        </div>
+      </div>
+
+      <div id="corridor-cards" class="corridor-grid" aria-label="Pass corridors"></div>
+
+      <div class="panel" id="outlook-detail-panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title" id="detail-title">I-80 Donner Summit</h2>
+            <p class="panel-subtitle" id="detail-subtitle"></p>
+          </div>
+          <div class="chart-legend" id="outlook-chart-legend"></div>
+        </div>
+
+        <div id="best-windows-strip" class="windows-strip"></div>
+
+        <div class="chart-wrap">
+          <svg id="outlook-chart" class="chart-svg" viewBox="0 0 960 310" role="img" aria-label="7-day hourly pass restriction probability chart"></svg>
+          <div id="outlook-tooltip" class="chart-tooltip"></div>
+        </div>
+
+        <details class="bulletin-details" id="live-bulletin-details">
+          <summary>Current Caltrans Checkpoints, CHIN Bulletin &amp; Active NWS Alerts</summary>
+          <div class="bulletin-grid" id="live-bulletin-body"></div>
+        </details>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">6-Hour Window Breakdown (PST)</h2>
+            <p class="panel-subtitle">Peak hourly probability, 6-hour forecast snowfall, mean summit temperature, and peak wind gusts.</p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="blocks-table">
+            <thead id="blocks-thead"></thead>
+            <tbody id="blocks-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: PREDICTIONS VS ACTUALS -->
+    <section id="view-verification" class="view-section" hidden>
+      <div class="page-intro">
+        <div>
+          <h1>Predictions vs. Actuals</h1>
+          <p>
+            Immutable forecast snapshots are logged twice daily before storms arrive and graded every 2 hours against live Caltrans road conditions.
+            Traffic-accident closures are tagged separately and excluded from weather closure scoring.
+          </p>
+        </div>
+        <div class="segmented" id="verif-corridor-picker" aria-label="Select corridor for verification">
+          <button class="seg-btn active" data-route="I-80">I-80 Donner</button>
+          <button class="seg-btn" data-route="US-50">US-50 Echo</button>
+          <button class="seg-btn" data-route="SR-88">SR-88 Carson</button>
+        </div>
+      </div>
+
+      <div id="verif-early-banner" class="info-banner" hidden></div>
+
+      <div class="kpi-strip" id="verif-kpis"></div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title" id="replay-title">Storm Replay: Predicted Probability vs. Observed Road State</h2>
+            <p class="panel-subtitle">Background bands show actual Caltrans status; lines show what was predicted ahead of time.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <div class="segmented" id="replay-target-picker">
+              <button class="seg-btn active" data-target="r2">R-2+ Chain Control</button>
+              <button class="seg-btn" data-target="wx">Wx/Avy Closure</button>
+            </div>
+            <div class="segmented" id="replay-lead-picker">
+              <button class="seg-btn active" data-lead="0-24h">0–24h Lead</button>
+              <button class="seg-btn" data-lead="24-72h">1–3d Lead</button>
+              <button class="seg-btn" data-lead="72-120h">3–5d Lead</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-legend" style="margin-bottom:12px;" id="replay-legend"></div>
+
+        <div class="chart-wrap">
+          <svg id="replay-chart" class="chart-svg" viewBox="0 0 960 280" role="img" aria-label="Predictions versus actual road status replay chart"></svg>
+          <div id="replay-tooltip" class="chart-tooltip"></div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Live Scorecard by Forecast Lead Time</h2>
+              <p class="panel-subtitle">Going-forward accuracy across all logged forecast snapshots.</p>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="lead-score-table">
+              <thead>
+                <tr>
+                  <th>Lead Window</th>
+                  <th class="num">Hours</th>
+                  <th class="num">Obs R-2+</th>
+                  <th class="num">Mean Pred</th>
+                  <th class="num">Brier</th>
+                  <th class="num">ROC-AUC</th>
+                </tr>
+              </thead>
+              <tbody id="lead-score-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">15-Winter Out-of-Sample Calibration</h2>
+              <p class="panel-subtitle" id="cal-subtitle">Leave-One-Winter-Out benchmark (2011–12 through 2025–26, unseen winters).</p>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <svg id="calibration-chart" class="chart-svg" viewBox="0 0 460 250" role="img" aria-label="Out-of-sample reliability calibration curve"></svg>
+          </div>
+          <div id="lowo-summary-strip" style="margin-top:10px; font-size:0.8rem; color:var(--ink-secondary);"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Data Sources:</strong> Live road conditions &amp; CHIN bulletins from Caltrans District 3 &amp; 10; 7-day grid forecasts &amp; alerts from NWS Sacramento (STO) and Reno (REV); historical training from 16 winters of <code>tahoeroads</code> archives, USDA NRCS SNOTEL, and NOAA GHCNh ASOS.
+      </div>
+      <div>
+        Experimental probabilistic forecast — always verify live conditions on <a href="https://quickmap.dot.ca.gov/" target="_blank" rel="noopener">Caltrans QuickMap</a> before traveling.
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
