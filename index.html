@@ -3,20 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
   <title>Sierra Pass Outlook — I-80, US-50 &amp; SR-88 Winter Chain Control &amp; Closure Forecasts</title>
   <meta name="description" content="Probabilistic 7-day winter chain control (R-2+) and weather/avalanche closure forecasts for Donner Pass (I-80), Echo Summit (US-50), and Carson Spur &amp; Pass (SR-88), with live going-forward verification against Caltrans road conditions.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f1e2e'/%3E%3Cpath d='M5 24l7-13 5 8 4-6 6 11H5z' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=d11a4d76">
+  <link rel="stylesheet" href="./styles.css?v=882682a9">
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="#outlook" id="brand-home">
+      <a class="brand" href="?pass=i80" id="brand-home">
         <div class="brand-mark" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 19l6-11 4 7 3-5 5 9H3z"/>
           </svg>
         </div>
@@ -28,10 +29,10 @@
 
       <nav class="nav-tabs" role="tablist" aria-label="Primary views">
         <button id="tab-outlook" class="nav-tab" role="tab" aria-selected="true" aria-controls="view-outlook">
-          7-Day Outlook
+          <span class="tab-full">7-Day Outlook</span><span class="tab-short">Outlook</span>
         </button>
         <button id="tab-verification" class="nav-tab" role="tab" aria-selected="false" aria-controls="view-verification">
-          Predictions vs. Actuals
+          <span class="tab-full">Predictions vs. Actuals</span><span class="tab-short">Verify</span>
         </button>
       </nav>
 
@@ -40,6 +41,12 @@
       </div>
     </div>
   </header>
+
+  <div class="mobile-meta-bar">
+    <div class="container mobile-meta-inner" id="mobile-meta-bar">
+      <span>Loading latest run…</span>
+    </div>
+  </div>
 
   <main class="container">
     <div id="loading-state" class="loading-state">Loading live Sierra pass conditions and 7-day forecasts…</div>
@@ -57,6 +64,11 @@
         </div>
       </div>
 
+      <!-- Mobile Option 2: Segmented Pass Switcher + Focused Hero Card -->
+      <div id="mobile-pass-tabs" class="mobile-pass-tabs" role="tablist" aria-label="Select Sierra pass"></div>
+      <div id="mobile-hero-card" class="mobile-hero-card"></div>
+
+      <!-- Desktop: 3-Column Corridor Cards -->
       <div id="corridor-cards" class="corridor-grid" aria-label="Pass corridors"></div>
 
       <div class="panel" id="outlook-detail-panel">
@@ -65,11 +77,26 @@
             <h2 class="panel-title" id="detail-title">I-80 Donner Summit</h2>
             <p class="panel-subtitle" id="detail-subtitle"></p>
           </div>
-          <div class="chart-legend" id="outlook-chart-legend"></div>
+          <div class="panel-actions">
+            <div class="segmented" id="outlook-zoom-picker" aria-label="Chart time range">
+              <button class="seg-btn" data-zoom="48h">48h</button>
+              <button class="seg-btn active" data-zoom="7d">7-Day</button>
+            </div>
+            <button id="copy-pass-link" class="copy-link-btn" type="button" title="Copy direct link to this pass">
+              <span id="copy-pass-label">Share Pass</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="chart-legend" id="outlook-chart-legend"></div>
+
+        <!-- Touch-friendly readout strip pinned above chart on mobile -->
+        <div id="outlook-readout" class="chart-readout" aria-live="polite">
+          <span>Tap or drag across chart to inspect hours</span>
         </div>
 
         <div class="chart-wrap">
-          <svg id="outlook-chart" class="chart-svg" viewBox="0 0 960 330" role="img" aria-label="7-day hourly pass restriction probability chart"></svg>
+          <svg id="outlook-chart" class="chart-svg" viewBox="0 0 960 342" role="img" aria-label="Hourly pass restriction probability chart"></svg>
           <div id="outlook-tooltip" class="chart-tooltip"></div>
         </div>
 
@@ -86,12 +113,13 @@
             <p class="panel-subtitle">Peak hourly probability, 6-hour forecast snowfall, mean summit temperature, and peak wind gusts.</p>
           </div>
         </div>
-        <div class="table-scroll">
+        <div class="table-scroll" id="blocks-table-wrap">
           <table class="data-table" id="blocks-table">
             <thead id="blocks-thead"></thead>
             <tbody id="blocks-tbody"></tbody>
           </table>
         </div>
+        <div class="mobile-blocks-list" id="mobile-blocks-list"></div>
       </div>
     </section>
 
@@ -122,20 +150,24 @@
             <h2 class="panel-title" id="replay-title">Storm Replay: Predicted Probability vs. Observed Road State</h2>
             <p class="panel-subtitle">Background bands show actual Caltrans status; lines show what was predicted ahead of time.</p>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <div class="panel-actions">
             <div class="segmented" id="replay-target-picker">
-              <button class="seg-btn active" data-target="r2">R-2+ Chain Control</button>
-              <button class="seg-btn" data-target="wx">Wx/Avy Closure</button>
+              <button class="seg-btn active" data-target="r2">R-2+ Chains</button>
+              <button class="seg-btn" data-target="wx">Wx/Avy Cls</button>
             </div>
             <div class="segmented" id="replay-lead-picker">
-              <button class="seg-btn active" data-lead="0-24h">0–24h Lead</button>
-              <button class="seg-btn" data-lead="24-72h">1–3d Lead</button>
-              <button class="seg-btn" data-lead="72-120h">3–5d Lead</button>
+              <button class="seg-btn active" data-lead="0-24h">0–24h</button>
+              <button class="seg-btn" data-lead="24-72h">1–3d</button>
+              <button class="seg-btn" data-lead="72-120h">3–5d</button>
             </div>
           </div>
         </div>
 
-        <div class="chart-legend" style="margin-bottom:12px;" id="replay-legend"></div>
+        <div class="chart-legend" id="replay-legend"></div>
+
+        <div id="replay-readout" class="chart-readout" aria-live="polite">
+          <span>Tap or drag across replay chart to inspect hours</span>
+        </div>
 
         <div class="chart-wrap">
           <svg id="replay-chart" class="chart-svg" viewBox="0 0 960 280" role="img" aria-label="Predictions versus actual road status replay chart"></svg>
@@ -195,6 +227,6 @@
     </div>
   </footer>
 
-  <script type="module" src="./app.js?v=79977279"></script>
+  <script type="module" src="./app.js?v=9535f7fe"></script>
 </body>
 </html>

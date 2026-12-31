@@ -2,18 +2,90 @@
 
 const ROUTES = ["I-80", "US-50", "SR-88"];
 
+const ROUTE_TO_SLUG = {
+  "I-80": "i80",
+  "US-50": "us50",
+  "SR-88": "sr88",
+};
+
+const ROUTE_DEFAULT_NAMES = {
+  "I-80": "Donner Summit",
+  "US-50": "Echo Summit",
+  "SR-88": "Carson Spur & Pass",
+};
+
 const CALTRANS_ROAD_URLS = {
   "I-80": "https://roads.dot.ca.gov/roadscell.php?roadnumber=80",
   "US-50": "https://roads.dot.ca.gov/roadscell.php?roadnumber=50",
   "SR-88": "https://roads.dot.ca.gov/roadscell.php?roadnumber=88",
 };
 
+const mobileMediaQuery =
+  typeof window !== "undefined" && window.matchMedia
+    ? window.matchMedia("(max-width: 680px)")
+    : null;
+
+function isMobileViewport() {
+  return mobileMediaQuery ? mobileMediaQuery.matches : false;
+}
+
+function parseRouteParam(raw) {
+  if (!raw) return null;
+  const key = String(raw).trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (key === "i80" || key === "80" || key === "donner" || key === "donnerpass" || key === "donnersummit") {
+    return "I-80";
+  }
+  if (key === "us50" || key === "50" || key === "echo" || key === "echopass" || key === "echosummit") {
+    return "US-50";
+  }
+  if (key === "sr88" || key === "ca88" || key === "88" || key === "carson" || key === "carsonpass" || key === "carsonspur") {
+    return "SR-88";
+  }
+  return null;
+}
+
+function readUrlState() {
+  const params = new URLSearchParams(window.location.search);
+  const hashClean = (window.location.hash || "").replace(/^#/, "").trim();
+
+  const route =
+    parseRouteParam(params.get("pass")) ||
+    parseRouteParam(params.get("route")) ||
+    parseRouteParam(hashClean) ||
+    "I-80";
+
+  const viewParam = (params.get("view") || "").trim().toLowerCase();
+  const activeTab =
+    viewParam === "verification" || viewParam === "verify" || hashClean.toLowerCase() === "verification"
+      ? "verification"
+      : "outlook";
+
+  const themeParam = (params.get("theme") || "").trim().toLowerCase();
+  const themeOverride = themeParam === "dark" || themeParam === "light" ? themeParam : null;
+
+  return { route, activeTab, themeOverride };
+}
+
+function applyThemeOverride(themeOverride) {
+  if (themeOverride === "dark" || themeOverride === "light") {
+    document.documentElement.setAttribute("data-theme", themeOverride);
+  } else {
+    document.documentElement.removeAttribute("data-theme");
+  }
+}
+
+const initialUrlState = readUrlState();
+applyThemeOverride(initialUrlState.themeOverride);
+
 const state = {
   latest: null,
   verification: null,
-  activeTab: "outlook",
-  selectedRoute: "I-80",
-  verifRoute: "I-80",
+  activeTab: initialUrlState.activeTab,
+  selectedRoute: initialUrlState.route,
+  verifRoute: initialUrlState.route,
+  themeOverride: initialUrlState.themeOverride,
+  outlookZoom: isMobileViewport() ? "48h" : "7d",
+  userPickedZoom: false,
   replayTarget: "r2",
   replayLead: "0-24h",
 };
@@ -25,15 +97,31 @@ const fmtNum = (v, d = 3) => (v == null || Number.isNaN(v) ? "—" : Number(v).t
 function formatPstShort(iso) {
   if (!iso) return "—";
   const d = new Date(iso);
+  return (
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Los_Angeles",
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    }).format(d) + " PST"
+  );
+}
+
+function formatPstCompact(iso) {
+  if (!iso) return "—";
+  const d = new Date(iso);
   return new Intl.DateTimeFormat("en-US", {
     timeZone: "America/Los_Angeles",
     weekday: "short",
-    month: "short",
-    day: "numeric",
     hour: "numeric",
-    minute: "2-digit",
     hour12: true,
-  }).format(d) + " PST";
+  })
+    .format(d)
+    .replace(" AM", "a")
+    .replace(" PM", "p");
 }
 
 function formatPstAxis(iso, includeHour = false) {
@@ -51,14 +139,23 @@ function formatPstAxis(iso, includeHour = false) {
   return new Intl.DateTimeFormat("en-US", opts).format(d);
 }
 
+function formatPstWeekday(iso) {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Los_Angeles",
+    weekday: "short",
+  }).format(new Date(iso));
+}
+
 function getPstHour(iso) {
-  return Number(
-    new Intl.DateTimeFormat("en-US", {
-      timeZone: "America/Los_Angeles",
-      hour: "numeric",
-      hour12: false,
-    }).format(new Date(iso))
-  ) % 24;
+  return (
+    Number(
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Los_Angeles",
+        hour: "numeric",
+        hour12: false,
+      }).format(new Date(iso))
+    ) % 24
+  );
 }
 
 function badgeMeta(badge) {
@@ -84,6 +181,26 @@ function badgeMeta(badge) {
   }
 }
 
+function actualStatusColor(badge) {
+  switch (badge) {
+    case "OPEN":
+      return { solid: "var(--accent-clear)", wash: null };
+    case "R-1":
+      return { solid: "var(--accent-warn)", wash: "var(--chart-wash-r1)" };
+    case "R-2":
+    case "R-3":
+      return { solid: "var(--accent-r2)", wash: "var(--chart-wash-r2)" };
+    case "AVY_CLOSED":
+    case "WX_CLOSED":
+    case "CLOSED":
+      return { solid: "var(--accent-closure)", wash: "var(--chart-wash-closed)" };
+    case "ACCIDENT_CLOSED":
+      return { solid: "var(--accent-accident)", wash: "var(--chart-wash-acc)" };
+    default:
+      return null;
+  }
+}
+
 function escapeHtml(s) {
   return String(s ?? "")
     .replaceAll("&", "&amp;")
@@ -104,61 +221,212 @@ function setText(id, text) {
   return el;
 }
 
-function setTab(tab) {
-  state.activeTab = tab;
+function syncUrlAndTitle() {
+  const route = state.activeTab === "verification" ? state.verifRoute : state.selectedRoute;
+  const slug = ROUTE_TO_SLUG[route] || "i80";
+  const params = new URLSearchParams();
+  params.set("pass", slug);
+  if (state.activeTab === "verification") {
+    params.set("view", "verification");
+  }
+  if (state.themeOverride) {
+    params.set("theme", state.themeOverride);
+  }
+  const nextUrl = `${window.location.pathname}?${params.toString()}`;
+  const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+  if (nextUrl !== currentUrl) {
+    window.history.replaceState(null, "", nextUrl);
+  }
+
+  const brand = document.getElementById("brand-home");
+  if (brand) {
+    brand.setAttribute("href", `?pass=${slug}`);
+  }
+
+  const passName = state.latest?.corridors?.[route]?.pass_name || ROUTE_DEFAULT_NAMES[route] || route;
+  const suffix = state.activeTab === "verification" ? " · Verification" : "";
+  document.title = `${route} ${passName}${suffix} — Sierra Pass Outlook`;
+}
+
+function syncVerifCorridorButtons() {
+  document.querySelectorAll("#verif-corridor-picker .seg-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.route === state.verifRoute);
+  });
+}
+
+function syncZoomButtons() {
+  document.querySelectorAll("#outlook-zoom-picker .seg-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.zoom === state.outlookZoom);
+  });
+}
+
+function selectCorridor(route, { updateUrl = true } = {}) {
+  if (!ROUTES.includes(route)) return;
+  state.selectedRoute = route;
+  state.verifRoute = route;
+  syncVerifCorridorButtons();
+  if (updateUrl) {
+    syncUrlAndTitle();
+  }
+  if (state.latest) {
+    renderCorridorCards();
+    renderMobilePassTabs();
+    renderMobileHeroCard();
+    renderOutlookDetail();
+  }
+  if (state.activeTab === "verification" && state.verification) {
+    renderVerificationView();
+  }
+}
+
+function setTab(tab, { updateUrl = true } = {}) {
+  state.activeTab = tab === "verification" ? "verification" : "outlook";
   const tabOut = document.getElementById("tab-outlook");
   const tabVer = document.getElementById("tab-verification");
   const viewOut = document.getElementById("view-outlook");
   const viewVer = document.getElementById("view-verification");
-  if (tabOut) tabOut.setAttribute("aria-selected", tab === "outlook" ? "true" : "false");
-  if (tabVer) tabVer.setAttribute("aria-selected", tab === "verification" ? "true" : "false");
-  if (viewOut) viewOut.hidden = tab !== "outlook";
-  if (viewVer) viewVer.hidden = tab !== "verification";
-  if (tab === "verification") {
-    renderVerificationView();
+  if (tabOut) tabOut.setAttribute("aria-selected", state.activeTab === "outlook" ? "true" : "false");
+  if (tabVer) tabVer.setAttribute("aria-selected", state.activeTab === "verification" ? "true" : "false");
+  if (viewOut) viewOut.hidden = state.activeTab !== "outlook";
+  if (viewVer) viewVer.hidden = state.activeTab !== "verification";
+
+  if (updateUrl) {
+    syncUrlAndTitle();
   }
+  if (state.activeTab === "verification") {
+    syncVerifCorridorButtons();
+    renderVerificationView();
+  } else if (state.latest) {
+    renderOutlookDetail();
+  }
+}
+
+function corridorSummaryMetrics(route, c) {
+  const nowIso = state.latest.generated_at_utc;
+  const future24 = (c.hourly || []).filter((h) => h.t >= nowIso && (h.lh ?? 0) <= 36);
+  const slice = future24.length ? future24 : (c.hourly || []).slice(0, 24);
+  const peakR2 = slice.length ? Math.max(...slice.map((h) => h.p_r2 || 0)) : 0;
+  const peakWx = slice.length ? Math.max(...slice.map((h) => h.p_wx || 0)) : 0;
+  const totalSnowIn = (c.hourly || []).reduce((acc, h) => acc + (h.sn_cm || 0), 0) / 2.54;
+
+  const alertsHtml = (c.active_alerts || [])
+    .slice(0, 3)
+    .map((a) => {
+      const isAdv = /advisory|watch/i.test(a.event);
+      return `<span class="alert-tag ${isAdv ? "advisory" : ""}">${escapeHtml(a.event)}</span>`;
+    })
+    .join("");
+
+  let sr88Note = "";
+  if (route === "SR-88" && (c.live_status?.carson_spur_closed || c.live_status?.carson_pass_closed)) {
+    const parts = [];
+    if (c.live_status.carson_spur_closed) parts.push("Spur Closed");
+    if (c.live_status.carson_pass_closed) parts.push("Pass Closed");
+    sr88Note = `<span class="alert-tag">${parts.join(" · ")}</span>`;
+  }
+
+  return { peakR2, peakWx, totalSnowIn, alertsHtml, sr88Note };
 }
 
 /* ---------- VIEW 1: 7-DAY OUTLOOK ---------- */
 
 function renderHeaderMeta() {
-  const el = document.getElementById("header-meta");
-  el.innerHTML = `
-    <strong>Updated ${escapeHtml(formatPstShort(state.latest.generated_at_utc))}</strong>
-    <span class="mono">${escapeHtml(state.latest.model_version || "v1")}</span>
+  const updated = formatPstShort(state.latest.generated_at_utc);
+  const model = state.latest.model_version || "v1";
+  setHtml(
+    "header-meta",
+    `
+    <strong>Updated ${escapeHtml(updated)}</strong>
+    <span class="mono">${escapeHtml(model)}</span>
+  `
+  );
+  setHtml(
+    "mobile-meta-bar",
+    `
+    <span>Updated ${escapeHtml(updated)}</span>
+    <span class="mono">${escapeHtml(model)}</span>
+  `
+  );
+}
+
+function renderMobilePassTabs() {
+  const wrap = document.getElementById("mobile-pass-tabs");
+  if (!wrap || !state.latest) return;
+
+  wrap.innerHTML = ROUTES.map((route) => {
+    const c = state.latest.corridors[route];
+    if (!c) return "";
+    const badge = c.live_status?.badge;
+    const dotColor = actualStatusColor(badge)?.solid || "var(--accent-accident)";
+    const isActive = state.selectedRoute === route;
+    return `
+      <button
+        type="button"
+        class="mobile-pass-tab ${isActive ? "active" : ""}"
+        role="tab"
+        aria-selected="${isActive ? "true" : "false"}"
+        data-route="${route}"
+      >
+        <span class="status-dot" style="background:${dotColor}" aria-hidden="true"></span>
+        <span>${route}</span>
+      </button>
+    `;
+  }).join("");
+
+  wrap.querySelectorAll(".mobile-pass-tab").forEach((btn) => {
+    btn.addEventListener("click", () => selectCorridor(btn.dataset.route));
+  });
+}
+
+function renderMobileHeroCard() {
+  const wrap = document.getElementById("mobile-hero-card");
+  if (!wrap || !state.latest) return;
+  const route = state.selectedRoute;
+  const c = state.latest.corridors[route];
+  if (!c) return;
+
+  const bm = badgeMeta(c.live_status?.badge);
+  const caltransUrl = CALTRANS_ROAD_URLS[route] || "https://roads.dot.ca.gov/";
+  const { peakR2, peakWx, totalSnowIn, alertsHtml, sr88Note } = corridorSummaryMetrics(route, c);
+
+  wrap.innerHTML = `
+    <div class="card-top">
+      <div>
+        <div class="route-code">${route} <span class="pass-elev">${Number(c.elevation_ft).toLocaleString()} ft</span></div>
+        <div class="pass-name">${escapeHtml(c.pass_name)}</div>
+      </div>
+      <a class="status-badge ${bm.cls}" href="${caltransUrl}" target="_blank" rel="noopener noreferrer" title="View official live Caltrans road conditions for ${route}">
+        ${bm.label}<span class="status-ext-arrow" aria-hidden="true">↗</span>
+      </a>
+    </div>
+    ${alertsHtml || sr88Note ? `<div class="alert-strip" style="margin-top:10px;">${sr88Note}${alertsHtml}</div>` : ""}
+    <div class="card-metrics" style="margin-top:10px;">
+      <div class="metric-mini">
+        <span class="metric-mini-label">Next 24h R-2+</span>
+        <span class="metric-mini-value ${peakR2 >= 0.5 ? "high-r2" : ""}">${fmtPct(peakR2)}</span>
+      </div>
+      <div class="metric-mini">
+        <span class="metric-mini-label">Next 24h Closure</span>
+        <span class="metric-mini-value ${peakWx >= 0.25 ? "high-cls" : ""}">${fmtPct(peakWx)}</span>
+      </div>
+      <div class="metric-mini">
+        <span class="metric-mini-label">7-Day Snow</span>
+        <span class="metric-mini-value">${totalSnowIn.toFixed(0)}"</span>
+      </div>
+    </div>
   `;
 }
 
 function renderCorridorCards() {
   const wrap = document.getElementById("corridor-cards");
-  const nowIso = state.latest.generated_at_utc;
+  if (!wrap || !state.latest) return;
 
   wrap.innerHTML = ROUTES.map((route) => {
     const c = state.latest.corridors[route];
     if (!c) return "";
     const bm = badgeMeta(c.live_status?.badge);
     const caltransUrl = CALTRANS_ROAD_URLS[route] || "https://roads.dot.ca.gov/";
-    const future24 = (c.hourly || []).filter((h) => h.t >= nowIso && (h.lh ?? 0) <= 36);
-    const slice = future24.length ? future24 : (c.hourly || []).slice(0, 24);
-    const peakR2 = slice.length ? Math.max(...slice.map((h) => h.p_r2 || 0)) : 0;
-    const peakWx = slice.length ? Math.max(...slice.map((h) => h.p_wx || 0)) : 0;
-    const totalSnowIn = (c.hourly || []).reduce((acc, h) => acc + (h.sn_cm || 0), 0) / 2.54;
-
-    const alertsHtml = (c.active_alerts || [])
-      .slice(0, 3)
-      .map((a) => {
-        const isAdv = /advisory|watch/i.test(a.event);
-        return `<span class="alert-tag ${isAdv ? "advisory" : ""}">${escapeHtml(a.event)}</span>`;
-      })
-      .join("");
-
-    let sr88Note = "";
-    if (route === "SR-88" && (c.live_status?.carson_spur_closed || c.live_status?.carson_pass_closed)) {
-      const parts = [];
-      if (c.live_status.carson_spur_closed) parts.push("Spur Closed");
-      if (c.live_status.carson_pass_closed) parts.push("Pass Closed");
-      sr88Note = `<span class="alert-tag">${parts.join(" · ")}</span>`;
-    }
+    const { peakR2, peakWx, totalSnowIn, alertsHtml, sr88Note } = corridorSummaryMetrics(route, c);
 
     return `
       <div class="corridor-card ${state.selectedRoute === route ? "is-selected" : ""}" role="button" tabindex="0" data-route="${route}" id="card-${route}">
@@ -191,20 +459,16 @@ function renderCorridorCards() {
   }).join("");
 
   wrap.querySelectorAll(".corridor-card").forEach((card) => {
-    const selectCard = () => {
-      state.selectedRoute = card.dataset.route;
-      renderCorridorCards();
-      renderOutlookDetail();
-    };
+    const pick = () => selectCorridor(card.dataset.route);
     card.addEventListener("click", (ev) => {
       if (ev.target.closest("a.status-badge")) return;
-      selectCard();
+      pick();
     });
     card.addEventListener("keydown", (ev) => {
       if (ev.target.closest("a.status-badge")) return;
       if (ev.key === "Enter" || ev.key === " ") {
         ev.preventDefault();
-        selectCard();
+        pick();
       }
     });
   });
@@ -220,8 +484,9 @@ function renderOutlookDetail() {
     "detail-subtitle",
     `NWS forecast issued ${formatPstShort(c.forecast_issued_at_utc)} · Warm-started with ${c.lookback_hours || 0}h recent SNOTEL & wind`
   );
+  syncZoomButtons();
 
-  // Legend (predictions + past-24h actual status ribbon)
+  // Legend (predictions + past-24h actual status ribbon, CSS-variable-driven for dark mode)
   const isSr88 = route === "SR-88";
   setHtml(
     "outlook-chart-legend",
@@ -229,46 +494,52 @@ function renderOutlookDetail() {
     <span class="legend-item"><span class="legend-swatch" style="background:var(--accent-r2)"></span>R-2+ Pred</span>
     ${
       isSr88
-        ? `<span class="legend-item"><span class="legend-swatch" style="background:var(--accent-closure)"></span>Spur Closure Pred</span>
-           <span class="legend-item"><span class="legend-swatch" style="background:var(--accent-pass)"></span>Pass Closure Pred</span>`
-        : `<span class="legend-item"><span class="legend-swatch" style="background:var(--accent-closure)"></span>Wx Closure Pred</span>`
+        ? `<span class="legend-item"><span class="legend-swatch" style="background:var(--accent-closure)"></span>Spur Cls</span>
+           <span class="legend-item"><span class="legend-swatch" style="background:var(--accent-pass)"></span>Pass Cls</span>`
+        : `<span class="legend-item"><span class="legend-swatch" style="background:var(--accent-closure)"></span>Wx Closure</span>`
     }
-    <span class="legend-item"><span class="legend-swatch bar" style="background:rgba(107,174,214,0.45)"></span>Snow</span>
-    <span class="legend-item" style="margin-left:4px; padding-left:10px; border-left:1px solid var(--border-hairline);"><span class="legend-swatch bar" style="background:#19744d"></span>Actual Open</span>
-    <span class="legend-item"><span class="legend-swatch bar" style="background:#d97706"></span>R-1</span>
-    <span class="legend-item"><span class="legend-swatch bar" style="background:#1668a8"></span>R-2+</span>
-    <span class="legend-item"><span class="legend-swatch bar" style="background:#c53b27"></span>Closed</span>
+    <span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-snow)"></span>Snow</span>
+    <span class="legend-item" style="margin-left:2px; padding-left:8px; border-left:1px solid var(--border-hairline);"><span class="legend-swatch bar" style="background:var(--accent-clear)"></span>Actual Open</span>
+    <span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-warn)"></span>R-1</span>
+    <span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-r2)"></span>R-2+</span>
+    <span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-closure)"></span>Closed</span>
   `
   );
 
   renderOutlookChart(route, c);
   renderBlocksTable(route, c.blocks_6h || []);
+  renderMobileBlocksList(route, c.blocks_6h || []);
   renderLiveBulletin(route, c);
 }
 
-function actualStatusColor(badge) {
-  switch (badge) {
-    case "OPEN":
-      return { solid: "#19744d", wash: null };
-    case "R-1":
-      return { solid: "#d97706", wash: "rgba(217,119,6,0.10)" };
-    case "R-2":
-    case "R-3":
-      return { solid: "#1668a8", wash: "rgba(22,104,168,0.11)" };
-    case "AVY_CLOSED":
-    case "WX_CLOSED":
-    case "CLOSED":
-      return { solid: "#c53b27", wash: "rgba(197,59,39,0.13)" };
-    case "ACCIDENT_CLOSED":
-      return { solid: "#6b7280", wash: "rgba(107,114,128,0.14)" };
-    default:
-      return null;
-  }
+function formatOutlookReadoutHtml(h, isSr88) {
+  if (!h) return `<span>Tap or drag across chart to inspect hours</span>`;
+  const tempF = h.tc != null ? `${Math.round((h.tc * 9) / 5 + 32)}°F` : "—";
+  const gustMph = h.g_kmh != null ? `${Math.round(h.g_kmh / 1.60934)} mph` : "—";
+  const snIn = h.sn_cm != null && h.sn_cm > 0.05 ? `${(h.sn_cm / 2.54).toFixed(1)}"` : null;
+  const actualPart = h.actual_badge
+    ? `<span class="readout-item" style="color:${actualStatusColor(h.actual_badge)?.solid || "var(--ink-primary)"}; font-weight:700;">${escapeHtml(badgeMeta(h.actual_badge).label)}</span>`
+    : "";
+  const clsPart = isSr88
+    ? `<span class="readout-item">Spur <strong style="color:var(--accent-closure)">${fmtPct(h.p_spur)}</strong></span><span class="readout-item">Pass <strong style="color:var(--accent-pass)">${fmtPct(h.p_pass)}</strong></span>`
+    : `<span class="readout-item">Cls <strong style="color:var(--accent-closure)">${fmtPct(h.p_wx)}</strong></span>`;
+  const wxPart = [snIn, tempF, gustMph].filter(Boolean).join(" · ");
+
+  return `
+    <span class="readout-group">
+      <span class="readout-item"><strong>${escapeHtml(formatPstCompact(h.t))} PST</strong></span>
+      ${actualPart}
+      <span class="readout-item">R-2+ <strong style="color:var(--accent-r2)">${fmtPct(h.p_r2)}</strong></span>
+      ${clsPart}
+    </span>
+    <span class="readout-item">${escapeHtml(wxPart)}</span>
+  `;
 }
 
 function renderOutlookChart(route, corridor) {
   const svg = document.getElementById("outlook-chart");
   const tooltip = document.getElementById("outlook-tooltip");
+  if (!svg) return;
 
   // Merge past_24h (actual + historical pre-hour predictions) with future forecast hours seamlessly across NOW
   const byTime = new Map();
@@ -288,34 +559,48 @@ function renderOutlookChart(route, corridor) {
     byTime.set(p.t, { ...existing, ...p });
   });
 
-  const hours = Array.from(byTime.values()).sort((a, b) => a.t.localeCompare(b.t));
-  if (!hours.length) {
-    svg.innerHTML = `<text x="480" y="155" text-anchor="middle" fill="#64768a" font-size="14">No hourly forecast points available.</text>`;
-    return;
-  }
+  const allHours = Array.from(byTime.values()).sort((a, b) => a.t.localeCompare(b.t));
+  const zoom48 = state.outlookZoom === "48h";
+  const hours = zoom48
+    ? allHours.filter((h) => {
+        const ms = new Date(h.t).getTime();
+        return ms >= nowMs - 12 * 3600_000 && ms <= nowMs + 36 * 3600_000;
+      })
+    : allHours;
+  const activeHours = hours.length >= 2 ? hours : allHours;
 
-  const W = 960;
-  const H = 342;
-  const pad = { top: 30, right: 20, bottom: 58, left: 46 };
+  const isMobile = isMobileViewport();
+  const W = isMobile ? 420 : 960;
+  const H = isMobile ? 260 : 342;
+  const pad = isMobile
+    ? { top: 26, right: 12, bottom: 50, left: 38 }
+    : { top: 30, right: 20, bottom: 58, left: 46 };
   const plotW = W - pad.left - pad.right;
   const plotH = H - pad.top - pad.bottom;
 
-  const times = hours.map((h) => new Date(h.t).getTime());
+  if (!activeHours.length) {
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="var(--ink-muted)" font-size="13">No hourly forecast points available.</text>`;
+    setHtml("outlook-readout", `<span>No hourly forecast points available.</span>`);
+    return;
+  }
+
+  const times = activeHours.map((h) => new Date(h.t).getTime());
   const tMin = times[0];
   const tMax = Math.max(times[times.length - 1], tMin + 3600_000);
   const xOf = (t) => pad.left + ((t - tMin) / (tMax - tMin)) * plotW;
   const yOf = (p) => pad.top + (1 - Math.max(0, Math.min(1, p))) * plotH;
   const hrW = Math.max(2, (3600_000 / (tMax - tMin)) * plotW);
 
-  // Max hourly snow for subtle background bars (scaled to bottom 42% of plot)
-  const maxSn = Math.max(2.5, ...hours.map((h) => (h.sn_cm || 0) / 2.54));
+  // Max hourly snow for subtle background bars (scaled to bottom 40% of plot)
+  const maxSn = Math.max(2.5, ...activeHours.map((h) => (h.sn_cm || 0) / 2.54));
   const barW = Math.max(2, hrW - 0.8);
 
   const isSr88 = route === "SR-88";
   const pathOf = (getter) => {
     let d = "";
     let penDown = false;
-    hours.forEach((h, i) => {
+    activeHours.forEach((h, i) => {
       const val = getter(h);
       if (val == null || Number.isNaN(val)) {
         penDown = false;
@@ -327,7 +612,7 @@ function renderOutlookChart(route, corridor) {
     return d.trim();
   };
 
-  const validR2Pts = hours
+  const validR2Pts = activeHours
     .map((h, i) => (h.p_r2 != null ? { x: xOf(times[i]), y: yOf(h.p_r2) } : null))
     .filter(Boolean);
   const areaR2 =
@@ -339,19 +624,23 @@ function renderOutlookChart(route, corridor) {
   // Exact PST midnight (day start) and noon (12p) gridlines
   const midnightLines = [];
   const noonLines = [];
-  hours.forEach((h, i) => {
+  activeHours.forEach((h, i) => {
     const hrPst = getPstHour(h.t);
     const x = xOf(times[i]);
     if (hrPst === 0) {
       midnightLines.push({ x, label: formatPstAxis(h.t) });
     } else if (hrPst === 12) {
-      noonLines.push({ x, dayLabel: formatPstAxis(h.t) });
+      noonLines.push({
+        x,
+        dayLabel: isMobile && !zoom48 ? formatPstWeekday(h.t) : formatPstAxis(h.t),
+      });
     }
   });
+  const showMicroTimeTicks = !isMobile || zoom48;
 
   // Group contiguous observed actual-status hours into clean segments (Option B: soft vertical wash + thick bottom ribbon)
   const actualSegs = [];
-  hours.forEach((h, i) => {
+  activeHours.forEach((h, i) => {
     if (!h.actual_badge) return;
     const x1 = xOf(times[i]);
     const x2 = Math.min(pad.left + plotW, x1 + hrW);
@@ -366,13 +655,14 @@ function renderOutlookChart(route, corridor) {
   const xNow = Math.max(pad.left, Math.min(pad.left + plotW, xOf(nowMs)));
   const xDay3 = xOf(nowMs + 72 * 3600_000);
   const yTicks = [0, 0.25, 0.5, 0.75, 1.0];
+  const pastLabel = zoom48 ? "Past 12h" : "Past 24h";
 
-  const snowBars = hours
+  const snowBars = activeHours
     .map((h, i) => {
       const snIn = (h.sn_cm || 0) / 2.54;
       if (snIn <= 0.02) return "";
       const bh = (snIn / maxSn) * (plotH * 0.4);
-      return `<rect x="${(xOf(times[i]) - barW / 2).toFixed(1)}" y="${(pad.top + plotH - bh).toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" fill="rgba(107,174,214,0.36)" rx="1"/>`;
+      return `<rect x="${(xOf(times[i]) - barW / 2).toFixed(1)}" y="${(pad.top + plotH - bh).toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" fill="var(--accent-snow)" rx="1"/>`;
     })
     .join("");
 
@@ -385,44 +675,47 @@ function renderOutlookChart(route, corridor) {
     })
     .join("");
 
-  const ribbonY = pad.top + plotH - 5;
+  const ribbonH = isMobile ? 9 : 10;
+  const ribbonY = pad.top + plotH - ribbonH / 2;
   const ribbonLayer = `
-    <rect x="${pad.left}" y="${ribbonY}" width="${plotW}" height="10" fill="rgba(148,163,184,0.14)" rx="3"/>
+    <rect x="${pad.left}" y="${ribbonY}" width="${plotW}" height="${ribbonH}" fill="var(--chart-ribbon-track)" rx="3"/>
     ${actualSegs
       .map((s) => {
         const col = actualStatusColor(s.badge);
         if (!col) return "";
-        return `<rect x="${s.x1.toFixed(1)}" y="${ribbonY}" width="${Math.max(3, s.x2 - s.x1).toFixed(1)}" height="10" fill="${col.solid}" rx="2"/>`;
+        return `<rect x="${s.x1.toFixed(1)}" y="${ribbonY}" width="${Math.max(3, s.x2 - s.x1).toFixed(1)}" height="${ribbonH}" fill="${col.solid}" rx="2"/>`;
       })
       .join("")}
   `;
+
+  const dayLabelY = pad.top + plotH + (showMicroTimeTicks ? (isMobile ? 35 : 39) : 26);
 
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.innerHTML = `
     <defs>
       <linearGradient id="r2Fill" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#1668a8" stop-opacity="0.20"/>
-        <stop offset="100%" stop-color="#1668a8" stop-opacity="0.02"/>
+        <stop offset="0%" stop-color="var(--accent-r2)" stop-opacity="0.22"/>
+        <stop offset="100%" stop-color="var(--accent-r2)" stop-opacity="0.02"/>
       </linearGradient>
     </defs>
 
-    <!-- Past 24h subtle backdrop -->
+    <!-- Past actual backdrop -->
     ${
       xNow > pad.left + 4
-        ? `<rect x="${pad.left}" y="${pad.top}" width="${(xNow - pad.left).toFixed(1)}" height="${plotH}" fill="rgba(15,30,46,0.03)"/>`
+        ? `<rect x="${pad.left}" y="${pad.top}" width="${(xNow - pad.left).toFixed(1)}" height="${plotH}" fill="var(--chart-past-tint)"/>`
         : ""
     }
     ${
-      xNow - pad.left >= 52
-        ? `<text x="${((pad.left + xNow) / 2).toFixed(1)}" y="16" text-anchor="middle" fill="#64768a" font-size="10.5" font-weight="600" font-family="JetBrains Mono, monospace">Past 24h</text>`
+      xNow - pad.left >= 48
+        ? `<text x="${((pad.left + xNow) / 2).toFixed(1)}" y="15" text-anchor="middle" fill="var(--ink-muted)" font-size="${isMobile ? 9.5 : 10.5}" font-weight="600" font-family="JetBrains Mono, monospace">${pastLabel}</text>`
         : ""
     }
 
     <!-- Day 4-7 NWP uncertainty region -->
     ${
       xDay3 < pad.left + plotW
-        ? `<rect x="${Math.max(pad.left, xDay3).toFixed(1)}" y="${pad.top}" width="${Math.max(0, pad.left + plotW - Math.max(pad.left, xDay3)).toFixed(1)}" height="${plotH}" fill="rgba(15,30,46,0.035)"/>
-           <text x="${Math.min(pad.left + plotW - 4, Math.max(pad.left + 8, xDay3 + 4)).toFixed(1)}" y="16" fill="#64768a" font-size="10.5" font-family="JetBrains Mono, monospace">Day 4–7 (wider NWP uncertainty)</text>`
+        ? `<rect x="${Math.max(pad.left, xDay3).toFixed(1)}" y="${pad.top}" width="${Math.max(0, pad.left + plotW - Math.max(pad.left, xDay3)).toFixed(1)}" height="${plotH}" fill="var(--chart-nwp-tint)"/>
+           <text x="${Math.min(pad.left + plotW - 4, Math.max(pad.left + 8, xDay3 + 4)).toFixed(1)}" y="15" fill="var(--ink-muted)" font-size="${isMobile ? 9.5 : 10.5}" font-family="JetBrains Mono, monospace">${isMobile ? "Day 4–7 (wider)" : "Day 4–7 (wider NWP uncertainty)"}</text>`
         : ""
     }
 
@@ -432,8 +725,8 @@ function renderOutlookChart(route, corridor) {
     ${yTicks
       .map(
         (t) => `
-        <line x1="${pad.left}" y1="${yOf(t).toFixed(1)}" x2="${pad.left + plotW}" y2="${yOf(t).toFixed(1)}" stroke="#e3e9f0" stroke-width="1"/>
-        <text x="${pad.left - 8}" y="${(yOf(t) + 4).toFixed(1)}" text-anchor="end" fill="#64768a" font-size="11" font-family="JetBrains Mono, monospace">${Math.round(t * 100)}%</text>
+        <line x1="${pad.left}" y1="${yOf(t).toFixed(1)}" x2="${pad.left + plotW}" y2="${yOf(t).toFixed(1)}" stroke="var(--chart-grid)" stroke-width="1"/>
+        <text x="${pad.left - 7}" y="${(yOf(t) + 3.5).toFixed(1)}" text-anchor="end" fill="var(--ink-muted)" font-size="${isMobile ? 10 : 11}" font-family="JetBrains Mono, monospace">${Math.round(t * 100)}%</text>
       `
       )
       .join("")}
@@ -442,9 +735,13 @@ function renderOutlookChart(route, corridor) {
     ${noonLines
       .map(
         (d) => `
-        <line x1="${d.x.toFixed(1)}" y1="${pad.top}" x2="${d.x.toFixed(1)}" y2="${pad.top + plotH}" stroke="#dde5ef" stroke-width="1" stroke-dasharray="3 3"/>
-        <text x="${d.x.toFixed(1)}" y="${(pad.top + plotH + 20).toFixed(1)}" text-anchor="middle" fill="#8b9aab" font-size="9.5" font-family="JetBrains Mono, monospace">12p</text>
-        <text x="${d.x.toFixed(1)}" y="${(pad.top + plotH + 39).toFixed(1)}" text-anchor="middle" fill="#3f5266" font-size="11" font-family="Inter, sans-serif" font-weight="600">${d.dayLabel}</text>
+        <line x1="${d.x.toFixed(1)}" y1="${pad.top}" x2="${d.x.toFixed(1)}" y2="${pad.top + plotH}" stroke="var(--chart-noon)" stroke-width="1" stroke-dasharray="3 3"/>
+        ${
+          showMicroTimeTicks
+            ? `<text x="${d.x.toFixed(1)}" y="${(pad.top + plotH + 18).toFixed(1)}" text-anchor="middle" fill="var(--ink-muted)" font-size="9.5" font-family="JetBrains Mono, monospace">12p</text>`
+            : ""
+        }
+        <text x="${d.x.toFixed(1)}" y="${dayLabelY.toFixed(1)}" text-anchor="middle" fill="var(--ink-secondary)" font-size="${isMobile ? 10.5 : 11}" font-family="Inter, sans-serif" font-weight="600">${d.dayLabel}</text>
       `
       )
       .join("")}
@@ -453,8 +750,12 @@ function renderOutlookChart(route, corridor) {
     ${midnightLines
       .map(
         (d) => `
-        <line x1="${d.x.toFixed(1)}" y1="${pad.top}" x2="${d.x.toFixed(1)}" y2="${(pad.top + plotH + 7).toFixed(1)}" stroke="#b8c6d6" stroke-width="1.25"/>
-        <text x="${d.x.toFixed(1)}" y="${(pad.top + plotH + 20).toFixed(1)}" text-anchor="middle" fill="#5d6f82" font-size="9.5" font-weight="600" font-family="JetBrains Mono, monospace">12a</text>
+        <line x1="${d.x.toFixed(1)}" y1="${pad.top}" x2="${d.x.toFixed(1)}" y2="${(pad.top + plotH + 7).toFixed(1)}" stroke="var(--chart-midnight)" stroke-width="1.25"/>
+        ${
+          showMicroTimeTicks
+            ? `<text x="${d.x.toFixed(1)}" y="${(pad.top + plotH + 18).toFixed(1)}" text-anchor="middle" fill="var(--ink-secondary)" font-size="9.5" font-weight="600" font-family="JetBrains Mono, monospace">12a</text>`
+            : ""
+        }
       `
       )
       .join("")}
@@ -462,12 +763,12 @@ function renderOutlookChart(route, corridor) {
     ${snowBars}
 
     ${areaR2 ? `<path d="${areaR2}" fill="url(#r2Fill)"/>` : ""}
-    <path d="${pathOf((h) => h.p_r2)}" fill="none" stroke="#1668a8" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="${pathOf((h) => h.p_r2)}" fill="none" stroke="var(--accent-r2)" stroke-width="2.4" stroke-linejoin="round"/>
     ${
       isSr88
-        ? `<path d="${pathOf((h) => h.p_spur)}" fill="none" stroke="#c53b27" stroke-width="2.1" stroke-linejoin="round"/>
-           <path d="${pathOf((h) => h.p_pass)}" fill="none" stroke="#9e2a5b" stroke-width="1.9" stroke-dasharray="5 3" stroke-linejoin="round"/>`
-        : `<path d="${pathOf((h) => h.p_wx)}" fill="none" stroke="#c53b27" stroke-width="2.2" stroke-linejoin="round"/>`
+        ? `<path d="${pathOf((h) => h.p_spur)}" fill="none" stroke="var(--accent-closure)" stroke-width="2.1" stroke-linejoin="round"/>
+           <path d="${pathOf((h) => h.p_pass)}" fill="none" stroke="var(--accent-pass)" stroke-width="1.9" stroke-dasharray="5 3" stroke-linejoin="round"/>`
+        : `<path d="${pathOf((h) => h.p_wx)}" fill="none" stroke="var(--accent-closure)" stroke-width="2.2" stroke-linejoin="round"/>`
     }
 
     <!-- Option B: Thick segmented status ribbon along x-axis -->
@@ -475,26 +776,39 @@ function renderOutlookChart(route, corridor) {
 
     ${
       nowMs >= tMin && nowMs <= tMax
-        ? `<line x1="${xNow.toFixed(1)}" y1="${pad.top - 6}" x2="${xNow.toFixed(1)}" y2="${(pad.top + plotH + 5).toFixed(1)}" stroke="#0f1e2e" stroke-width="1.5" stroke-dasharray="4 3"/>
-           <text x="${xNow.toFixed(1)}" y="16" text-anchor="middle" fill="#0f1e2e" font-size="10.5" font-weight="700" font-family="JetBrains Mono, monospace">NOW</text>`
+        ? `<line x1="${xNow.toFixed(1)}" y1="${pad.top - 6}" x2="${xNow.toFixed(1)}" y2="${(pad.top + plotH + 5).toFixed(1)}" stroke="var(--ink-primary)" stroke-width="1.5" stroke-dasharray="4 3"/>
+           <text x="${xNow.toFixed(1)}" y="15" text-anchor="middle" fill="var(--ink-primary)" font-size="${isMobile ? 9.5 : 10.5}" font-weight="700" font-family="JetBrains Mono, monospace">NOW</text>`
         : ""
     }
 
-    <line id="outlook-crosshair" x1="0" y1="${pad.top}" x2="0" y2="${pad.top + plotH}" stroke="#0f1e2e" stroke-opacity="0.35" stroke-width="1" visibility="hidden"/>
-    <circle id="outlook-dot-r2" r="4.5" fill="#1668a8" stroke="#ffffff" stroke-width="1.5" visibility="hidden"/>
-    <circle id="outlook-dot-wx" r="4.5" fill="#c53b27" stroke="#ffffff" stroke-width="1.5" visibility="hidden"/>
-    <rect id="outlook-hit" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH + 8}" fill="transparent" style="cursor:crosshair;"/>
+    <line id="outlook-crosshair" x1="0" y1="${pad.top}" x2="0" y2="${pad.top + plotH}" stroke="var(--ink-primary)" stroke-opacity="0.38" stroke-width="1" visibility="hidden"/>
+    <circle id="outlook-dot-r2" r="4.5" fill="var(--accent-r2)" stroke="var(--chart-dot-stroke)" stroke-width="1.5" visibility="hidden"/>
+    <circle id="outlook-dot-wx" r="4.5" fill="var(--accent-closure)" stroke="var(--chart-dot-stroke)" stroke-width="1.5" visibility="hidden"/>
+    <rect id="outlook-hit" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH + 10}" fill="transparent" style="cursor:crosshair;"/>
   `;
+
+  // Initialize mobile readout strip with nearest hour to NOW
+  let defaultIdx = 0;
+  let defaultDist = Infinity;
+  for (let i = 0; i < times.length; i++) {
+    const dist = Math.abs(times[i] - nowMs);
+    if (dist < defaultDist) {
+      defaultDist = dist;
+      defaultIdx = i;
+    }
+  }
+  setHtml("outlook-readout", formatOutlookReadoutHtml(activeHours[defaultIdx], isSr88));
 
   const hit = document.getElementById("outlook-hit");
   const crosshair = document.getElementById("outlook-crosshair");
   const dotR2 = document.getElementById("outlook-dot-r2");
   const dotWx = document.getElementById("outlook-dot-wx");
 
-  const onMove = (ev) => {
+  const inspectClientX = (clientX, showHoverTooltip) => {
     const rect = svg.getBoundingClientRect();
+    if (!rect.width) return;
     const scaleX = W / rect.width;
-    const mx = (ev.clientX - rect.left) * scaleX;
+    const mx = (clientX - rect.left) * scaleX;
     const ratio = Math.max(0, Math.min(1, (mx - pad.left) / plotW));
     const targetT = tMin + ratio * (tMax - tMin);
     let bestIdx = 0;
@@ -506,7 +820,7 @@ function renderOutlookChart(route, corridor) {
         bestIdx = i;
       }
     }
-    const h = hours[bestIdx];
+    const h = activeHours[bestIdx];
     const cx = xOf(times[bestIdx]);
     crosshair.setAttribute("x1", cx.toFixed(1));
     crosshair.setAttribute("x2", cx.toFixed(1));
@@ -529,42 +843,64 @@ function renderOutlookChart(route, corridor) {
       dotWx.setAttribute("visibility", "hidden");
     }
 
-    const snIn = h.sn_cm != null ? `${(h.sn_cm / 2.54).toFixed(2)}"` : "—";
-    const tempF = h.tc != null ? `${Math.round((h.tc * 9) / 5 + 32)}°F` : "—";
-    const gustMph = h.g_kmh != null ? `${Math.round(h.g_kmh / 1.60934)} mph` : "—";
-    const actualRow = h.actual_badge
-      ? `<div class="tooltip-row" style="margin-bottom:4px; padding-bottom:4px; border-bottom:1px solid rgba(255,255,255,0.14);"><span>Actual Caltrans</span><strong style="color:#93c5fd;">${escapeHtml(badgeMeta(h.actual_badge).label)}</strong></div>`
-      : "";
+    setHtml("outlook-readout", formatOutlookReadoutHtml(h, isSr88));
 
-    tooltip.innerHTML = `
-      <div class="tooltip-time">${escapeHtml(formatPstShort(h.t))}</div>
-      ${actualRow}
-      <div class="tooltip-row"><span>R-2+ Chain Control</span><strong>${fmtPct1(h.p_r2)}</strong></div>
-      ${
-        isSr88
-          ? `<div class="tooltip-row"><span>Carson Spur Closure</span><strong>${fmtPct1(h.p_spur)}</strong></div>
-             <div class="tooltip-row"><span>Carson Pass Closure</span><strong>${fmtPct1(h.p_pass)}</strong></div>`
-          : `<div class="tooltip-row"><span>Wx/Avy Closure</span><strong>${fmtPct1(h.p_wx)}</strong></div>`
-      }
-      <div class="tooltip-row"><span>Snow / Temp / Gust</span><strong>${snIn} · ${tempF} · ${gustMph}</strong></div>
-    `;
+    if (showHoverTooltip && tooltip) {
+      const snIn = h.sn_cm != null ? `${(h.sn_cm / 2.54).toFixed(2)}"` : "—";
+      const tempF = h.tc != null ? `${Math.round((h.tc * 9) / 5 + 32)}°F` : "—";
+      const gustMph = h.g_kmh != null ? `${Math.round(h.g_kmh / 1.60934)} mph` : "—";
+      const actualRow = h.actual_badge
+        ? `<div class="tooltip-row" style="margin-bottom:4px; padding-bottom:4px; border-bottom:1px solid var(--tooltip-divider);"><span>Actual Caltrans</span><strong style="color:#93c5fd;">${escapeHtml(badgeMeta(h.actual_badge).label)}</strong></div>`
+        : "";
 
-    const px = (cx / W) * rect.width;
-    const placeLeft = px > rect.width * 0.65;
-    tooltip.style.left = `${placeLeft ? px - 215 : px + 14}px`;
-    tooltip.style.top = `14px`;
-    tooltip.classList.add("visible");
+      tooltip.innerHTML = `
+        <div class="tooltip-time">${escapeHtml(formatPstShort(h.t))}</div>
+        ${actualRow}
+        <div class="tooltip-row"><span>R-2+ Chain Control</span><strong>${fmtPct1(h.p_r2)}</strong></div>
+        ${
+          isSr88
+            ? `<div class="tooltip-row"><span>Carson Spur Closure</span><strong>${fmtPct1(h.p_spur)}</strong></div>
+               <div class="tooltip-row"><span>Carson Pass Closure</span><strong>${fmtPct1(h.p_pass)}</strong></div>`
+            : `<div class="tooltip-row"><span>Wx/Avy Closure</span><strong>${fmtPct1(h.p_wx)}</strong></div>`
+        }
+        <div class="tooltip-row"><span>Snow / Temp / Gust</span><strong>${snIn} · ${tempF} · ${gustMph}</strong></div>
+      `;
+
+      const px = (cx / W) * rect.width;
+      const placeLeft = px > rect.width * 0.65;
+      tooltip.style.left = `${placeLeft ? px - 215 : px + 14}px`;
+      tooltip.style.top = `14px`;
+      tooltip.classList.add("visible");
+    }
   };
 
   const onLeave = () => {
     crosshair.setAttribute("visibility", "hidden");
     dotR2.setAttribute("visibility", "hidden");
     dotWx.setAttribute("visibility", "hidden");
-    tooltip.classList.remove("visible");
+    if (tooltip) tooltip.classList.remove("visible");
   };
 
-  hit.addEventListener("mousemove", onMove);
+  hit.addEventListener("mousemove", (ev) => inspectClientX(ev.clientX, true));
   hit.addEventListener("mouseleave", onLeave);
+  hit.addEventListener(
+    "touchstart",
+    (ev) => {
+      if (ev.touches && ev.touches[0]) {
+        inspectClientX(ev.touches[0].clientX, false);
+      }
+    },
+    { passive: true }
+  );
+  hit.addEventListener(
+    "touchmove",
+    (ev) => {
+      if (ev.touches && ev.touches[0]) {
+        inspectClientX(ev.touches[0].clientX, false);
+      }
+    },
+    { passive: true }
+  );
 }
 
 function renderProbCell(p, cls) {
@@ -621,8 +957,63 @@ function renderBlocksTable(route, blocks) {
   );
 }
 
+function renderMobileBlocksList(route, blocks) {
+  const isSr88 = route === "SR-88";
+  const groups = [];
+  blocks.forEach((b) => {
+    const last = groups[groups.length - 1];
+    if (last && last.day === b.day_label) {
+      last.rows.push(b);
+    } else {
+      groups.push({ day: b.day_label, rows: [b] });
+    }
+  });
+
+  const colHint = isSr88 ? "R-2+ / Spur / Pass" : "R-2+ / Cls";
+
+  setHtml(
+    "mobile-blocks-list",
+    groups
+      .map(
+        (g) => `
+      <div class="day-card">
+        <div class="day-card-header">
+          <span>${escapeHtml(g.day)}</span>
+          <span class="day-card-cols">${colHint}</span>
+        </div>
+        ${g.rows
+          .map((b) => {
+            const snowStr = b.snow_in > 0 ? `${b.snow_in.toFixed(1)}" snow` : "Dry";
+            const tempStr = b.temp_f != null ? `${b.temp_f}°F` : "—";
+            const gustStr = b.gust_mph != null ? `${b.gust_mph} mph` : "—";
+            return `
+            <div class="day-card-row">
+              <div>
+                <div class="day-row-time">${escapeHtml(b.window_pst)}</div>
+                <div class="day-row-wx">${snowStr} · ${tempStr} · ${gustStr}</div>
+              </div>
+              <div class="day-row-pills">
+                <span class="prob-pill r2">${fmtPct(b.p_r2)}</span>
+                ${
+                  isSr88
+                    ? `<span class="prob-pill cls">${fmtPct(b.p_spur)}</span><span class="prob-pill pass">${fmtPct(b.p_pass)}</span>`
+                    : `<span class="prob-pill cls">${fmtPct(b.p_wx)}</span>`
+                }
+              </div>
+            </div>
+          `;
+          })
+          .join("")}
+      </div>
+    `
+      )
+      .join("")
+  );
+}
+
 function renderLiveBulletin(route, c) {
   const body = document.getElementById("live-bulletin-body");
+  if (!body) return;
   const caltransUrl = CALTRANS_ROAD_URLS[route] || "https://roads.dot.ca.gov/";
   const ckpts = c.live_status?.checkpoints || [];
   const ckptHtml = ckpts.length
@@ -687,21 +1078,22 @@ function renderVerificationView() {
   if (!vc) return;
 
   const overallR2 = vc.live_scorecard?.overall?.r2 || { hours: 0 };
-  const overallWx = vc.live_scorecard?.overall?.wx || { hours: 0 };
   const lowoR2 = vc.historical_lowo_benchmark?.y_r2 || {};
   const lowoWx = vc.historical_lowo_benchmark?.[route === "SR-88" ? "y_spur_closed" : "y_wx_closed"] || {};
 
   // Early accumulation transparency banner
   const banner = document.getElementById("verif-early-banner");
-  if ((overallR2.hours || 0) < 48) {
-    banner.hidden = false;
-    banner.innerHTML = `
-      <strong>Live tracking active (${vc.snapshots_archived} forecast snapshot${vc.snapshots_archived === 1 ? "" : "s"}, ${overallR2.hours || 0} verified hour${overallR2.hours === 1 ? "" : "s"} on ${route}):</strong>
-      Going-forward verification updates automatically every 2 hours as Caltrans reports arrive.
-      Full lead-time ROC-AUC &amp; Brier Skill Score unlock once both open and chain-control hours accumulate; the 15-winter out-of-sample benchmark is shown alongside for reference.
-    `;
-  } else {
-    banner.hidden = true;
+  if (banner) {
+    if ((overallR2.hours || 0) < 48) {
+      banner.hidden = false;
+      banner.innerHTML = `
+        <strong>Live tracking active (${vc.snapshots_archived} forecast snapshot${vc.snapshots_archived === 1 ? "" : "s"}, ${overallR2.hours || 0} verified hour${overallR2.hours === 1 ? "" : "s"} on ${route}):</strong>
+        Going-forward verification updates automatically every 2 hours as Caltrans reports arrive.
+        Full lead-time ROC-AUC &amp; Brier Skill Score unlock once both open and chain-control hours accumulate; the 15-winter out-of-sample benchmark is shown alongside for reference.
+      `;
+    } else {
+      banner.hidden = true;
+    }
   }
 
   // KPIs
@@ -736,6 +1128,18 @@ function renderVerificationView() {
   renderCalibrationChart(route, lowoR2, lowoWx);
 }
 
+function formatReplayReadoutHtml(row, target, lead) {
+  if (!row) return `<span>Tap or drag across replay chart to inspect hours</span>`;
+  const pObj = row.preds?.[lead];
+  const pVal = pObj ? (target === "r2" ? pObj.p_r2 : pObj.p_wx) : null;
+  const col = actualStatusColor(row.badge)?.solid || "var(--ink-primary)";
+  const lineCol = target === "r2" ? "var(--accent-r2)" : "var(--accent-closure)";
+  return `
+    <span><strong>${escapeHtml(formatPstCompact(row.t))} PST</strong> · Actual <strong style="color:${col}">${escapeHtml(badgeMeta(row.badge).label)}</strong></span>
+    <span>Pred (${escapeHtml(lead)}): <strong style="color:${lineCol}">${pVal != null ? fmtPct1(pVal) : "No snapshot"}</strong></span>
+  `;
+}
+
 function renderReplayChart(route, vc) {
   const svg = document.getElementById("replay-chart");
   const tooltip = document.getElementById("replay-tooltip");
@@ -752,23 +1156,29 @@ function renderReplayChart(route, vc) {
   setHtml(
     "replay-legend",
     `
-    <span class="legend-item"><span class="legend-swatch" style="background:${target === "r2" ? "var(--accent-r2)" : "var(--accent-closure)"}"></span>Predicted Probability (${lead})</span>
-    <span class="legend-item"><span class="legend-swatch band" style="background:rgba(22,104,168,0.18)"></span>Actual R-2+</span>
-    <span class="legend-item"><span class="legend-swatch band" style="background:rgba(197,59,39,0.22)"></span>Actual Wx/Avy Closure</span>
-    <span class="legend-item"><span class="legend-swatch band" style="background:rgba(107,114,128,0.24)"></span>Accident Closure (excluded)</span>
+    <span class="legend-item"><span class="legend-swatch" style="background:${target === "r2" ? "var(--accent-r2)" : "var(--accent-closure)"}"></span>Predicted (${lead})</span>
+    <span class="legend-item"><span class="legend-swatch band" style="background:var(--accent-r2-soft)"></span>Actual R-2+</span>
+    <span class="legend-item"><span class="legend-swatch band" style="background:var(--accent-closure-soft)"></span>Actual Wx/Avy Closure</span>
+    <span class="legend-item"><span class="legend-swatch band" style="background:var(--accent-accident-soft)"></span>Accident (excluded)</span>
   `
   );
 
-  if (!series.length) {
-    svg.innerHTML = `<text x="480" y="140" text-anchor="middle" fill="#64768a" font-size="14">Waiting for verified road observations to accumulate…</text>`;
-    return;
-  }
-
-  const W = 960;
-  const H = 280;
-  const pad = { top: 20, right: 20, bottom: 38, left: 46 };
+  const isMobile = isMobileViewport();
+  const W = isMobile ? 420 : 960;
+  const H = isMobile ? 236 : 280;
+  const pad = isMobile
+    ? { top: 18, right: 12, bottom: 34, left: 38 }
+    : { top: 20, right: 20, bottom: 38, left: 46 };
   const plotW = W - pad.left - pad.right;
   const plotH = H - pad.top - pad.bottom;
+
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+
+  if (!series.length) {
+    svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="var(--ink-muted)" font-size="13">Waiting for verified road observations to accumulate…</text>`;
+    setHtml("replay-readout", `<span>Waiting for verified road observations…</span>`);
+    return;
+  }
 
   // For early history (<24h), pad x-axis nicely so bars/points are legible
   const times = series.map((r) => new Date(r.t).getTime());
@@ -781,9 +1191,9 @@ function renderReplayChart(route, vc) {
   const bands = series
     .map((r, i) => {
       let fill = null;
-      if (r.wx) fill = "rgba(197,59,39,0.22)";
-      else if (r.acc) fill = "rgba(107,114,128,0.24)";
-      else if (r.r2) fill = "rgba(22,104,168,0.16)";
+      if (r.wx) fill = "var(--chart-wash-closed)";
+      else if (r.acc) fill = "var(--chart-wash-acc)";
+      else if (r.r2) fill = "var(--chart-wash-r2)";
       if (!fill) return "";
       return `<rect x="${xOf(times[i]).toFixed(1)}" y="${pad.top}" width="${(hrW + 0.5).toFixed(1)}" height="${plotH}" fill="${fill}"/>`;
     })
@@ -798,19 +1208,30 @@ function renderReplayChart(route, vc) {
     pts.push({ idx: i, x: xOf(times[i]) + hrW / 2, y: yOf(pVal), p: pVal, r });
   });
 
-  const lineColor = target === "r2" ? "#1668a8" : "#c53b27";
+  const lineColor = target === "r2" ? "var(--accent-r2)" : "var(--accent-closure)";
   const linePath = pts.map((pt, k) => `${k === 0 ? "M" : "L"}${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(" ");
   const dotsHtml =
     pts.length <= 72
-      ? pts.map((pt) => `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="4" fill="${lineColor}" stroke="#fff" stroke-width="1.5"/>`).join("")
+      ? pts
+          .map(
+            (pt) =>
+              `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="4" fill="${lineColor}" stroke="var(--chart-dot-stroke)" stroke-width="1.5"/>`
+          )
+          .join("")
       : "";
 
   const yTicks = [0, 0.25, 0.5, 0.75, 1.0];
-  const tickCount = 6;
+  const tickCount = isMobile ? 4 : 6;
   const xTicks = Array.from({ length: tickCount }, (_, i) => {
     const t = tMin + (i / (tickCount - 1)) * (tMax - tMin);
     const anchor = i === 0 ? "start" : i === tickCount - 1 ? "end" : "middle";
-    return { x: xOf(t), anchor, label: formatPstAxis(new Date(t).toISOString(), tMax - tMin <= 48 * 3600_000) };
+    return {
+      x: xOf(t),
+      anchor,
+      label: isMobile
+        ? formatPstCompact(new Date(t).toISOString())
+        : formatPstAxis(new Date(t).toISOString(), tMax - tMin <= 48 * 3600_000),
+    };
   });
 
   // Midnight (solid) and noon (dashed) PST vertical reference lines across replay range
@@ -826,20 +1247,20 @@ function renderReplayChart(route, vc) {
     ${yTicks
       .map(
         (t) => `
-        <line x1="${pad.left}" y1="${yOf(t).toFixed(1)}" x2="${pad.left + plotW}" y2="${yOf(t).toFixed(1)}" stroke="#e3e9f0"/>
-        <text x="${pad.left - 8}" y="${(yOf(t) + 4).toFixed(1)}" text-anchor="end" fill="#64768a" font-size="11" font-family="JetBrains Mono, monospace">${Math.round(t * 100)}%</text>
+        <line x1="${pad.left}" y1="${yOf(t).toFixed(1)}" x2="${pad.left + plotW}" y2="${yOf(t).toFixed(1)}" stroke="var(--chart-grid)"/>
+        <text x="${pad.left - 7}" y="${(yOf(t) + 3.5).toFixed(1)}" text-anchor="end" fill="var(--ink-muted)" font-size="${isMobile ? 10 : 11}" font-family="JetBrains Mono, monospace">${Math.round(t * 100)}%</text>
       `
       )
       .join("")}
     ${replayNoons
-      .map((x) => `<line x1="${x.toFixed(1)}" y1="${pad.top}" x2="${x.toFixed(1)}" y2="${pad.top + plotH}" stroke="#dde5ef" stroke-width="1" stroke-dasharray="3 3"/>`)
+      .map((x) => `<line x1="${x.toFixed(1)}" y1="${pad.top}" x2="${x.toFixed(1)}" y2="${pad.top + plotH}" stroke="var(--chart-noon)" stroke-width="1" stroke-dasharray="3 3"/>`)
       .join("")}
     ${replayMidnights
-      .map((x) => `<line x1="${x.toFixed(1)}" y1="${pad.top}" x2="${x.toFixed(1)}" y2="${pad.top + plotH}" stroke="#b8c6d6" stroke-width="1.25"/>`)
+      .map((x) => `<line x1="${x.toFixed(1)}" y1="${pad.top}" x2="${x.toFixed(1)}" y2="${pad.top + plotH}" stroke="var(--chart-midnight)" stroke-width="1.25"/>`)
       .join("")}
     ${xTicks
       .map(
-        (d) => `<text x="${d.x.toFixed(1)}" y="${H - 12}" text-anchor="${d.anchor}" fill="#3f5266" font-size="10.5" font-family="Inter, sans-serif">${d.label}</text>`
+        (d) => `<text x="${d.x.toFixed(1)}" y="${H - 11}" text-anchor="${d.anchor}" fill="var(--ink-secondary)" font-size="${isMobile ? 9.5 : 10.5}" font-family="Inter, sans-serif">${d.label}</text>`
       )
       .join("")}
     ${bands}
@@ -847,16 +1268,22 @@ function renderReplayChart(route, vc) {
     ${dotsHtml}
     ${
       !pts.length
-        ? `<text x="${pad.left + plotW / 2}" y="${pad.top + plotH / 2}" text-anchor="middle" fill="#64768a" font-size="13">No archived ${lead} lead predictions have matured yet — check 0–24h lead or check back after the next storm cycle.</text>`
+        ? `<text x="${pad.left + plotW / 2}" y="${pad.top + plotH / 2}" text-anchor="middle" fill="var(--ink-muted)" font-size="${isMobile ? 11 : 13}">No matured ${lead} lead predictions yet — try 0–24h.</text>`
         : ""
     }
+    <line id="replay-crosshair" x1="0" y1="${pad.top}" x2="0" y2="${pad.top + plotH}" stroke="var(--ink-primary)" stroke-opacity="0.35" stroke-width="1" visibility="hidden"/>
     <rect id="replay-hit" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor:crosshair;"/>
   `;
 
+  setHtml("replay-readout", formatReplayReadoutHtml(series[series.length - 1], target, lead));
+
   const hit = document.getElementById("replay-hit");
-  hit.addEventListener("mousemove", (ev) => {
+  const crosshair = document.getElementById("replay-crosshair");
+
+  const inspectClientX = (clientX, showHoverTooltip) => {
     const rect = svg.getBoundingClientRect();
-    const mx = ((ev.clientX - rect.left) * W) / rect.width;
+    if (!rect.width) return;
+    const mx = ((clientX - rect.left) * W) / rect.width;
     const targetT = tMin + Math.max(0, Math.min(1, (mx - pad.left) / plotW)) * (tMax - tMin);
     let best = series[0];
     let bestD = Infinity;
@@ -868,22 +1295,54 @@ function renderReplayChart(route, vc) {
       }
     }
     if (!best || bestD > 3600_000 * 2) {
-      tooltip.classList.remove("visible");
+      if (tooltip) tooltip.classList.remove("visible");
+      if (crosshair) crosshair.setAttribute("visibility", "hidden");
       return;
     }
-    const pObj = best.preds?.[lead];
-    const pVal = pObj ? (target === "r2" ? pObj.p_r2 : pObj.p_wx) : null;
-    tooltip.innerHTML = `
-      <div class="tooltip-time">${escapeHtml(formatPstShort(best.t))}</div>
-      <div class="tooltip-row"><span>Actual Status</span><strong>${escapeHtml(badgeMeta(best.badge).label)}</strong></div>
-      <div class="tooltip-row"><span>Predicted (${lead})</span><strong>${pVal != null ? fmtPct1(pVal) : "No snapshot"}</strong></div>
-    `;
-    const px = ((xOf(new Date(best.t).getTime()) + hrW / 2) / W) * rect.width;
-    tooltip.style.left = `${px > rect.width * 0.65 ? px - 210 : px + 14}px`;
-    tooltip.style.top = `14px`;
-    tooltip.classList.add("visible");
+
+    const cx = xOf(new Date(best.t).getTime()) + hrW / 2;
+    if (crosshair) {
+      crosshair.setAttribute("x1", cx.toFixed(1));
+      crosshair.setAttribute("x2", cx.toFixed(1));
+      crosshair.setAttribute("visibility", "visible");
+    }
+
+    setHtml("replay-readout", formatReplayReadoutHtml(best, target, lead));
+
+    if (showHoverTooltip && tooltip) {
+      const pObj = best.preds?.[lead];
+      const pVal = pObj ? (target === "r2" ? pObj.p_r2 : pObj.p_wx) : null;
+      tooltip.innerHTML = `
+        <div class="tooltip-time">${escapeHtml(formatPstShort(best.t))}</div>
+        <div class="tooltip-row"><span>Actual Status</span><strong>${escapeHtml(badgeMeta(best.badge).label)}</strong></div>
+        <div class="tooltip-row"><span>Predicted (${lead})</span><strong>${pVal != null ? fmtPct1(pVal) : "No snapshot"}</strong></div>
+      `;
+      const px = (cx / W) * rect.width;
+      tooltip.style.left = `${px > rect.width * 0.65 ? px - 210 : px + 14}px`;
+      tooltip.style.top = `14px`;
+      tooltip.classList.add("visible");
+    }
+  };
+
+  hit.addEventListener("mousemove", (ev) => inspectClientX(ev.clientX, true));
+  hit.addEventListener("mouseleave", () => {
+    if (tooltip) tooltip.classList.remove("visible");
+    if (crosshair) crosshair.setAttribute("visibility", "hidden");
   });
-  hit.addEventListener("mouseleave", () => tooltip.classList.remove("visible"));
+  hit.addEventListener(
+    "touchstart",
+    (ev) => {
+      if (ev.touches && ev.touches[0]) inspectClientX(ev.touches[0].clientX, false);
+    },
+    { passive: true }
+  );
+  hit.addEventListener(
+    "touchmove",
+    (ev) => {
+      if (ev.touches && ev.touches[0]) inspectClientX(ev.touches[0].clientX, false);
+    },
+    { passive: true }
+  );
 }
 
 function renderLeadScoreTable(vc) {
@@ -937,20 +1396,20 @@ function renderCalibrationChart(route, lowoR2, lowoWx) {
     ${ticks
       .map(
         (t) => `
-        <line x1="${pad.left}" y1="${yOf(t).toFixed(1)}" x2="${pad.left + plotW}" y2="${yOf(t).toFixed(1)}" stroke="#e3e9f0"/>
-        <line x1="${xOf(t).toFixed(1)}" y1="${pad.top}" x2="${xOf(t).toFixed(1)}" y2="${pad.top + plotH}" stroke="#eef2f6"/>
-        <text x="${pad.left - 8}" y="${(yOf(t) + 4).toFixed(1)}" text-anchor="end" fill="#64768a" font-size="10.5" font-family="JetBrains Mono, monospace">${Math.round(t * 100)}%</text>
-        <text x="${xOf(t).toFixed(1)}" y="${H - 18}" text-anchor="middle" fill="#64768a" font-size="10.5" font-family="JetBrains Mono, monospace">${Math.round(t * 100)}%</text>
+        <line x1="${pad.left}" y1="${yOf(t).toFixed(1)}" x2="${pad.left + plotW}" y2="${yOf(t).toFixed(1)}" stroke="var(--chart-grid)"/>
+        <line x1="${xOf(t).toFixed(1)}" y1="${pad.top}" x2="${xOf(t).toFixed(1)}" y2="${pad.top + plotH}" stroke="var(--chart-grid)" stroke-opacity="0.7"/>
+        <text x="${pad.left - 8}" y="${(yOf(t) + 4).toFixed(1)}" text-anchor="end" fill="var(--ink-muted)" font-size="10.5" font-family="JetBrains Mono, monospace">${Math.round(t * 100)}%</text>
+        <text x="${xOf(t).toFixed(1)}" y="${H - 18}" text-anchor="middle" fill="var(--ink-muted)" font-size="10.5" font-family="JetBrains Mono, monospace">${Math.round(t * 100)}%</text>
       `
       )
       .join("")}
-    <text x="${pad.left + plotW / 2}" y="${H - 3}" text-anchor="middle" fill="#64768a" font-size="10.5">Predicted Probability</text>
-    <line x1="${xOf(0)}" y1="${yOf(0)}" x2="${xOf(1)}" y2="${yOf(1)}" stroke="#94a3b8" stroke-dasharray="4 4" stroke-width="1.4"/>
-    ${cal.length >= 2 ? `<path d="${path}" fill="none" stroke="#1668a8" stroke-width="2.4"/>` : ""}
+    <text x="${pad.left + plotW / 2}" y="${H - 3}" text-anchor="middle" fill="var(--ink-muted)" font-size="10.5">Predicted Probability</text>
+    <line x1="${xOf(0)}" y1="${yOf(0)}" x2="${xOf(1)}" y2="${yOf(1)}" stroke="var(--chart-diagonal)" stroke-dasharray="4 4" stroke-width="1.4"/>
+    ${cal.length >= 2 ? `<path d="${path}" fill="none" stroke="var(--accent-r2)" stroke-width="2.4"/>` : ""}
     ${cal
       .map(
         (b) => `
-        <circle cx="${xOf(b.mean_pred).toFixed(1)}" cy="${yOf(b.obs_rate).toFixed(1)}" r="4.8" fill="#1668a8" stroke="#ffffff" stroke-width="1.6">
+        <circle cx="${xOf(b.mean_pred).toFixed(1)}" cy="${yOf(b.obs_rate).toFixed(1)}" r="4.8" fill="var(--accent-r2)" stroke="var(--chart-dot-stroke)" stroke-width="1.6">
           <title>${b.label}: predicted ${fmtPct1(b.mean_pred)}, observed ${fmtPct1(b.obs_rate)} (${b.hours.toLocaleString()} hrs)</title>
         </circle>
       `
@@ -969,6 +1428,44 @@ function renderCalibrationChart(route, lowoR2, lowoWx) {
   );
 }
 
+/* ---------- SHARE / BOOKMARK LINK ---------- */
+
+let copyFeedbackTimer = null;
+
+async function copyCurrentPassLink() {
+  syncUrlAndTitle();
+  const url = window.location.href;
+  let ok = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(url);
+      ok = true;
+    }
+  } catch {
+    ok = false;
+  }
+  if (!ok) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = url;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+    } catch {
+      ok = false;
+    }
+  }
+  setText("copy-pass-label", ok ? "Copied ✓" : "Link ready");
+  if (copyFeedbackTimer) clearTimeout(copyFeedbackTimer);
+  copyFeedbackTimer = setTimeout(() => {
+    setText("copy-pass-label", "Share Pass");
+  }, 2000);
+}
+
 /* ---------- BOOTSTRAP ---------- */
 
 function bindEvents() {
@@ -979,12 +1476,22 @@ function bindEvents() {
     setTab("outlook");
   });
 
-  document.querySelectorAll("#verif-corridor-picker .seg-btn").forEach((btn) => {
+  document.getElementById("copy-pass-link")?.addEventListener("click", copyCurrentPassLink);
+
+  document.querySelectorAll("#outlook-zoom-picker .seg-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      state.verifRoute = btn.dataset.route;
-      document.querySelectorAll("#verif-corridor-picker .seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
-      renderVerificationView();
+      state.outlookZoom = btn.dataset.zoom === "48h" ? "48h" : "7d";
+      state.userPickedZoom = true;
+      syncZoomButtons();
+      if (state.latest) {
+        const c = state.latest.corridors[state.selectedRoute];
+        if (c) renderOutlookChart(state.selectedRoute, c);
+      }
     });
+  });
+
+  document.querySelectorAll("#verif-corridor-picker .seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => selectCorridor(btn.dataset.route));
   });
 
   document.querySelectorAll("#replay-target-picker .seg-btn").forEach((btn) => {
@@ -1002,10 +1509,49 @@ function bindEvents() {
       renderVerificationView();
     });
   });
+
+  const onUrlChange = () => {
+    const next = readUrlState();
+    state.selectedRoute = next.route;
+    state.verifRoute = next.route;
+    syncVerifCorridorButtons();
+    if (state.latest) {
+      renderCorridorCards();
+      renderMobilePassTabs();
+      renderMobileHeroCard();
+    }
+    setTab(next.activeTab, { updateUrl: false });
+    syncUrlAndTitle();
+  };
+  window.addEventListener("popstate", onUrlChange);
+  window.addEventListener("hashchange", onUrlChange);
+
+  if (mobileMediaQuery) {
+    const onBreakpoint = () => {
+      if (!state.userPickedZoom) {
+        state.outlookZoom = isMobileViewport() ? "48h" : "7d";
+        syncZoomButtons();
+      }
+      if (state.activeTab === "outlook" && state.latest) {
+        const c = state.latest.corridors[state.selectedRoute];
+        if (c) renderOutlookChart(state.selectedRoute, c);
+      } else if (state.activeTab === "verification" && state.verification) {
+        renderVerificationView();
+      }
+    };
+    if (mobileMediaQuery.addEventListener) {
+      mobileMediaQuery.addEventListener("change", onBreakpoint);
+    } else if (mobileMediaQuery.addListener) {
+      mobileMediaQuery.addListener(onBreakpoint);
+    }
+  }
 }
 
 async function init() {
   bindEvents();
+  syncVerifCorridorButtons();
+  syncZoomButtons();
+
   const loadingEl = document.getElementById("loading-state");
   const errEl = document.getElementById("error-state");
 
@@ -1033,8 +1579,10 @@ async function init() {
     if (loadingEl) loadingEl.hidden = true;
     renderHeaderMeta();
     renderCorridorCards();
-    renderOutlookDetail();
-    setTab(window.location.hash === "#verification" ? "verification" : "outlook");
+    renderMobilePassTabs();
+    renderMobileHeroCard();
+    syncUrlAndTitle();
+    setTab(state.activeTab, { updateUrl: false });
   } catch (err) {
     if (errEl) {
       errEl.hidden = false;
