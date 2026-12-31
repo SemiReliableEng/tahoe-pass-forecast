@@ -92,12 +92,28 @@ function escapeHtml(s) {
     .replaceAll('"', "&quot;");
 }
 
+function setHtml(id, html) {
+  const el = document.getElementById(id);
+  if (el) el.innerHTML = html;
+  return el;
+}
+
+function setText(id, text) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = text;
+  return el;
+}
+
 function setTab(tab) {
   state.activeTab = tab;
-  document.getElementById("tab-outlook").setAttribute("aria-selected", tab === "outlook" ? "true" : "false");
-  document.getElementById("tab-verification").setAttribute("aria-selected", tab === "verification" ? "true" : "false");
-  document.getElementById("view-outlook").hidden = tab !== "outlook";
-  document.getElementById("view-verification").hidden = tab !== "verification";
+  const tabOut = document.getElementById("tab-outlook");
+  const tabVer = document.getElementById("tab-verification");
+  const viewOut = document.getElementById("view-outlook");
+  const viewVer = document.getElementById("view-verification");
+  if (tabOut) tabOut.setAttribute("aria-selected", tab === "outlook" ? "true" : "false");
+  if (tabVer) tabVer.setAttribute("aria-selected", tab === "verification" ? "true" : "false");
+  if (viewOut) viewOut.hidden = tab !== "outlook";
+  if (viewVer) viewVer.hidden = tab !== "verification";
   if (tab === "verification") {
     renderVerificationView();
   }
@@ -199,13 +215,17 @@ function renderOutlookDetail() {
   const c = state.latest.corridors[route];
   if (!c) return;
 
-  document.getElementById("detail-title").textContent = `${route} — ${c.pass_name} (${Number(c.elevation_ft).toLocaleString()} ft)`;
-  document.getElementById("detail-subtitle").textContent =
-    `NWS forecast issued ${formatPstShort(c.forecast_issued_at_utc)} · Warm-started with ${c.lookback_hours || 0}h recent SNOTEL & wind`;
+  setText("detail-title", `${route} — ${c.pass_name} (${Number(c.elevation_ft).toLocaleString()} ft)`);
+  setText(
+    "detail-subtitle",
+    `NWS forecast issued ${formatPstShort(c.forecast_issued_at_utc)} · Warm-started with ${c.lookback_hours || 0}h recent SNOTEL & wind`
+  );
 
   // Legend (predictions + past-24h actual status ribbon)
   const isSr88 = route === "SR-88";
-  document.getElementById("outlook-chart-legend").innerHTML = `
+  setHtml(
+    "outlook-chart-legend",
+    `
     <span class="legend-item"><span class="legend-swatch" style="background:var(--accent-r2)"></span>R-2+ Pred</span>
     ${
       isSr88
@@ -218,7 +238,8 @@ function renderOutlookDetail() {
     <span class="legend-item"><span class="legend-swatch bar" style="background:#d97706"></span>R-1</span>
     <span class="legend-item"><span class="legend-swatch bar" style="background:#1668a8"></span>R-2+</span>
     <span class="legend-item"><span class="legend-swatch bar" style="background:#c53b27"></span>Closed</span>
-  `;
+  `
+  );
 
   renderOutlookChart(route, c);
   renderBlocksTable(route, c.blocks_6h || []);
@@ -558,7 +579,9 @@ function renderProbCell(p, cls) {
 
 function renderBlocksTable(route, blocks) {
   const isSr88 = route === "SR-88";
-  document.getElementById("blocks-thead").innerHTML = `
+  setHtml(
+    "blocks-thead",
+    `
     <tr>
       <th>Day</th>
       <th>Window (PST)</th>
@@ -568,14 +591,17 @@ function renderBlocksTable(route, blocks) {
       <th class="num">R-2+ Chains</th>
       ${isSr88 ? `<th class="num">Carson Spur</th><th class="num">Carson Pass</th>` : `<th class="num">Wx Closure</th>`}
     </tr>
-  `;
+  `
+  );
 
   let prevDay = null;
-  document.getElementById("blocks-tbody").innerHTML = blocks
-    .map((b) => {
-      const newDay = b.day_label !== prevDay;
-      prevDay = b.day_label;
-      return `
+  setHtml(
+    "blocks-tbody",
+    blocks
+      .map((b) => {
+        const newDay = b.day_label !== prevDay;
+        prevDay = b.day_label;
+        return `
         <tr class="${newDay ? "day-divider" : ""}">
           <td><strong>${newDay ? escapeHtml(b.day_label) : ""}</strong></td>
           <td class="mono">${escapeHtml(b.window_pst)}</td>
@@ -590,8 +616,9 @@ function renderBlocksTable(route, blocks) {
           }
         </tr>
       `;
-    })
-    .join("");
+      })
+      .join("")
+  );
 }
 
 function renderLiveBulletin(route, c) {
@@ -678,7 +705,9 @@ function renderVerificationView() {
   }
 
   // KPIs
-  document.getElementById("verif-kpis").innerHTML = `
+  setHtml(
+    "verif-kpis",
+    `
     <div class="kpi-box">
       <div class="kpi-label">Forecast Snapshots</div>
       <div class="kpi-value">${vc.snapshots_archived}</div>
@@ -699,7 +728,8 @@ function renderVerificationView() {
       <div class="kpi-value">${lowoR2.roc_auc != null ? fmtNum(lowoR2.roc_auc, 3) : "—"}</div>
       <div class="kpi-note">R-2+ BSS ${lowoR2.bss != null ? `+${lowoR2.bss.toFixed(2)}` : "—"} · Cls ROC ${lowoWx.roc_auc != null ? fmtNum(lowoWx.roc_auc, 3) : "—"}</div>
     </div>
-  `;
+  `
+  );
 
   renderReplayChart(route, vc);
   renderLeadScoreTable(vc);
@@ -709,19 +739,25 @@ function renderVerificationView() {
 function renderReplayChart(route, vc) {
   const svg = document.getElementById("replay-chart");
   const tooltip = document.getElementById("replay-tooltip");
+  if (!svg) return;
   const series = vc.replay_hourly || [];
   const target = state.replayTarget;
   const lead = state.replayLead;
 
-  document.getElementById("replay-title").textContent =
-    `${route} ${vc.pass_name} — ${target === "r2" ? "R-2+ Chain Control" : "Weather/Avy Closure"} (${lead} lead)`;
+  setText(
+    "replay-title",
+    `${route} ${vc.pass_name} — ${target === "r2" ? "R-2+ Chain Control" : "Weather/Avy Closure"} (${lead} lead)`
+  );
 
-  document.getElementById("replay-legend").innerHTML = `
+  setHtml(
+    "replay-legend",
+    `
     <span class="legend-item"><span class="legend-swatch" style="background:${target === "r2" ? "var(--accent-r2)" : "var(--accent-closure)"}"></span>Predicted Probability (${lead})</span>
     <span class="legend-item"><span class="legend-swatch band" style="background:rgba(22,104,168,0.18)"></span>Actual R-2+</span>
     <span class="legend-item"><span class="legend-swatch band" style="background:rgba(197,59,39,0.22)"></span>Actual Wx/Avy Closure</span>
     <span class="legend-item"><span class="legend-swatch band" style="background:rgba(107,114,128,0.24)"></span>Accident Closure (excluded)</span>
-  `;
+  `
+  );
 
   if (!series.length) {
     svg.innerHTML = `<text x="480" y="140" text-anchor="middle" fill="#64768a" font-size="14">Waiting for verified road observations to accumulate…</text>`;
@@ -858,9 +894,11 @@ function renderLeadScoreTable(vc) {
     { label: "All Leads", m: overall, bold: true },
   ];
 
-  document.getElementById("lead-score-tbody").innerHTML = rows
-    .map(
-      ({ label, m, bold }) => `
+  setHtml(
+    "lead-score-tbody",
+    rows
+      .map(
+        ({ label, m, bold }) => `
       <tr ${bold ? 'class="day-divider"' : ""}>
         <td>${bold ? `<strong>${label}</strong>` : label}</td>
         <td class="num mono">${m.hours || 0}</td>
@@ -870,15 +908,19 @@ function renderLeadScoreTable(vc) {
         <td class="num mono">${m.roc_auc != null ? fmtNum(m.roc_auc, 3) : "—"}</td>
       </tr>
     `
-    )
-    .join("");
+      )
+      .join("")
+  );
 }
 
 function renderCalibrationChart(route, lowoR2, lowoWx) {
   const svg = document.getElementById("calibration-chart");
+  if (!svg) return;
   const cal = lowoR2.calibration || [];
-  document.getElementById("cal-subtitle").textContent =
-    `${route} R-2+ reliability across ${lowoR2.n_winters || 15} held-out winters (${(lowoR2.n_hours || 0).toLocaleString()} hrs).`;
+  setText(
+    "cal-subtitle",
+    `${route} R-2+ reliability across ${lowoR2.n_winters || 15} held-out winters (${(lowoR2.n_hours || 0).toLocaleString()} hrs).`
+  );
 
   const W = 460;
   const H = 250;
@@ -916,20 +958,23 @@ function renderCalibrationChart(route, lowoR2, lowoWx) {
       .join("")}
   `;
 
-  document.getElementById("lowo-summary-strip").innerHTML = `
+  setHtml(
+    "lowo-summary-strip",
+    `
     <strong>${route} 15-Winter Benchmark:</strong>
     R-2+ ROC-AUC <span class="mono">${fmtNum(lowoR2.roc_auc, 3)}</span> · PR-AUC <span class="mono">${fmtNum(lowoR2.pr_auc, 3)}</span> · BSS <span class="mono">${lowoR2.bss != null ? `+${lowoR2.bss.toFixed(2)}` : "—"}</span>
     &nbsp;|&nbsp;
     Closure ROC-AUC <span class="mono">${fmtNum(lowoWx.roc_auc, 3)}</span> · PR-AUC <span class="mono">${fmtNum(lowoWx.pr_auc, 3)}</span>
-  `;
+  `
+  );
 }
 
 /* ---------- BOOTSTRAP ---------- */
 
 function bindEvents() {
-  document.getElementById("tab-outlook").addEventListener("click", () => setTab("outlook"));
-  document.getElementById("tab-verification").addEventListener("click", () => setTab("verification"));
-  document.getElementById("brand-home").addEventListener("click", (e) => {
+  document.getElementById("tab-outlook")?.addEventListener("click", () => setTab("outlook"));
+  document.getElementById("tab-verification")?.addEventListener("click", () => setTab("verification"));
+  document.getElementById("brand-home")?.addEventListener("click", (e) => {
     e.preventDefault();
     setTab("outlook");
   });
@@ -961,6 +1006,9 @@ function bindEvents() {
 
 async function init() {
   bindEvents();
+  const loadingEl = document.getElementById("loading-state");
+  const errEl = document.getElementById("error-state");
+
   try {
     const bust = `?v=${Math.floor(Date.now() / 60_000)}`;
     const [latestResp, verifResp] = await Promise.all([
@@ -972,17 +1020,27 @@ async function init() {
     }
     state.latest = await latestResp.json();
     state.verification = await verifResp.json();
+  } catch (err) {
+    if (loadingEl) loadingEl.hidden = true;
+    if (errEl) {
+      errEl.hidden = false;
+      errEl.textContent = `Unable to load forecast data: ${err.message}`;
+    }
+    return;
+  }
 
-    document.getElementById("loading-state").hidden = true;
+  try {
+    if (loadingEl) loadingEl.hidden = true;
     renderHeaderMeta();
     renderCorridorCards();
     renderOutlookDetail();
     setTab(window.location.hash === "#verification" ? "verification" : "outlook");
   } catch (err) {
-    document.getElementById("loading-state").hidden = true;
-    const errEl = document.getElementById("error-state");
-    errEl.hidden = false;
-    errEl.textContent = `Unable to load forecast data: ${err.message}`;
+    if (errEl) {
+      errEl.hidden = false;
+      errEl.textContent = `Unable to render forecast view: ${err.message}`;
+    }
+    console.error("Sierra Pass Outlook render error:", err);
   }
 }
 
