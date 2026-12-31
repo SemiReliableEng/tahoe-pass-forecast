@@ -124,6 +124,21 @@ function formatPstCompact(iso) {
     .replace(" PM", "p");
 }
 
+function formatPstMarkerTime(iso) {
+  if (!iso) return "";
+  const formatted = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Los_Angeles",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  })
+    .format(new Date(iso))
+    .replace(":00", "")
+    .replace(" AM", "am")
+    .replace(" PM", "pm");
+  return `at ${formatted}`;
+}
+
 function formatPstAxis(iso, includeHour = false) {
   const d = new Date(iso);
   const opts = {
@@ -843,8 +858,13 @@ function renderOutlookChart(route, corridor) {
 
     ${
       nowMs >= tMin && nowMs <= tMax
-        ? `<line x1="${xNow.toFixed(1)}" y1="${pad.top - 6}" x2="${xNow.toFixed(1)}" y2="${(pad.top + plotH + 5).toFixed(1)}" stroke="var(--ink-primary)" stroke-width="1.5" stroke-dasharray="4 3"/>
-           <text x="${xNow.toFixed(1)}" y="15" text-anchor="middle" fill="var(--ink-primary)" font-size="${isMobile ? 9.5 : 10.5}" font-weight="700" font-family="JetBrains Mono, monospace">NOW</text>`
+        ? (() => {
+            const nearRight = xNow > pad.left + plotW - 68;
+            const tx = nearRight ? xNow - 5 : xNow + 5;
+            const anchor = nearRight ? "end" : "start";
+            return `<line x1="${xNow.toFixed(1)}" y1="${pad.top - 6}" x2="${xNow.toFixed(1)}" y2="${(pad.top + plotH + 5).toFixed(1)}" stroke="var(--ink-primary)" stroke-width="1.5" stroke-dasharray="4 3"/>
+           <text x="${tx.toFixed(1)}" y="15" text-anchor="${anchor}" fill="var(--ink-primary)" font-size="${isMobile ? 9.5 : 10.5}" font-weight="700" font-family="JetBrains Mono, monospace">${escapeHtml(formatPstMarkerTime(state.latest.generated_at_utc))}</text>`;
+          })()
         : ""
     }
 
