@@ -880,21 +880,19 @@ function hvRenderTable() {
   }).join("");
 
   const forecastRows = (info.days || []).map((d, idx) => {
-    const srcCls = d.weather_source === "hrrr_3km" ? "hv-src-pill hv-src-hrrr" : "hv-src-pill";
-    const srcLabel = d.weather_source === "hrrr_3km" ? "HRRR 3km" : "GFS";
     if (idx === 0) {
-      const obsHtml = d.observed ? hvObsChipHtml(d.observed) : "";
+      const obsHtml = d.observed ? hvObsChipHtml(d.observed) : `<span style="color:var(--ink-muted);">—</span>`;
       return `
       <tr class="hv-row-today">
         <td style="white-space:nowrap;font-weight:700;">${hvEsc(hvFmtDateShort(d.date_local))} <span class="hv-src-pill hv-src-hrrr">Today</span></td>
-        <td><span class="hv-status-stack">${obsHtml}<span class="${srcCls}">${srcLabel}</span></span></td>
+        <td>${obsHtml}</td>
         ${renderCells(d)}
       </tr>`;
     }
     return `
       <tr>
         <td style="white-space:nowrap;font-weight:600;">${hvEsc(hvFmtDateShort(d.date_local))}</td>
-        <td><span class="${srcCls}">${srcLabel}</span></td>
+        <td><span style="color:var(--ink-muted);">—</span></td>
         ${renderCells(d)}
       </tr>`;
   }).join("");
