@@ -1,0 +1,659 @@
+{
+  "generated_at_utc": "2026-12-31T22:06:56.922708+00:00",
+  "model_version": "heavenly-v1-hrrr",
+  "trained_at_utc": "2026-12-31T22:01:32.384390+00:00",
+  "training_summary": {
+    "gondola": {
+      "days": 1168,
+      "seasons": "2018-19..2025-26",
+      "season_count": 8,
+      "explicit_wind_holds": 225,
+      "any_holds": 284
+    },
+    "sky": {
+      "days": 910,
+      "seasons": "2018-19..2025-26",
+      "season_count": 8,
+      "explicit_wind_holds": 152,
+      "any_holds": 185
+    }
+  },
+  "lowo_benchmarks": {
+    "gondola": {
+      "y_wind": {
+        "model": "logreg",
+        "n_winters": 8,
+        "n_days": 1168,
+        "base_rate": 0.1926,
+        "roc_auc": 0.938,
+        "pr_auc": 0.7361,
+        "brier": 0.07763,
+        "bss": 0.5008,
+        "calibration": [
+          {
+            "label": "0-10%",
+            "days": 761,
+            "mean_pred": 0.0218,
+            "obs_rate": 0.0158
+          },
+          {
+            "label": "10-25%",
+            "days": 112,
+            "mean_pred": 0.1603,
+            "obs_rate": 0.1875
+          },
+          {
+            "label": "25-50%",
+            "days": 80,
+            "mean_pred": 0.3442,
+            "obs_rate": 0.4375
+          },
+          {
+            "label": "50-75%",
+            "days": 102,
+            "mean_pred": 0.6327,
+            "obs_rate": 0.6667
+          },
+          {
+            "label": "75-100%",
+            "days": 113,
+            "mean_pred": 0.8615,
+            "obs_rate": 0.7876
+          }
+        ],
+        "per_winter": [
+          {
+            "season": "2018-19",
+            "n_days": 151,
+            "pos": 30,
+            "roc_auc": 0.9218,
+            "brier": 0.09269
+          },
+          {
+            "season": "2019-20",
+            "n_days": 114,
+            "pos": 24,
+            "roc_auc": 0.9574,
+            "brier": 0.06205
+          },
+          {
+            "season": "2020-21",
+            "n_days": 149,
+            "pos": 31,
+            "roc_auc": 0.9502,
+            "brier": 0.09539
+          },
+          {
+            "season": "2021-22",
+            "n_days": 157,
+            "pos": 29,
+            "roc_auc": 0.938,
+            "brier": 0.07945
+          },
+          {
+            "season": "2022-23",
+            "n_days": 157,
+            "pos": 42,
+            "roc_auc": 0.9159,
+            "brier": 0.10867
+          },
+          {
+            "season": "2023-24",
+            "n_days": 152,
+            "pos": 26,
+            "roc_auc": 0.92,
+            "brier": 0.08038
+          },
+          {
+            "season": "2024-25",
+            "n_days": 149,
+            "pos": 28,
+            "roc_auc": 0.9658,
+            "brier": 0.0586
+          },
+          {
+            "season": "2025-26",
+            "n_days": 139,
+            "pos": 15,
+            "roc_auc": 0.986,
+            "brier": 0.0353
+          }
+        ]
+      },
+      "y_any": {
+        "model": "hgb",
+        "n_winters": 8,
+        "n_days": 1168,
+        "base_rate": 0.2432,
+        "roc_auc": 0.8979,
+        "pr_auc": 0.7882,
+        "brier": 0.08608,
+        "bss": 0.5322,
+        "calibration": [
+          {
+            "label": "0-10%",
+            "days": 711,
+            "mean_pred": 0.0365,
+            "obs_rate": 0.052
+          },
+          {
+            "label": "10-25%",
+            "days": 136,
+            "mean_pred": 0.1542,
+            "obs_rate": 0.0956
+          },
+          {
+            "label": "25-50%",
+            "days": 67,
+            "mean_pred": 0.3644,
+            "obs_rate": 0.4776
+          },
+          {
+            "label": "50-75%",
+            "days": 66,
+            "mean_pred": 0.6304,
+            "obs_rate": 0.5758
+          },
+          {
+            "label": "75-100%",
+            "days": 188,
+            "mean_pred": 0.8871,
+            "obs_rate": 0.8723
+          }
+        ],
+        "per_winter": [
+          {
+            "season": "2018-19",
+            "n_days": 151,
+            "pos": 36,
+            "roc_auc": 0.9565,
+            "brier": 0.07137
+          },
+          {
+            "season": "2019-20",
+            "n_days": 114,
+            "pos": 24,
+            "roc_auc": 0.9361,
+            "brier": 0.06306
+          },
+          {
+            "season": "2020-21",
+            "n_days": 149,
+            "pos": 38,
+            "roc_auc": 0.9,
+            "brier": 0.0952
+          },
+          {
+            "season": "2021-22",
+            "n_days": 157,
+            "pos": 36,
+            "roc_auc": 0.8756,
+            "brier": 0.09458
+          },
+          {
+            "season": "2022-23",
+            "n_days": 157,
+            "pos": 61,
+            "roc_auc": 0.8938,
+            "brier": 0.14327
+          },
+          {
+            "season": "2023-24",
+            "n_days": 152,
+            "pos": 36,
+            "roc_auc": 0.8533,
+            "brier": 0.10284
+          },
+          {
+            "season": "2024-25",
+            "n_days": 149,
+            "pos": 35,
+            "roc_auc": 0.9274,
+            "brier": 0.06185
+          },
+          {
+            "season": "2025-26",
+            "n_days": 139,
+            "pos": 18,
+            "roc_auc": 0.9463,
+            "brier": 0.04463
+          }
+        ]
+      }
+    },
+    "sky": {
+      "y_wind": {
+        "model": "hgb",
+        "n_winters": 8,
+        "n_days": 910,
+        "base_rate": 0.167,
+        "roc_auc": 0.9437,
+        "pr_auc": 0.726,
+        "brier": 0.07137,
+        "bss": 0.487,
+        "calibration": [
+          {
+            "label": "0-10%",
+            "days": 653,
+            "mean_pred": 0.012,
+            "obs_rate": 0.0138
+          },
+          {
+            "label": "10-25%",
+            "days": 40,
+            "mean_pred": 0.1677,
+            "obs_rate": 0.25
+          },
+          {
+            "label": "25-50%",
+            "days": 70,
+            "mean_pred": 0.3785,
+            "obs_rate": 0.4429
+          },
+          {
+            "label": "50-75%",
+            "days": 72,
+            "mean_pred": 0.6547,
+            "obs_rate": 0.6111
+          },
+          {
+            "label": "75-100%",
+            "days": 75,
+            "mean_pred": 0.8159,
+            "obs_rate": 0.7733
+          }
+        ],
+        "per_winter": [
+          {
+            "season": "2018-19",
+            "n_days": 108,
+            "pos": 24,
+            "roc_auc": 0.8973,
+            "brier": 0.10935
+          },
+          {
+            "season": "2019-20",
+            "n_days": 94,
+            "pos": 14,
+            "roc_auc": 0.9661,
+            "brier": 0.05498
+          },
+          {
+            "season": "2020-21",
+            "n_days": 109,
+            "pos": 17,
+            "roc_auc": 0.9277,
+            "brier": 0.07307
+          },
+          {
+            "season": "2021-22",
+            "n_days": 104,
+            "pos": 10,
+            "roc_auc": 0.9809,
+            "brier": 0.04565
+          },
+          {
+            "season": "2022-23",
+            "n_days": 135,
+            "pos": 25,
+            "roc_auc": 0.9196,
+            "brier": 0.09209
+          },
+          {
+            "season": "2023-24",
+            "n_days": 122,
+            "pos": 23,
+            "roc_auc": 0.9341,
+            "brier": 0.08585
+          },
+          {
+            "season": "2024-25",
+            "n_days": 138,
+            "pos": 27,
+            "roc_auc": 0.9723,
+            "brier": 0.05224
+          },
+          {
+            "season": "2025-26",
+            "n_days": 100,
+            "pos": 12,
+            "roc_auc": 0.9706,
+            "brier": 0.05146
+          }
+        ]
+      },
+      "y_any": {
+        "model": "logreg",
+        "n_winters": 8,
+        "n_days": 910,
+        "base_rate": 0.2033,
+        "roc_auc": 0.9363,
+        "pr_auc": 0.7932,
+        "brier": 0.07082,
+        "bss": 0.5627,
+        "calibration": [
+          {
+            "label": "0-10%",
+            "days": 595,
+            "mean_pred": 0.0285,
+            "obs_rate": 0.0218
+          },
+          {
+            "label": "10-25%",
+            "days": 93,
+            "mean_pred": 0.1656,
+            "obs_rate": 0.1613
+          },
+          {
+            "label": "25-50%",
+            "days": 59,
+            "mean_pred": 0.3644,
+            "obs_rate": 0.4407
+          },
+          {
+            "label": "50-75%",
+            "days": 55,
+            "mean_pred": 0.6326,
+            "obs_rate": 0.7091
+          },
+          {
+            "label": "75-100%",
+            "days": 108,
+            "mean_pred": 0.8951,
+            "obs_rate": 0.8519
+          }
+        ],
+        "per_winter": [
+          {
+            "season": "2018-19",
+            "n_days": 108,
+            "pos": 27,
+            "roc_auc": 0.914,
+            "brier": 0.10228
+          },
+          {
+            "season": "2019-20",
+            "n_days": 94,
+            "pos": 15,
+            "roc_auc": 0.9705,
+            "brier": 0.05151
+          },
+          {
+            "season": "2020-21",
+            "n_days": 109,
+            "pos": 19,
+            "roc_auc": 0.9649,
+            "brier": 0.06256
+          },
+          {
+            "season": "2021-22",
+            "n_days": 104,
+            "pos": 16,
+            "roc_auc": 0.9595,
+            "brier": 0.03711
+          },
+          {
+            "season": "2022-23",
+            "n_days": 135,
+            "pos": 33,
+            "roc_auc": 0.8669,
+            "brier": 0.11647
+          },
+          {
+            "season": "2023-24",
+            "n_days": 122,
+            "pos": 26,
+            "roc_auc": 0.9223,
+            "brier": 0.09794
+          },
+          {
+            "season": "2024-25",
+            "n_days": 138,
+            "pos": 36,
+            "roc_auc": 0.9676,
+            "brier": 0.04959
+          },
+          {
+            "season": "2025-26",
+            "n_days": 100,
+            "pos": 13,
+            "roc_auc": 0.9832,
+            "brier": 0.03368
+          }
+        ]
+      }
+    }
+  },
+  "lifts": {
+    "gondola": {
+      "lift": "gondola",
+      "name": "Heavenly Gondola",
+      "primary_anchor": "gondola_top",
+      "secondary_anchor": "gondola_mid",
+      "top_elevation_ft": 9123,
+      "bearing_deg": 132.0,
+      "days": [
+        {
+          "date_local": "2026-12-31",
+          "weather_source": "hrrr_3km",
+          "p_wind_hold": 0.1286,
+          "p_any_hold": 0.5178,
+          "risk_tier": "high",
+          "gust10_max_mph": 40.0,
+          "ws80_max_mph": 31.4,
+          "crosswind_80m_mph": 29.7,
+          "wind_dir_deg": 231.0,
+          "wind_dir_cardinal": "SW",
+          "hrs_gust_ge_35": 4,
+          "snow_24h_in": 23.0,
+          "temp_mean_f": 19.0
+        },
+        {
+          "date_local": "2027-01-01",
+          "weather_source": "hrrr_3km",
+          "p_wind_hold": 0.0043,
+          "p_any_hold": 0.0311,
+          "risk_tier": "low",
+          "gust10_max_mph": 22.1,
+          "ws80_max_mph": 21.8,
+          "crosswind_80m_mph": 15.6,
+          "wind_dir_deg": 93.0,
+          "wind_dir_cardinal": "E",
+          "hrs_gust_ge_35": 0,
+          "snow_24h_in": 11.5,
+          "temp_mean_f": 18.7
+        },
+        {
+          "date_local": "2027-01-02",
+          "weather_source": "gfs_seamless",
+          "p_wind_hold": 0.0078,
+          "p_any_hold": 0.0329,
+          "risk_tier": "low",
+          "gust10_max_mph": 16.9,
+          "ws80_max_mph": 16.3,
+          "crosswind_80m_mph": 15.6,
+          "wind_dir_deg": 239.0,
+          "wind_dir_cardinal": "SW",
+          "hrs_gust_ge_35": 0,
+          "snow_24h_in": 1.6,
+          "temp_mean_f": 19.3
+        },
+        {
+          "date_local": "2027-01-03",
+          "weather_source": "gfs_seamless",
+          "p_wind_hold": 0.5127,
+          "p_any_hold": 0.8272,
+          "risk_tier": "very_high",
+          "gust10_max_mph": 47.6,
+          "ws80_max_mph": 42.7,
+          "crosswind_80m_mph": 42.7,
+          "wind_dir_deg": 227.0,
+          "wind_dir_cardinal": "SW",
+          "hrs_gust_ge_35": 8,
+          "snow_24h_in": 1.9,
+          "temp_mean_f": 22.8
+        },
+        {
+          "date_local": "2027-01-04",
+          "weather_source": "gfs_seamless",
+          "p_wind_hold": 0.0285,
+          "p_any_hold": 0.0285,
+          "risk_tier": "low",
+          "gust10_max_mph": 28.2,
+          "ws80_max_mph": 18.1,
+          "crosswind_80m_mph": 17.9,
+          "wind_dir_deg": 230.0,
+          "wind_dir_cardinal": "SW",
+          "hrs_gust_ge_35": 0,
+          "snow_24h_in": 2.5,
+          "temp_mean_f": 23.0
+        },
+        {
+          "date_local": "2027-01-05",
+          "weather_source": "gfs_seamless",
+          "p_wind_hold": 0.0069,
+          "p_any_hold": 0.0314,
+          "risk_tier": "low",
+          "gust10_max_mph": 16.3,
+          "ws80_max_mph": 11.2,
+          "crosswind_80m_mph": 11.2,
+          "wind_dir_deg": 224.0,
+          "wind_dir_cardinal": "SW",
+          "hrs_gust_ge_35": 0,
+          "snow_24h_in": 0.6,
+          "temp_mean_f": 23.6
+        },
+        {
+          "date_local": "2027-01-06",
+          "weather_source": "gfs_seamless",
+          "p_wind_hold": 0.5974,
+          "p_any_hold": 0.5974,
+          "risk_tier": "high",
+          "gust10_max_mph": 40.0,
+          "ws80_max_mph": 27.2,
+          "crosswind_80m_mph": 27.1,
+          "wind_dir_deg": 226.0,
+          "wind_dir_cardinal": "SW",
+          "hrs_gust_ge_35": 6,
+          "snow_24h_in": 0.1,
+          "temp_mean_f": 26.9
+        }
+      ]
+    },
+    "sky": {
+      "lift": "sky",
+      "name": "Sky Express",
+      "primary_anchor": "sky_top",
+      "secondary_anchor": "east_peak",
+      "top_elevation_ft": 10067,
+      "bearing_deg": 105.0,
+      "days": [
+        {
+          "date_local": "2026-12-31",
+          "weather_source": "hrrr_3km",
+          "p_wind_hold": 0.4334,
+          "p_any_hold": 0.4518,
+          "risk_tier": "high",
+          "gust10_max_mph": 41.4,
+          "ws80_max_mph": 34.0,
+          "crosswind_80m_mph": 21.9,
+          "wind_dir_deg": 239.0,
+          "wind_dir_cardinal": "SW",
+          "hrs_gust_ge_35": 3,
+          "snow_24h_in": 22.2,
+          "temp_mean_f": 20.3
+        },
+        {
+          "date_local": "2027-01-01",
+          "weather_source": "hrrr_3km",
+          "p_wind_hold": 0.0675,
+          "p_any_hold": 0.0675,
+          "risk_tier": "low",
+          "gust10_max_mph": 11.4,
+          "ws80_max_mph": 7.9,
+          "crosswind_80m_mph": 4.4,
+          "wind_dir_deg": 107.0,
+          "wind_dir_cardinal": "E",
+          "hrs_gust_ge_35": 0,
+          "snow_24h_in": 12.5,
+          "temp_mean_f": 15.2
+        },
+        {
+          "date_local": "2027-01-02",
+          "weather_source": "gfs_seamless",
+          "p_wind_hold": 0.0035,
+          "p_any_hold": 0.0265,
+          "risk_tier": "low",
+          "gust10_max_mph": 23.0,
+          "ws80_max_mph": 23.0,
+          "crosswind_80m_mph": 11.5,
+          "wind_dir_deg": 255.0,
+          "wind_dir_cardinal": "W",
+          "hrs_gust_ge_35": 0,
+          "snow_24h_in": 2.1,
+          "temp_mean_f": 18.4
+        },
+        {
+          "date_local": "2027-01-03",
+          "weather_source": "gfs_seamless",
+          "p_wind_hold": 0.8823,
+          "p_any_hold": 0.8823,
+          "risk_tier": "very_high",
+          "gust10_max_mph": 47.6,
+          "ws80_max_mph": 42.7,
+          "crosswind_80m_mph": 37.3,
+          "wind_dir_deg": 227.0,
+          "wind_dir_cardinal": "SW",
+          "hrs_gust_ge_35": 8,
+          "snow_24h_in": 1.9,
+          "temp_mean_f": 21.7
+        },
+        {
+          "date_local": "2027-01-04",
+          "weather_source": "gfs_seamless",
+          "p_wind_hold": 0.0147,
+          "p_any_hold": 0.1396,
+          "risk_tier": "low",
+          "gust10_max_mph": 28.2,
+          "ws80_max_mph": 18.1,
+          "crosswind_80m_mph": 14.8,
+          "wind_dir_deg": 230.0,
+          "wind_dir_cardinal": "SW",
+          "hrs_gust_ge_35": 0,
+          "snow_24h_in": 2.5,
+          "temp_mean_f": 22.0
+        },
+        {
+          "date_local": "2027-01-05",
+          "weather_source": "gfs_seamless",
+          "p_wind_hold": 0.0034,
+          "p_any_hold": 0.0193,
+          "risk_tier": "low",
+          "gust10_max_mph": 16.3,
+          "ws80_max_mph": 11.2,
+          "crosswind_80m_mph": 9.8,
+          "wind_dir_deg": 224.0,
+          "wind_dir_cardinal": "SW",
+          "hrs_gust_ge_35": 0,
+          "snow_24h_in": 0.6,
+          "temp_mean_f": 22.5
+        },
+        {
+          "date_local": "2027-01-06",
+          "weather_source": "gfs_seamless",
+          "p_wind_hold": 0.4919,
+          "p_any_hold": 0.6241,
+          "risk_tier": "high",
+          "gust10_max_mph": 40.0,
+          "ws80_max_mph": 27.2,
+          "crosswind_80m_mph": 23.9,
+          "wind_dir_deg": 226.0,
+          "wind_dir_cardinal": "SW",
+          "hrs_gust_ge_35": 6,
+          "snow_24h_in": 0.1,
+          "temp_mean_f": 25.8
+        }
+      ]
+    }
+  }
+}

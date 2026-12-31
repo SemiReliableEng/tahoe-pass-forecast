@@ -110,19 +110,19 @@
           "0-24h": {
             "r2": {
               "base_rate": 1.0,
-              "brier": 0.01538,
+              "brier": 0.02422,
               "bss": null,
-              "hours": 4,
-              "mean_pred": 0.8801,
-              "pos_hours": 4,
+              "hours": 5,
+              "mean_pred": 0.8553,
+              "pos_hours": 5,
               "roc_auc": null
             },
             "wx": {
               "base_rate": 0.0,
-              "brier": 0.08837,
+              "brier": 0.09139,
               "bss": null,
-              "hours": 4,
-              "mean_pred": 0.2953,
+              "hours": 5,
+              "mean_pred": 0.3006,
               "pos_hours": 0,
               "roc_auc": null
             }
@@ -154,9 +154,9 @@
         },
         "calibration_r2": [
           {
-            "hours": 1,
+            "hours": 2,
             "label": "70\u201385%",
-            "mean_pred": 0.8374,
+            "mean_pred": 0.7967,
             "obs_rate": 1.0
           },
           {
@@ -169,19 +169,19 @@
         "overall": {
           "r2": {
             "base_rate": 1.0,
-            "brier": 0.01538,
+            "brier": 0.02422,
             "bss": null,
-            "hours": 4,
-            "mean_pred": 0.8801,
-            "pos_hours": 4,
+            "hours": 5,
+            "mean_pred": 0.8553,
+            "pos_hours": 5,
             "roc_auc": null
           },
           "wx": {
             "base_rate": 0.0,
-            "brier": 0.08837,
+            "brier": 0.09139,
             "bss": null,
-            "hours": 4,
-            "mean_pred": 0.2953,
+            "hours": 5,
+            "mean_pred": 0.3006,
             "pos_hours": 0,
             "roc_auc": null
           }
@@ -652,11 +652,26 @@
           "spur": 0,
           "t": "2026-12-31T21:00:00+00:00",
           "wx": 0
+        },
+        {
+          "acc": 0,
+          "badge": "CLOSED",
+          "pass": 0,
+          "preds": {
+            "0-24h": {
+              "p_r2": 0.7559,
+              "p_wx": 0.3217
+            }
+          },
+          "r2": 1,
+          "spur": 0,
+          "t": "2026-12-31T22:00:00+00:00",
+          "wx": 0
         }
       ],
       "route": "I-80",
       "snapshots_archived": 1,
-      "verified_hours_total": 4
+      "verified_hours_total": 5
     },
     "SR-88": {
       "historical_lowo_benchmark": {
@@ -830,18 +845,18 @@
               "base_rate": 1.0,
               "brier": 0.00062,
               "bss": null,
-              "hours": 4,
+              "hours": 5,
               "mean_pred": 0.9753,
-              "pos_hours": 4,
+              "pos_hours": 5,
               "roc_auc": null
             },
             "wx": {
               "base_rate": 1.0,
-              "brier": 0.01394,
+              "brier": 0.012,
               "bss": null,
-              "hours": 4,
-              "mean_pred": 0.8901,
-              "pos_hours": 4,
+              "hours": 5,
+              "mean_pred": 0.899,
+              "pos_hours": 5,
               "roc_auc": null
             }
           },
@@ -872,7 +887,7 @@
         },
         "calibration_r2": [
           {
-            "hours": 4,
+            "hours": 5,
             "label": "85\u2013100%",
             "mean_pred": 0.9753,
             "obs_rate": 1.0
@@ -881,38 +896,38 @@
         "overall": {
           "pass": {
             "base_rate": 1.0,
-            "brier": 0.09806,
+            "brier": 0.0831,
             "bss": null,
-            "hours": 4,
-            "mean_pred": 0.7115,
-            "pos_hours": 4,
+            "hours": 5,
+            "mean_pred": 0.7387,
+            "pos_hours": 5,
             "roc_auc": null
           },
           "r2": {
             "base_rate": 1.0,
             "brier": 0.00062,
             "bss": null,
-            "hours": 4,
+            "hours": 5,
             "mean_pred": 0.9753,
-            "pos_hours": 4,
+            "pos_hours": 5,
             "roc_auc": null
           },
           "spur": {
             "base_rate": 1.0,
-            "brier": 0.01394,
+            "brier": 0.012,
             "bss": null,
-            "hours": 4,
-            "mean_pred": 0.8901,
-            "pos_hours": 4,
+            "hours": 5,
+            "mean_pred": 0.899,
+            "pos_hours": 5,
             "roc_auc": null
           },
           "wx": {
             "base_rate": 1.0,
-            "brier": 0.01394,
+            "brier": 0.012,
             "bss": null,
-            "hours": 4,
-            "mean_pred": 0.8901,
-            "pos_hours": 4,
+            "hours": 5,
+            "mean_pred": 0.899,
+            "pos_hours": 5,
             "roc_auc": null
           }
         }
@@ -1456,11 +1471,28 @@
           "spur": 1,
           "t": "2026-12-31T21:00:00+00:00",
           "wx": 1
+        },
+        {
+          "acc": 0,
+          "badge": "AVY_CLOSED",
+          "pass": 1,
+          "preds": {
+            "0-24h": {
+              "p_pass": 0.8476,
+              "p_r2": 0.9755,
+              "p_spur": 0.9347,
+              "p_wx": 0.9347
+            }
+          },
+          "r2": 1,
+          "spur": 1,
+          "t": "2026-12-31T22:00:00+00:00",
+          "wx": 1
         }
       ],
       "route": "SR-88",
       "snapshots_archived": 1,
-      "verified_hours_total": 4
+      "verified_hours_total": 5
     },
     "US-50": {
       "historical_lowo_benchmark": {
@@ -1572,19 +1604,19 @@
           "0-24h": {
             "r2": {
               "base_rate": 1.0,
-              "brier": 0.27911,
+              "brier": 0.35444,
               "bss": null,
-              "hours": 4,
-              "mean_pred": 0.5182,
-              "pos_hours": 4,
+              "hours": 5,
+              "mean_pred": 0.4526,
+              "pos_hours": 5,
               "roc_auc": null
             },
             "wx": {
               "base_rate": 0.0,
-              "brier": 4e-05,
+              "brier": 3e-05,
               "bss": null,
-              "hours": 4,
-              "mean_pred": 0.0058,
+              "hours": 5,
+              "mean_pred": 0.0053,
               "pos_hours": 0,
               "roc_auc": null
             }
@@ -1616,6 +1648,12 @@
         },
         "calibration_r2": [
           {
+            "hours": 1,
+            "label": "10\u201330%",
+            "mean_pred": 0.1902,
+            "obs_rate": 1.0
+          },
+          {
             "hours": 2,
             "label": "30\u201350%",
             "mean_pred": 0.3054,
@@ -1637,19 +1675,19 @@
         "overall": {
           "r2": {
             "base_rate": 1.0,
-            "brier": 0.27911,
+            "brier": 0.35444,
             "bss": null,
-            "hours": 4,
-            "mean_pred": 0.5182,
-            "pos_hours": 4,
+            "hours": 5,
+            "mean_pred": 0.4526,
+            "pos_hours": 5,
             "roc_auc": null
           },
           "wx": {
             "base_rate": 0.0,
-            "brier": 4e-05,
+            "brier": 3e-05,
             "bss": null,
-            "hours": 4,
-            "mean_pred": 0.0058,
+            "hours": 5,
+            "mean_pred": 0.0053,
             "pos_hours": 0,
             "roc_auc": null
           }
@@ -2120,14 +2158,29 @@
           "spur": 0,
           "t": "2026-12-31T21:00:00+00:00",
           "wx": 0
+        },
+        {
+          "acc": 0,
+          "badge": "CLOSED",
+          "pass": 0,
+          "preds": {
+            "0-24h": {
+              "p_r2": 0.1902,
+              "p_wx": 0.003
+            }
+          },
+          "r2": 1,
+          "spur": 0,
+          "t": "2026-12-31T22:00:00+00:00",
+          "wx": 0
         }
       ],
       "route": "US-50",
       "snapshots_archived": 1,
-      "verified_hours_total": 4
+      "verified_hours_total": 5
     }
   },
-  "generated_at_utc": "2026-12-31T21:57:37.060273+00:00",
+  "generated_at_utc": "2026-12-31T22:06:53.164205+00:00",
   "lead_buckets": [
     "0-24h",
     "24-72h",

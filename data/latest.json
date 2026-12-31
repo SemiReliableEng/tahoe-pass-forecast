@@ -2270,8 +2270,8 @@
             "direction": "West",
             "elevation_ft": 5905,
             "location": "Truckee",
-            "status": "R-2",
-            "status_ts_local": "2026-12-30 09:09:20"
+            "status": "RC",
+            "status_ts_local": "2026-12-31 13:31:21"
           },
           {
             "direction": "West",
@@ -2361,8 +2361,8 @@
             "direction": "West",
             "elevation_ft": 5019,
             "location": "CA / NV Stateline - Gold Ranch",
-            "status": "R-2",
-            "status_ts_local": "2026-12-30 13:01:44"
+            "status": "RC",
+            "status_ts_local": "2026-12-31 13:31:21"
           },
           {
             "direction": "East",
@@ -2410,15 +2410,15 @@
             "direction": "East",
             "elevation_ft": 3897,
             "location": "Baxter",
-            "status": "R-2",
-            "status_ts_local": "2026-12-31 06:33:46"
+            "status": "RC",
+            "status_ts_local": "2026-12-31 13:59:54"
           },
           {
             "direction": "East",
             "elevation_ft": 3480,
             "location": "Alta",
             "status": "R-2",
-            "status_ts_local": "2026-12-31 06:33:46"
+            "status_ts_local": "2026-12-31 13:59:54"
           },
           {
             "direction": "West",
@@ -2445,8 +2445,8 @@
             "direction": "East",
             "elevation_ft": 2421,
             "location": "Colfax",
-            "status": "R-0",
-            "status_ts_local": "2026-12-27 00:54:38"
+            "status": "RC",
+            "status_ts_local": "2026-12-31 13:59:54"
           },
           {
             "direction": "West",
@@ -2470,12 +2470,12 @@
             "status_ts_local": "2026-02-27 10:05:07"
           }
         ],
-        "chin_text": "[IN THE NORTHERN CALIFORNIA AREA & SIERRA NEVADA]\nIs closed eastbound to all tractor-semitrailer combinations from Applegate\n(Placer Co) to the Nevada State Line - Due to traction concerns\n**For Eastbound Traffic:\nChains are required on all vehicles except 4-wheel-drive vehicles with snow\ntires on all 4 wheels from 3.4 mi east of Gold Run (Placer Co) to\nthe Nevada State Line\nEastbound trucks are being screened at Applegate (Placer Co) - Drivers must\nhave maximum chains in their possession in order to proceed - Permit loads are\nprohibited\n**For Westbound Traffic:\nChains are required on all vehicles except 4-wheel-drive vehicles with snow\ntires on all 4 wheels from the Nevada State line to 3.4 mi east of Gold Run\n(Placer Co)\nWestbound trucks are being screened 5 mi west of Reno /at Mogul/ (Washoe Co)\n- Drivers must have maximum chains in their possession in order to proceed\n- Permit loads are prohibited\nPlease research chain control locations as Caltrans is currently working to\nupdate chain control descriptions for consistency with quickmap.dot.ca.gov\nAll westbound trucks are required to stop at the brake check area\n0.5 mi west of Nyack (Placer Co) - To reduced the risk of brake fires",
+        "chin_text": "[IN THE NORTHERN CALIFORNIA AREA & SIERRA NEVADA]\nIs closed to all tractor-semitrailer combinations from Applegate\n(Placer Co) to the Nevada State Line - Due to traction concerns\nIs closed from Colfax (Placer Co) to the Nevada State line at 1332 hrs on\n12/31/26 - Due to spinouts - Motorists are advised to use an alternate route\n**For Eastbound Traffic:\nChains are required on all vehicles except 4-wheel-drive vehicles with snow\ntires on all 4 wheels from 3.4 mi east of Gold Run (Placer Co) to\nthe Nevada State Line\nEastbound trucks are being screened at Applegate (Placer Co) - Drivers must\nhave maximum chains in their possession in order to proceed - Permit loads are\nprohibited\n**For Westbound Traffic:\nChains are required on all vehicles except 4-wheel-drive vehicles with snow\ntires on all 4 wheels from the Nevada State line to 3.4 mi east of Gold Run\n(Placer Co)\nWestbound trucks are being screened 5 mi west of Reno /at Mogul/ (Washoe Co)\n- Drivers must have maximum chains in their possession in order to proceed\n- Permit loads are prohibited\nPlease research chain control locations as Caltrans is currently working to\nupdate chain control descriptions for consistency with quickmap.dot.ca.gov\nAll westbound trucks are required to stop at the brake check area\n0.5 mi west of Nyack (Placer Co) - To reduced the risk of brake fires",
         "has_avalanche_closure": false,
         "has_collision_closure": false,
         "has_weather_closure": false,
         "is_closed": true,
-        "observed_at_utc": "2026-12-31T19:21:17+00:00"
+        "observed_at_utc": "2026-12-31T22:06:47+00:00"
       },
       "lookback_hours": 72,
       "name": "Interstate 80",
@@ -2667,6 +2667,19 @@
           "sn_cm": 1.61,
           "t": "2026-12-31T21:00:00+00:00",
           "tc": -2.8
+        },
+        {
+          "actual_acc": 0,
+          "actual_badge": "CLOSED",
+          "actual_r2": 1,
+          "actual_wx": 0,
+          "g_kmh": 53.7,
+          "lh": 13.0,
+          "p_r2": 0.7559,
+          "p_wx": 0.3217,
+          "sn_cm": 1.61,
+          "t": "2026-12-31T22:00:00+00:00",
+          "tc": -2.2
         }
       ],
       "route": "I-80",
@@ -5541,12 +5554,12 @@
             "status_ts_local": "2026-02-19 15:08:52"
           }
         ],
-        "chin_text": "[IN THE CENTRAL CALIFORNIA AREA & SIERRA NEVADA]\nIs closed at Peddler Hill Summit (Amador Co) - Due to snow - Motorists are\nadvised to use an alternate route\nIs closed from 3.5 mi east of Silver Lake to Kirkwood /Carson Spur/\n(Amador Co) - Due to avalanche control - Motorists are advised to use an\nalternate route\nIs closed from 2 mi east of Kirkwood to 5 mi west of Picketts Jct\n/Carson Pass/ (Alpine Co) - Due to snow - Motorists are advised to\nuse an alternate route\nChains are required on all vehicles except 4-wheel-drive vehicles with snow\ntires on all 4 wheels from Cooks Station (Amador Co) to Peddler Hill (Amador Co)\nPlease research chain control locations as Caltrans is currently working to\nupdate chain control descriptions for consistency with quickmap.dot.ca.gov",
+        "chin_text": "[IN THE CENTRAL CALIFORNIA AREA & SIERRA NEVADA]\nIs closed at Peddler Hill Summit (Amador Co) - Due to snow - Motorists are\nadvised to use an alternate route\nIs closed from 3.5 mi east of Silver Lake to Kirkwood /Carson Spur/\n(Amador Co) - Due to avalanche control - Motorists are advised to use an\nalternate route\nIs closed from 2 mi east of Kirkwood to 5 mi west of Picketts Jct\n/Carson Pass/ (Alpine Co) - Due to snow - Motorists are advised to\nuse an alternate route\nIs closed at the East Jct of SR 89 (Alpine Co) at 1140 hrs on 12/31/26 -\nDue to a traffic collision - Motorists are advised to use an alternate route\nChains are required on all vehicles except 4-wheel-drive vehicles with snow\ntires on all 4 wheels from Cooks Station (Amador Co) to Peddler Hill (Amador Co)\nPlease research chain control locations as Caltrans is currently working to\nupdate chain control descriptions for consistency with quickmap.dot.ca.gov",
         "has_avalanche_closure": true,
-        "has_collision_closure": false,
+        "has_collision_closure": true,
         "has_weather_closure": true,
         "is_closed": true,
-        "observed_at_utc": "2026-12-31T19:21:19+00:00"
+        "observed_at_utc": "2026-12-31T22:06:49+00:00"
       },
       "lookback_hours": 72,
       "name": "State Route 88",
@@ -5784,6 +5797,23 @@
           "sn_cm": 2.03,
           "t": "2026-12-31T21:00:00+00:00",
           "tc": -5.0
+        },
+        {
+          "actual_acc": 0,
+          "actual_badge": "AVY_CLOSED",
+          "actual_pass": 1,
+          "actual_r2": 1,
+          "actual_spur": 1,
+          "actual_wx": 1,
+          "g_kmh": 66.7,
+          "lh": 13.0,
+          "p_pass": 0.8476,
+          "p_r2": 0.9755,
+          "p_spur": 0.9347,
+          "p_wx": 0.9347,
+          "sn_cm": 2.03,
+          "t": "2026-12-31T22:00:00+00:00",
+          "tc": -3.3
         }
       ],
       "route": "SR-88",
@@ -8316,6 +8346,19 @@
           "sn_cm": 2.12,
           "t": "2026-12-31T21:00:00+00:00",
           "tc": 0.6
+        },
+        {
+          "actual_acc": 0,
+          "actual_badge": "CLOSED",
+          "actual_r2": 1,
+          "actual_wx": 0,
+          "g_kmh": 51.9,
+          "lh": 13.0,
+          "p_r2": 0.1902,
+          "p_wx": 0.003,
+          "sn_cm": 2.12,
+          "t": "2026-12-31T22:00:00+00:00",
+          "tc": 1.1
         }
       ],
       "route": "US-50",
@@ -8326,7 +8369,7 @@
       ]
     }
   },
-  "generated_at_utc": "2026-12-31T21:57:37.060273+00:00",
+  "generated_at_utc": "2026-12-31T22:06:53.164205+00:00",
   "model_version": "v1-snotel-ghcnh-hybrid",
   "trained_at_utc": "2026-12-31T19:02:46.384845+00:00",
   "training_summary": {

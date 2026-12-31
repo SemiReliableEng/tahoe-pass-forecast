@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Heavenly Lifts Outlook — Gondola &amp; Sky Express 7-Day Wind-Hold Forecasts</title>
+  <meta name="description" content="Probabilistic 7-day wind-hold forecasts for Heavenly Gondola (9,123 ft) and Sky Express (10,067 ft), trained on 8 winters of @HVconditions lift status and HRRR 3km ridge forecasts.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f1e2e'/%3E%3Cpath d='M5 24l7-13 5 8 4-6 6 11H5z' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css?v=09bad5a0">
+  <style>
+    .hv-nav-link { text-decoration: none; display: inline-flex; align-items: center; }
+    .hv-hero-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 720px) {
+      .hv-hero-grid { grid-template-columns: 1fr; }
+    }
+    .hv-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .hv-card.selected {
+      border-color: var(--accent-r2);
+      box-shadow: 0 0 0 2px var(--accent-r2-soft), var(--shadow-sm);
+    }
+    .hv-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .hv-lift-name {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin: 0;
+    }
+    .hv-lift-sub {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      font-family: var(--font-mono);
+    }
+    .hv-risk-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .hv-risk-low { background: var(--accent-clear-soft); color: var(--accent-clear); }
+    .hv-risk-moderate { background: var(--accent-warn-soft); color: var(--accent-warn); }
+    .hv-risk-high { background: var(--accent-r2-soft); color: var(--accent-r2); }
+    .hv-risk-very_high { background: var(--accent-closure-soft); color: var(--accent-closure); }
+    .hv-days-split {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .hv-day-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+    .hv-day-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .hv-prob-big {
+      font-family: var(--font-mono);
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.2;
+      margin: 4px 0 2px;
+    }
+    .hv-day-meta {
+      font-size: 0.76rem;
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+    }
+    .hv-src-pill {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-family: var(--font-mono);
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--bg-inset);
+      color: var(--ink-secondary);
+    }
+    .hv-src-hrrr {
+      background: var(--accent-r2-soft);
+      color: var(--accent-r2);
+    }
+    .hv-chart-box {
+      width: 100%;
+      overflow: hidden;
+    }
+    .hv-chart-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .hv-legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+      margin-bottom: 10px;
+    }
+    .hv-swatch {
+      display: inline-block;
+      width: 12px;
+      height: 3px;
+      border-radius: 2px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .hv-bench-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 780px) {
+      .hv-bench-grid { grid-template-columns: 1fr; }
+    }
+    .hv-bench-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+    .hv-bench-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--ink-primary);
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .hv-cal-row {
+      display: grid;
+      grid-template-columns: 58px 1fr 78px;
+      gap: 8px;
+      align-items: center;
+      font-size: 0.74rem;
+      font-family: var(--font-mono);
+      color: var(--ink-secondary);
+      margin-bottom: 5px;
+    }
+    .hv-cal-track {
+      position: relative;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-inset);
+      overflow: hidden;
+    }
+    .hv-cal-obs {
+      position: absolute;
+      inset: 0 auto 0 0;
+      background: var(--accent-r2);
+      border-radius: 999px;
+    }
+    .hv-cal-pred {
+      position: absolute;
+      top: -1px;
+      bottom: -1px;
+      width: 2px;
+      background: var(--ink-primary);
+    }
+    .hv-metric-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+    }
+    .hv-metric-chip {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      padding: 4px 8px;
+      color: var(--ink-primary);
+    }
+    .hv-footer-note {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin: 18px 0 36px;
+      line-height: 1.5;
+    }
+    .hv-num { font-family: var(--font-mono); text-align: right; white-space: nowrap; }
+    .hv-prob-high { color: var(--accent-r2); font-weight: 700; }
+    .hv-prob-vhigh { color: var(--accent-closure); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html" id="hv-brand-home">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 19l6-11 4 7 3-5 5 9H3z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Sierra Pass Outlook</div>
+          <div class="brand-sub">Passes &amp; Heavenly Lifts</div>
+        </div>
+      </a>
+
+      <nav class="nav-tabs" aria-label="Primary views">
+        <a class="nav-tab hv-nav-link" href="./index.html">
+          <span class="tab-full">Sierra Passes</span><span class="tab-short">Passes</span>
+        </a>
+        <a class="nav-tab hv-nav-link" href="./heavenly.html" aria-selected="true">
+          <span class="tab-full">Heavenly Lifts</span><span class="tab-short">Heavenly</span>
+        </a>
+      </nav>
+
+      <div class="header-meta" id="hv-header-meta">
+        <span>Loading latest run…</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-meta-bar">
+    <div class="container mobile-meta-inner" id="hv-mobile-meta-bar">
+      <span>Loading latest run…</span>
+    </div>
+  </div>
+
+  <main class="container">
+    <div id="hv-loading" class="loading-state">Loading live Heavenly Gondola &amp; Sky Express 7-day forecasts…</div>
+    <div id="hv-error" class="error-state" hidden></div>
+
+    <section id="hv-content" hidden>
+      <div class="page-intro">
+        <div>
+          <h1>Heavenly 7-Day Wind-Hold Outlook</h1>
+          <p>
+            Daily probability of <strong>any wind/weather hold</strong> and <strong>explicit wind hold</strong> on
+            <strong>Heavenly Gondola</strong> (9,123 ft) and <strong>Sky Express</strong> (10,067 ft),
+            trained on 8 winters (<code>2018-19</code>–<code>2025-26</code>) of <code>@HVconditions</code> status reports and NOAA HRRR 3 km ridge winds.
+          </p>
+        </div>
+      </div>
+
+      <div id="hv-hero-cards" class="hv-hero-grid" aria-label="Lift summary cards"></div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">7-Day Hold Probability Trend</h2>
+            <p class="panel-subtitle">Days 0–1 use HRRR 3 km inside Open-Meteo <code>gfs_seamless</code>; days 2–6 extend with GFS.</p>
+          </div>
+        </div>
+        <div class="hv-legend-row">
+          <span><span class="hv-swatch" style="background: var(--accent-r2);"></span>Heavenly Gondola — P(any hold)</span>
+          <span><span class="hv-swatch" style="background: var(--accent-closure);"></span>Sky Express — P(any hold)</span>
+          <span class="hv-src-pill hv-src-hrrr">Shaded = HRRR 3 km (48h)</span>
+        </div>
+        <div id="hv-readout" class="chart-readout" aria-live="polite">
+          <span>Hover or tap a day point to inspect probabilities and wind metrics</span>
+        </div>
+        <div class="hv-chart-box">
+          <svg id="hv-chart" viewBox="0 0 920 260" role="img" aria-label="7-day Heavenly lift hold probability chart"></svg>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title" id="hv-table-title">Heavenly Gondola — 7-Day Breakdown</h2>
+            <p class="panel-subtitle" id="hv-table-subtitle">Peak daytime (08:00–16:00 PT) wind, crosswind perpendicular to lift line, hours ≥35 mph gust, and 24h snowfall.</p>
+          </div>
+          <div class="segmented" id="hv-lift-picker" aria-label="Select lift">
+            <button class="seg-btn active" data-lift="gondola">Gondola</button>
+            <button class="seg-btn" data-lift="sky">Sky Express</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Model</th>
+                <th style="text-align:right;">P(wind)</th>
+                <th style="text-align:right;">P(any)</th>
+                <th>Risk</th>
+                <th style="text-align:right;">Gust</th>
+                <th style="text-align:right;">80m</th>
+                <th style="text-align:right;">Xwind</th>
+                <th>Dir</th>
+                <th style="text-align:right;">h≥35</th>
+                <th style="text-align:right;">24h Snow</th>
+                <th style="text-align:right;">Temp</th>
+              </tr>
+            </thead>
+            <tbody id="hv-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">8-Winter Leave-One-Winter-Out Validation</h2>
+            <p class="panel-subtitle" id="hv-bench-subtitle">Out-of-sample calibration across 2018-19 through 2025-26 (bar = observed hold rate, tick = mean predicted probability).</p>
+          </div>
+        </div>
+        <div id="hv-benchmarks" class="hv-bench-grid"></div>
+      </div>
+
+      <p class="hv-footer-note">
+        <strong>Unofficial planning tool.</strong> Always check official Heavenly Mountain lift status before heading up.
+        Live scoring uses free Open-Meteo <code>gfs_seamless</code> forecasts (HRRR 3 km + GFS) with zero X API calls at runtime.
+        <span id="hv-model-meta"></span>
+      </p>
+    </section>
+  </main>
+
+  <script src="./heavenly.js?v=1"></script>
+</body>
+</html>
