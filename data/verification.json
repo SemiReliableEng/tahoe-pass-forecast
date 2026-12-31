@@ -110,19 +110,19 @@
           "0-24h": {
             "r2": {
               "base_rate": 1.0,
-              "brier": 0.0117,
+              "brier": 0.01538,
               "bss": null,
-              "hours": 3,
-              "mean_pred": 0.8944,
-              "pos_hours": 3,
+              "hours": 4,
+              "mean_pred": 0.8801,
+              "pos_hours": 4,
               "roc_auc": null
             },
             "wx": {
               "base_rate": 0.0,
-              "brier": 0.07831,
+              "brier": 0.08837,
               "bss": null,
-              "hours": 3,
-              "mean_pred": 0.279,
+              "hours": 4,
+              "mean_pred": 0.2953,
               "pos_hours": 0,
               "roc_auc": null
             }
@@ -154,6 +154,12 @@
         },
         "calibration_r2": [
           {
+            "hours": 1,
+            "label": "70\u201385%",
+            "mean_pred": 0.8374,
+            "obs_rate": 1.0
+          },
+          {
             "hours": 3,
             "label": "85\u2013100%",
             "mean_pred": 0.8944,
@@ -163,19 +169,19 @@
         "overall": {
           "r2": {
             "base_rate": 1.0,
-            "brier": 0.0117,
+            "brier": 0.01538,
             "bss": null,
-            "hours": 3,
-            "mean_pred": 0.8944,
-            "pos_hours": 3,
+            "hours": 4,
+            "mean_pred": 0.8801,
+            "pos_hours": 4,
             "roc_auc": null
           },
           "wx": {
             "base_rate": 0.0,
-            "brier": 0.07831,
+            "brier": 0.08837,
             "bss": null,
-            "hours": 3,
-            "mean_pred": 0.279,
+            "hours": 4,
+            "mean_pred": 0.2953,
             "pos_hours": 0,
             "roc_auc": null
           }
@@ -631,11 +637,26 @@
           "spur": 0,
           "t": "2026-12-31T20:00:00+00:00",
           "wx": 0
+        },
+        {
+          "acc": 0,
+          "badge": "CLOSED",
+          "pass": 0,
+          "preds": {
+            "0-24h": {
+              "p_r2": 0.8374,
+              "p_wx": 0.3443
+            }
+          },
+          "r2": 1,
+          "spur": 0,
+          "t": "2026-12-31T21:00:00+00:00",
+          "wx": 0
         }
       ],
       "route": "I-80",
       "snapshots_archived": 1,
-      "verified_hours_total": 3
+      "verified_hours_total": 4
     },
     "SR-88": {
       "historical_lowo_benchmark": {
@@ -807,20 +828,20 @@
           "0-24h": {
             "r2": {
               "base_rate": 1.0,
-              "brier": 0.00069,
+              "brier": 0.00062,
               "bss": null,
-              "hours": 3,
-              "mean_pred": 0.9738,
-              "pos_hours": 3,
+              "hours": 4,
+              "mean_pred": 0.9753,
+              "pos_hours": 4,
               "roc_auc": null
             },
             "wx": {
               "base_rate": 1.0,
-              "brier": 0.01713,
+              "brier": 0.01394,
               "bss": null,
-              "hours": 3,
-              "mean_pred": 0.8755,
-              "pos_hours": 3,
+              "hours": 4,
+              "mean_pred": 0.8901,
+              "pos_hours": 4,
               "roc_auc": null
             }
           },
@@ -851,47 +872,47 @@
         },
         "calibration_r2": [
           {
-            "hours": 3,
+            "hours": 4,
             "label": "85\u2013100%",
-            "mean_pred": 0.9738,
+            "mean_pred": 0.9753,
             "obs_rate": 1.0
           }
         ],
         "overall": {
           "pass": {
             "base_rate": 1.0,
-            "brier": 0.1226,
+            "brier": 0.09806,
             "bss": null,
-            "hours": 3,
-            "mean_pred": 0.6675,
-            "pos_hours": 3,
+            "hours": 4,
+            "mean_pred": 0.7115,
+            "pos_hours": 4,
             "roc_auc": null
           },
           "r2": {
             "base_rate": 1.0,
-            "brier": 0.00069,
+            "brier": 0.00062,
             "bss": null,
-            "hours": 3,
-            "mean_pred": 0.9738,
-            "pos_hours": 3,
+            "hours": 4,
+            "mean_pred": 0.9753,
+            "pos_hours": 4,
             "roc_auc": null
           },
           "spur": {
             "base_rate": 1.0,
-            "brier": 0.01713,
+            "brier": 0.01394,
             "bss": null,
-            "hours": 3,
-            "mean_pred": 0.8755,
-            "pos_hours": 3,
+            "hours": 4,
+            "mean_pred": 0.8901,
+            "pos_hours": 4,
             "roc_auc": null
           },
           "wx": {
             "base_rate": 1.0,
-            "brier": 0.01713,
+            "brier": 0.01394,
             "bss": null,
-            "hours": 3,
-            "mean_pred": 0.8755,
-            "pos_hours": 3,
+            "hours": 4,
+            "mean_pred": 0.8901,
+            "pos_hours": 4,
             "roc_auc": null
           }
         }
@@ -1418,11 +1439,28 @@
           "spur": 1,
           "t": "2026-12-31T20:00:00+00:00",
           "wx": 1
+        },
+        {
+          "acc": 0,
+          "badge": "AVY_CLOSED",
+          "pass": 1,
+          "preds": {
+            "0-24h": {
+              "p_pass": 0.8436,
+              "p_r2": 0.9797,
+              "p_spur": 0.9338,
+              "p_wx": 0.9338
+            }
+          },
+          "r2": 1,
+          "spur": 1,
+          "t": "2026-12-31T21:00:00+00:00",
+          "wx": 1
         }
       ],
       "route": "SR-88",
       "snapshots_archived": 1,
-      "verified_hours_total": 3
+      "verified_hours_total": 4
     },
     "US-50": {
       "historical_lowo_benchmark": {
@@ -1534,19 +1572,19 @@
           "0-24h": {
             "r2": {
               "base_rate": 1.0,
-              "brier": 0.20938,
+              "brier": 0.27911,
               "bss": null,
-              "hours": 3,
-              "mean_pred": 0.5905,
-              "pos_hours": 3,
+              "hours": 4,
+              "mean_pred": 0.5182,
+              "pos_hours": 4,
               "roc_auc": null
             },
             "wx": {
               "base_rate": 0.0,
               "brier": 4e-05,
               "bss": null,
-              "hours": 3,
-              "mean_pred": 0.0064,
+              "hours": 4,
+              "mean_pred": 0.0058,
               "pos_hours": 0,
               "roc_auc": null
             }
@@ -1578,9 +1616,9 @@
         },
         "calibration_r2": [
           {
-            "hours": 1,
+            "hours": 2,
             "label": "30\u201350%",
-            "mean_pred": 0.3096,
+            "mean_pred": 0.3054,
             "obs_rate": 1.0
           },
           {
@@ -1599,19 +1637,19 @@
         "overall": {
           "r2": {
             "base_rate": 1.0,
-            "brier": 0.20938,
+            "brier": 0.27911,
             "bss": null,
-            "hours": 3,
-            "mean_pred": 0.5905,
-            "pos_hours": 3,
+            "hours": 4,
+            "mean_pred": 0.5182,
+            "pos_hours": 4,
             "roc_auc": null
           },
           "wx": {
             "base_rate": 0.0,
             "brier": 4e-05,
             "bss": null,
-            "hours": 3,
-            "mean_pred": 0.0064,
+            "hours": 4,
+            "mean_pred": 0.0058,
             "pos_hours": 0,
             "roc_auc": null
           }
@@ -2067,14 +2105,29 @@
           "spur": 0,
           "t": "2026-12-31T20:00:00+00:00",
           "wx": 0
+        },
+        {
+          "acc": 0,
+          "badge": "CLOSED",
+          "pass": 0,
+          "preds": {
+            "0-24h": {
+              "p_r2": 0.3012,
+              "p_wx": 0.0043
+            }
+          },
+          "r2": 1,
+          "spur": 0,
+          "t": "2026-12-31T21:00:00+00:00",
+          "wx": 0
         }
       ],
       "route": "US-50",
       "snapshots_archived": 1,
-      "verified_hours_total": 3
+      "verified_hours_total": 4
     }
   },
-  "generated_at_utc": "2026-12-31T20:26:35.280866+00:00",
+  "generated_at_utc": "2026-12-31T21:57:37.060273+00:00",
   "lead_buckets": [
     "0-24h",
     "24-72h",

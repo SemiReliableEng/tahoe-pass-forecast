@@ -1137,7 +1137,7 @@ function renderVerificationView() {
     <div class="kpi-box">
       <div class="kpi-label">Forecast Snapshots</div>
       <div class="kpi-value">${vc.snapshots_archived}</div>
-      <div class="kpi-note">Logged twice daily (${escapeHtml(v.model_version)})</div>
+      <div class="kpi-note">Logged on each NWS refresh (${escapeHtml(v.model_version)})</div>
     </div>
     <div class="kpi-box">
       <div class="kpi-label">Verified Hours (${route})</div>
