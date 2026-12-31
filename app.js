@@ -512,27 +512,61 @@ function renderOutlookDetail() {
   renderLiveBulletin(route, c);
 }
 
+function shortActualLabel(badge) {
+  switch (badge) {
+    case "OPEN":
+      return "OPEN";
+    case "R-1":
+      return "R-1";
+    case "R-2":
+      return "R-2";
+    case "R-3":
+      return "R-3";
+    case "AVY_CLOSED":
+      return "AVY CLS";
+    case "WX_CLOSED":
+      return "WX CLS";
+    case "CLOSED":
+      return "CLOSED";
+    case "ACCIDENT_CLOSED":
+      return "ACC CLS";
+    default:
+      return badge || "—";
+  }
+}
+
 function formatOutlookReadoutHtml(h, isSr88) {
-  if (!h) return `<span>Tap or drag across chart to inspect hours</span>`;
+  if (!h) {
+    return `
+      <div class="readout-row"><span class="readout-item">Tap or drag chart to inspect hours</span></div>
+      <div class="readout-row"><span class="readout-item readout-muted">—</span></div>
+    `;
+  }
   const tempF = h.tc != null ? `${Math.round((h.tc * 9) / 5 + 32)}°F` : "—";
-  const gustMph = h.g_kmh != null ? `${Math.round(h.g_kmh / 1.60934)} mph` : "—";
+  const gustMph = h.g_kmh != null ? `${Math.round(h.g_kmh / 1.60934)}mph` : "—";
   const snIn = h.sn_cm != null && h.sn_cm > 0.05 ? `${(h.sn_cm / 2.54).toFixed(1)}"` : null;
-  const actualPart = h.actual_badge
-    ? `<span class="readout-item" style="color:${actualStatusColor(h.actual_badge)?.solid || "var(--ink-primary)"}; font-weight:700;">${escapeHtml(badgeMeta(h.actual_badge).label)}</span>`
-    : "";
+  const statusTag = h.actual_badge
+    ? `<span class="readout-item" style="color:${actualStatusColor(h.actual_badge)?.solid || "var(--ink-primary)"}; font-weight:700;">${escapeHtml(shortActualLabel(h.actual_badge))}</span>`
+    : `<span class="readout-item readout-muted">Fcst</span>`;
   const clsPart = isSr88
     ? `<span class="readout-item">Spur <strong style="color:var(--accent-closure)">${fmtPct(h.p_spur)}</strong></span><span class="readout-item">Pass <strong style="color:var(--accent-pass)">${fmtPct(h.p_pass)}</strong></span>`
-    : `<span class="readout-item">Cls <strong style="color:var(--accent-closure)">${fmtPct(h.p_wx)}</strong></span>`;
+    : `<span class="readout-item">Wx Cls <strong style="color:var(--accent-closure)">${fmtPct(h.p_wx)}</strong></span>`;
   const wxPart = [snIn, tempF, gustMph].filter(Boolean).join(" · ");
 
   return `
-    <span class="readout-group">
-      <span class="readout-item"><strong>${escapeHtml(formatPstCompact(h.t))} PST</strong></span>
-      ${actualPart}
-      <span class="readout-item">R-2+ <strong style="color:var(--accent-r2)">${fmtPct(h.p_r2)}</strong></span>
-      ${clsPart}
-    </span>
-    <span class="readout-item">${escapeHtml(wxPart)}</span>
+    <div class="readout-row">
+      <span class="readout-group">
+        <span class="readout-item"><strong>${escapeHtml(formatPstCompact(h.t))} PST</strong></span>
+        ${statusTag}
+      </span>
+      <span class="readout-item">${escapeHtml(wxPart)}</span>
+    </div>
+    <div class="readout-row">
+      <span class="readout-group">
+        <span class="readout-item">R-2+ <strong style="color:var(--accent-r2)">${fmtPct(h.p_r2)}</strong></span>
+        ${clsPart}
+      </span>
+    </div>
   `;
 }
 
@@ -1129,14 +1163,24 @@ function renderVerificationView() {
 }
 
 function formatReplayReadoutHtml(row, target, lead) {
-  if (!row) return `<span>Tap or drag across replay chart to inspect hours</span>`;
+  if (!row) {
+    return `
+      <div class="readout-row"><span class="readout-item">Tap or drag replay chart to inspect hours</span></div>
+      <div class="readout-row"><span class="readout-item readout-muted">—</span></div>
+    `;
+  }
   const pObj = row.preds?.[lead];
   const pVal = pObj ? (target === "r2" ? pObj.p_r2 : pObj.p_wx) : null;
   const col = actualStatusColor(row.badge)?.solid || "var(--ink-primary)";
   const lineCol = target === "r2" ? "var(--accent-r2)" : "var(--accent-closure)";
   return `
-    <span><strong>${escapeHtml(formatPstCompact(row.t))} PST</strong> · Actual <strong style="color:${col}">${escapeHtml(badgeMeta(row.badge).label)}</strong></span>
-    <span>Pred (${escapeHtml(lead)}): <strong style="color:${lineCol}">${pVal != null ? fmtPct1(pVal) : "No snapshot"}</strong></span>
+    <div class="readout-row">
+      <span class="readout-item"><strong>${escapeHtml(formatPstCompact(row.t))} PST</strong></span>
+      <span class="readout-item">Actual <strong style="color:${col}">${escapeHtml(shortActualLabel(row.badge))}</strong></span>
+    </div>
+    <div class="readout-row">
+      <span class="readout-item">Pred (${escapeHtml(lead)}): <strong style="color:${lineCol}">${pVal != null ? fmtPct1(pVal) : "No snapshot"}</strong></span>
+    </div>
   `;
 }
 
