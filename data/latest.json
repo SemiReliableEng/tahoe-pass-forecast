@@ -2212,7 +2212,7 @@
         }
       ],
       "live_status": {
-        "badge": "R-2",
+        "badge": "CLOSED",
         "carson_pass_closed": false,
         "carson_spur_closed": false,
         "chain_level": "R-2",
@@ -2470,12 +2470,12 @@
             "status_ts_local": "2026-02-27 10:05:07"
           }
         ],
-        "chin_text": "[IN THE NORTHERN CALIFORNIA AREA & SIERRA NEVADA]\n**For Eastbound Traffic:\nChains are required on all vehicles except 4-wheel-drive vehicles with snow\ntires on all 4 wheels from 3.4 mi east of Gold Run (Placer Co) to\nthe Nevada State Line\nEastbound trucks are being screened at Applegate (Placer Co) - Drivers must\nhave maximum chains in their possession in order to proceed - Permit loads are\nprohibited\n**For Westbound Traffic:\nChains are required on all vehicles except 4-wheel-drive vehicles with snow\ntires on all 4 wheels from the Nevada State line to 3.4 mi east of Gold Run\n(Placer Co)\nWestbound trucks are being screened 5 mi west of Reno /at Mogul/ (Washoe Co)\n- Drivers must have maximum chains in their possession in order to proceed\n- Permit loads are prohibited\nAll westbound trucks are required to stop at the brake check area\n0.5 mi west of Nyack (Placer Co) - To reduced the risk of brake fires\nA high wind advisory is in effect from the Yolo/Napa Co Line to Reed Ave\n/in West Sacramento/ - Travel is not recommended for campers, trailers, or\npermit loads\nA high wind advisory is in effect from the Sacramento/Yolo Line to the\nPlacer/Nevada Co line - Travel is not recommended for campers, trailers, or\npermit loads",
+        "chin_text": "[IN THE NORTHERN CALIFORNIA AREA & SIERRA NEVADA]\nIs closed eastbound to all tractor-semitrailer combinations from Applegate\n(Placer Co) to the Nevada State Line - Due to traction concerns\n**For Eastbound Traffic:\nChains are required on all vehicles except 4-wheel-drive vehicles with snow\ntires on all 4 wheels from 3.4 mi east of Gold Run (Placer Co) to\nthe Nevada State Line\nEastbound trucks are being screened at Applegate (Placer Co) - Drivers must\nhave maximum chains in their possession in order to proceed - Permit loads are\nprohibited\n**For Westbound Traffic:\nChains are required on all vehicles except 4-wheel-drive vehicles with snow\ntires on all 4 wheels from the Nevada State line to 3.4 mi east of Gold Run\n(Placer Co)\nWestbound trucks are being screened 5 mi west of Reno /at Mogul/ (Washoe Co)\n- Drivers must have maximum chains in their possession in order to proceed\n- Permit loads are prohibited\nPlease research chain control locations as Caltrans is currently working to\nupdate chain control descriptions for consistency with quickmap.dot.ca.gov\nAll westbound trucks are required to stop at the brake check area\n0.5 mi west of Nyack (Placer Co) - To reduced the risk of brake fires",
         "has_avalanche_closure": false,
         "has_collision_closure": false,
         "has_weather_closure": false,
-        "is_closed": false,
-        "observed_at_utc": "2026-12-31T17:44:20+00:00"
+        "is_closed": true,
+        "observed_at_utc": "2026-12-31T19:21:17+00:00"
       },
       "lookback_hours": 72,
       "name": "Interstate 80",
@@ -5352,12 +5352,12 @@
             "status_ts_local": "2026-02-19 15:08:52"
           }
         ],
-        "chin_text": "[IN THE CENTRAL CALIFORNIA AREA & SIERRA NEVADA]\nIs closed at Peddler Hill Summit (Amador Co) - Due to snow - Motorists are\nadvised to use an alternate route\nIs closed from 3.5 mi east of Silver Lake to Kirkwood /Carson Spur/\n(Amador Co) - Due to avalanche control - Motorists are advised to use an\nalternate route\nIs closed from 2 mi east of Kirkwood to 5 mi west of Picketts Jct\n/Carson Pass/ (Alpine Co) - Due to avalanche control - Motorists are advised to\nuse an alternate route\nChains are required on all vehicles except 4-wheel-drive vehicles with snow\ntires on all 4 wheels from Cooks Station (Amador Co) to Peddler Hill (Amador Co)\nPlease research chain control locations as Caltrans is currently working to\nupdate chain control descriptions for consistency with quickmap.dot.ca.gov",
+        "chin_text": "[IN THE CENTRAL CALIFORNIA AREA & SIERRA NEVADA]\nIs closed at Peddler Hill Summit (Amador Co) - Due to snow - Motorists are\nadvised to use an alternate route\nIs closed from 3.5 mi east of Silver Lake to Kirkwood /Carson Spur/\n(Amador Co) - Due to avalanche control - Motorists are advised to use an\nalternate route\nIs closed from 2 mi east of Kirkwood to 5 mi west of Picketts Jct\n/Carson Pass/ (Alpine Co) - Due to snow - Motorists are advised to\nuse an alternate route\nChains are required on all vehicles except 4-wheel-drive vehicles with snow\ntires on all 4 wheels from Cooks Station (Amador Co) to Peddler Hill (Amador Co)\nPlease research chain control locations as Caltrans is currently working to\nupdate chain control descriptions for consistency with quickmap.dot.ca.gov",
         "has_avalanche_closure": true,
         "has_collision_closure": false,
         "has_weather_closure": true,
         "is_closed": true,
-        "observed_at_utc": "2026-12-31T17:44:21+00:00"
+        "observed_at_utc": "2026-12-31T19:21:19+00:00"
       },
       "lookback_hours": 72,
       "name": "State Route 88",
@@ -7695,12 +7695,12 @@
             "status_ts_local": "2026-11-20 11:06:03"
           }
         ],
-        "chin_text": "[IN THE SACRAMENTO VALLEY & THE LAKE TAHOE BASIN]\nIs closed from 1.5 mi west of Kyburz to Meyers (El Dorado Co) - Due toi\nspinouts - Motorists are advised to use an alternate route\nChains are required on all vehicles except 4-wheel-drive vehicles with snow\ntires on all 4 wheels from Pollock Pines to Meyers (El Dorado Co)\nPlease research chain control locations as Caltrans is currently working to\nupdate chain control descriptions for consistency with quickmap.dot.ca.gov",
+        "chin_text": "[IN THE SACRAMENTO VALLEY & THE LAKE TAHOE BASIN]\nIs closed from 1.5 mi west of Kyburz to Meyers (El Dorado Co) - Due to\nspinouts - Motorists are advised to use an alternate route\nChains are required on all vehicles except 4-wheel-drive vehicles with snow\ntires on all 4 wheels from Pollock Pines to Meyers (El Dorado Co)\nPlease research chain control locations as Caltrans is currently working to\nupdate chain control descriptions for consistency with quickmap.dot.ca.gov",
         "has_avalanche_closure": false,
         "has_collision_closure": false,
         "has_weather_closure": false,
         "is_closed": true,
-        "observed_at_utc": "2026-12-31T17:44:21+00:00"
+        "observed_at_utc": "2026-12-31T19:21:18+00:00"
       },
       "lookback_hours": 72,
       "name": "US Highway 50",
@@ -7713,7 +7713,7 @@
       ]
     }
   },
-  "generated_at_utc": "2026-12-31T19:08:37.985270+00:00",
+  "generated_at_utc": "2026-12-31T19:21:21.082151+00:00",
   "model_version": "v1-snotel-ghcnh-hybrid",
   "trained_at_utc": "2026-12-31T19:02:46.384845+00:00",
   "training_summary": {
