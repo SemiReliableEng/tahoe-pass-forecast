@@ -546,7 +546,7 @@ function renderOutlookDetail() {
            <span class="legend-item"><span class="legend-swatch" style="background:var(--accent-pass)"></span>Pass Cls</span>`
         : `<span class="legend-item"><span class="legend-swatch" style="background:var(--accent-closure)"></span>Wx Closure</span>`
     }
-    <span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-snow)"></span>Snow</span>
+    <span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-snow-swatch); border:1px solid var(--accent-snow-stroke);"></span>6h Snow</span>
     <span class="legend-item" style="margin-left:2px; padding-left:8px; border-left:1px solid var(--border-hairline);"><span class="legend-swatch bar" style="background:var(--accent-clear)"></span>Actual Open</span>
     <span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-warn)"></span>R-1</span>
     <span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-r2)"></span>R-2+</span>
@@ -583,7 +583,13 @@ function shortActualLabel(badge) {
   }
 }
 
-function formatOutlookReadoutHtml(h, isSr88) {
+function pst6hBlockStartMs(iso) {
+  const ms = new Date(iso).getTime();
+  const hrPst = getPstHour(iso);
+  return ms - (hrPst % 6) * 3600_000;
+}
+
+function formatOutlookReadoutHtml(h, isSr88, snow6hIn = null) {
   if (!h) {
     return `
       <div class="readout-row"><span class="readout-item">Tap or drag chart to inspect hours</span></div>
@@ -592,7 +598,7 @@ function formatOutlookReadoutHtml(h, isSr88) {
   }
   const tempF = h.tc != null ? `${Math.round((h.tc * 9) / 5 + 32)}°F` : "—";
   const gustMph = h.g_kmh != null ? `${Math.round(h.g_kmh / 1.60934)}mph` : "—";
-  const snIn = h.sn_cm != null && h.sn_cm > 0.05 ? `${(h.sn_cm / 2.54).toFixed(1)}"` : null;
+  const snIn = snow6hIn != null && snow6hIn >= 0.05 ? `${snow6hIn.toFixed(1)}"/6h` : null;
   const statusTag = h.actual_badge
     ? `<span class="readout-item" style="color:${actualStatusColor(h.actual_badge)?.solid || "var(--ink-primary)"}; font-weight:700;">${escapeHtml(shortActualLabel(h.actual_badge))}</span>`
     : `<span class="readout-item readout-muted">Fcst</span>`;
@@ -674,9 +680,21 @@ function renderOutlookChart(route, corridor) {
   const yOf = (p) => pad.top + (1 - Math.max(0, Math.min(1, p))) * plotH;
   const hrW = Math.max(2, (3600_000 / (tMax - tMin)) * plotW);
 
-  // Max hourly snow for subtle background bars (scaled to bottom 40% of plot)
-  const maxSn = Math.max(2.5, ...activeHours.map((h) => (h.sn_cm || 0) / 2.54));
-  const barW = Math.max(2, hrW - 0.8);
+  // Aggregate snow into exact 6-hour PST blocks (00-06, 06-12, 12-18, 18-24) so each 6h window is a single bar
+  const snowBlocksByStart = new Map();
+  allHours.forEach((h) => {
+    const startMs = pst6hBlockStartMs(h.t);
+    let blk = snowBlocksByStart.get(startMs);
+    if (!blk) {
+      blk = { startMs, endMs: startMs + 6 * 3600_000, snowIn: 0 };
+      snowBlocksByStart.set(startMs, blk);
+    }
+    blk.snowIn += (h.sn_cm || 0) / 2.54;
+  });
+  const visibleSnowBlocks = Array.from(snowBlocksByStart.values())
+    .filter((b) => b.endMs > tMin && b.startMs < tMax && b.snowIn >= 0.05)
+    .sort((a, b) => a.startMs - b.startMs);
+  const maxSn6 = Math.max(6, ...visibleSnowBlocks.map((b) => b.snowIn));
 
   const isSr88 = route === "SR-88";
   const pathOf = (getter) => {
@@ -739,12 +757,15 @@ function renderOutlookChart(route, corridor) {
   const yTicks = [0, 0.25, 0.5, 0.75, 1.0];
   const pastLabel = zoom48 ? "Past 12h" : "Past 24h";
 
-  const snowBars = activeHours
-    .map((h, i) => {
-      const snIn = (h.sn_cm || 0) / 2.54;
-      if (snIn <= 0.02) return "";
-      const bh = (snIn / maxSn) * (plotH * 0.4);
-      return `<rect x="${(xOf(times[i]) - barW / 2).toFixed(1)}" y="${(pad.top + plotH - bh).toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" fill="var(--accent-snow)" rx="1"/>`;
+  const barGap = isMobile ? 1.5 : 2.2;
+  const snowBars = visibleSnowBlocks
+    .map((b) => {
+      const rawX1 = Math.max(pad.left, xOf(b.startMs));
+      const rawX2 = Math.min(pad.left + plotW, xOf(b.endMs));
+      const bw = Math.max(3, rawX2 - rawX1 - barGap);
+      const bx = rawX1 + (rawX2 - rawX1 - bw) / 2;
+      const bh = Math.max(2, (b.snowIn / maxSn6) * (plotH * 0.44));
+      return `<rect x="${bx.toFixed(1)}" y="${(pad.top + plotH - bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="var(--accent-snow)" stroke="var(--accent-snow-stroke)" stroke-width="1" rx="2"/>`;
     })
     .join("");
 
@@ -874,7 +895,9 @@ function renderOutlookChart(route, corridor) {
     <rect id="outlook-hit" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH + 10}" fill="transparent" style="cursor:crosshair;"/>
   `;
 
-  // Initialize mobile readout strip with nearest hour to NOW
+  const getSnow6h = (h) => (h ? snowBlocksByStart.get(pst6hBlockStartMs(h.t))?.snowIn ?? null : null);
+
+  // Initialize mobile readout strip with nearest hour to publish timestamp
   let defaultIdx = 0;
   let defaultDist = Infinity;
   for (let i = 0; i < times.length; i++) {
@@ -884,7 +907,7 @@ function renderOutlookChart(route, corridor) {
       defaultIdx = i;
     }
   }
-  setHtml("outlook-readout", formatOutlookReadoutHtml(activeHours[defaultIdx], isSr88));
+  setHtml("outlook-readout", formatOutlookReadoutHtml(activeHours[defaultIdx], isSr88, getSnow6h(activeHours[defaultIdx])));
 
   const hit = document.getElementById("outlook-hit");
   const crosshair = document.getElementById("outlook-crosshair");
@@ -930,10 +953,11 @@ function renderOutlookChart(route, corridor) {
       dotWx.setAttribute("visibility", "hidden");
     }
 
-    setHtml("outlook-readout", formatOutlookReadoutHtml(h, isSr88));
+    const sn6 = getSnow6h(h);
+    setHtml("outlook-readout", formatOutlookReadoutHtml(h, isSr88, sn6));
 
     if (showHoverTooltip && tooltip) {
-      const snIn = h.sn_cm != null ? `${(h.sn_cm / 2.54).toFixed(2)}"` : "—";
+      const sn6Str = sn6 != null ? `${sn6.toFixed(1)}"` : "—";
       const tempF = h.tc != null ? `${Math.round((h.tc * 9) / 5 + 32)}°F` : "—";
       const gustMph = h.g_kmh != null ? `${Math.round(h.g_kmh / 1.60934)} mph` : "—";
       const actualRow = h.actual_badge
@@ -950,7 +974,7 @@ function renderOutlookChart(route, corridor) {
                <div class="tooltip-row"><span>Carson Pass Closure</span><strong>${fmtPct1(h.p_pass)}</strong></div>`
             : `<div class="tooltip-row"><span>Wx/Avy Closure</span><strong>${fmtPct1(h.p_wx)}</strong></div>`
         }
-        <div class="tooltip-row"><span>Snow / Temp / Gust</span><strong>${snIn} · ${tempF} · ${gustMph}</strong></div>
+        <div class="tooltip-row"><span>6h Snow / Temp / Gust</span><strong>${sn6Str} · ${tempF} · ${gustMph}</strong></div>
       `;
 
       const px = (cx / W) * rect.width;

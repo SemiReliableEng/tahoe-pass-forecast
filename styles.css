@@ -31,7 +31,9 @@
   --accent-clear-soft: rgba(25, 116, 77, 0.11);
   --accent-accident: #6b7280;
   --accent-accident-soft: rgba(107, 114, 128, 0.14);
-  --accent-snow: rgba(107, 174, 214, 0.36);
+  --accent-snow: rgba(66, 152, 168, 0.28);
+  --accent-snow-stroke: rgba(45, 126, 143, 0.46);
+  --accent-snow-swatch: #5eaab8;
 
   /* Chart Surfaces & Gridlines */
   --chart-grid: #e3e9f0;
@@ -95,7 +97,9 @@
     --accent-clear-soft: rgba(66, 185, 131, 0.16);
     --accent-accident: #94a3b8;
     --accent-accident-soft: rgba(148, 163, 184, 0.16);
-    --accent-snow: rgba(125, 191, 232, 0.34);
+    --accent-snow: rgba(248, 251, 255, 0.28);
+    --accent-snow-stroke: rgba(255, 255, 255, 0.50);
+    --accent-snow-swatch: rgba(248, 251, 255, 0.88);
 
     --chart-grid: #1e3044;
     --chart-noon: #22354a;
@@ -148,7 +152,9 @@
   --accent-clear-soft: rgba(66, 185, 131, 0.16);
   --accent-accident: #94a3b8;
   --accent-accident-soft: rgba(148, 163, 184, 0.16);
-  --accent-snow: rgba(125, 191, 232, 0.34);
+  --accent-snow: rgba(248, 251, 255, 0.28);
+  --accent-snow-stroke: rgba(255, 255, 255, 0.50);
+  --accent-snow-swatch: rgba(248, 251, 255, 0.88);
 
   --chart-grid: #1e3044;
   --chart-noon: #22354a;
