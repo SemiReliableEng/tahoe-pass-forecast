@@ -90,6 +90,13 @@ function hvRiskBadge(tier) {
   return `<span class="hv-risk-badge hv-risk-${t}">${HV_RISK_LABELS[t]}</span>`;
 }
 
+function hvFmtWindPair(d) {
+  const sust = d.ws10_max_mph != null ? Math.round(Number(d.ws10_max_mph)) : "—";
+  const gust = d.gust10_max_mph != null ? Math.round(Number(d.gust10_max_mph)) : "—";
+  const dir = d.wind_dir_cardinal ? ` ${hvEsc(d.wind_dir_cardinal)}` : "";
+  return `sust ${sust} / gust ${gust} mph${dir}`;
+}
+
 function hvLivePillForLift(lift) {
   const cs = hvState.payload.current_status;
   const ls = cs && cs.lifts ? cs.lifts[lift] : null;
@@ -149,8 +156,9 @@ function hvRenderHeroCards() {
             <span class="${srcCls}">${srcLabel}</span>
           </div>
           <div class="hv-prob-big ${hvProbClass(d.p_any_hold)}">${hvFmtPct(d.p_any_hold)}</div>
-          <div class="hv-day-meta">wind ${hvFmtPct(d.p_wind_hold)} · ${d.gust10_max_mph ?? "-"} mph ${hvEsc(d.wind_dir_cardinal || "")}</div>
-          <div class="hv-day-meta">xw ${d.crosswind_80m_mph ?? "-"} mph · snow ${d.snow_24h_in ?? "-"}"</div>
+          <div class="hv-day-meta">P(wind) ${hvFmtPct(d.p_wind_hold)} · snow ${d.snow_24h_in != null ? `${Number(d.snow_24h_in).toFixed(1)}"` : "—"}</div>
+          <div class="hv-day-meta">${hvFmtWindPair(d)}</div>
+          <div class="hv-day-meta">80m ${d.ws80_max_mph != null ? Math.round(Number(d.ws80_max_mph)) : "—"} · xw ${d.crosswind_80m_mph != null ? Math.round(Number(d.crosswind_80m_mph)) : "—"} mph</div>
         </div>`;
     };
 
@@ -285,8 +293,8 @@ function hvRenderChart() {
     const sd = sDays[idx];
     const ref = gd || sd;
     if (!ref) return;
-    const gTxt = gd ? `Gondola <strong>${hvFmtPct(gd.p_any_hold)}</strong> (wind ${hvFmtPct(gd.p_wind_hold)}, ${gd.gust10_max_mph ?? "-"} mph ${hvEsc(gd.wind_dir_cardinal || "")})` : "";
-    const sTxt = sd ? `Sky <strong>${hvFmtPct(sd.p_any_hold)}</strong> (wind ${hvFmtPct(sd.p_wind_hold)}, ${sd.gust10_max_mph ?? "-"} mph ${hvEsc(sd.wind_dir_cardinal || "")})` : "";
+    const gTxt = gd ? `Gondola <strong>${hvFmtPct(gd.p_any_hold)}</strong> (wind ${hvFmtPct(gd.p_wind_hold)}, ${hvFmtWindPair(gd)})` : "";
+    const sTxt = sd ? `Sky <strong>${hvFmtPct(sd.p_any_hold)}</strong> (wind ${hvFmtPct(sd.p_wind_hold)}, ${hvFmtWindPair(sd)})` : "";
     hvSetHtml("hv-readout", `<span><strong>${hvEsc(hvFmtDateShort(ref.date_local))}</strong> (${hvEsc(ref.weather_source)}) — ${[gTxt, sTxt].filter(Boolean).join(" · ")}</span>`);
   };
 
@@ -311,7 +319,8 @@ function hvRenderTable() {
         <td class="hv-num ${hvProbClass(d.p_wind_hold)}">${hvFmtPct(d.p_wind_hold)}</td>
         <td class="hv-num ${hvProbClass(d.p_any_hold)}">${hvFmtPct(d.p_any_hold)}</td>
         <td>${hvRiskBadge(d.risk_tier)}</td>
-        <td class="hv-num">${d.gust10_max_mph != null ? `${d.gust10_max_mph.toFixed(1)} mph` : "—"}</td>
+        <td class="hv-num">${d.ws10_max_mph != null ? `${Number(d.ws10_max_mph).toFixed(1)} mph` : "—"}</td>
+        <td class="hv-num">${d.gust10_max_mph != null ? `${Number(d.gust10_max_mph).toFixed(1)} mph` : "—"}</td>
         <td class="hv-num">${d.ws80_max_mph != null ? `${d.ws80_max_mph.toFixed(1)}` : "—"}</td>
         <td class="hv-num">${d.crosswind_80m_mph != null ? `${d.crosswind_80m_mph.toFixed(1)}` : "—"}</td>
         <td style="font-family:var(--font-mono);">${hvEsc(d.wind_dir_cardinal || "—")}</td>
@@ -347,7 +356,7 @@ function hvRenderHistory() {
       const pct = b.rate != null ? Math.round(b.rate * 100) : 0;
       return `
         <div class="hv-cal-row">
-          <span>${hvEsc(b.bucket)}</span>
+          <span>${hvEsc(b.bucket)} mph</span>
           <div class="hv-cal-track">
             <div class="hv-cal-obs" style="width:${pct}%;background:${barColor};"></div>
           </div>
@@ -358,7 +367,11 @@ function hvRenderHistory() {
       <div class="hv-bench-card">
         <div class="hv-bench-title">
           <span>${hvEsc(info ? info.name : lift)} — Hold Rate by Peak Gust</span>
-          <span class="hv-src-pill">mph</span>
+        </div>
+        <div class="hv-cal-row hv-cal-head">
+          <span>Peak Gust</span>
+          <span>Hold Rate</span>
+          <span style="text-align:right;">% (holds/days)</span>
         </div>
         ${rowsHtml}
       </div>`;

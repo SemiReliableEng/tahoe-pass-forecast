@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=09bad5a0">
+  <link rel="stylesheet" href="./styles.css?v=beaba24f">
   <style>
     .hv-nav-link { text-decoration: none; display: inline-flex; align-items: center; }
     .hv-live-banner {
@@ -196,13 +196,23 @@
     }
     .hv-cal-row {
       display: grid;
-      grid-template-columns: 52px 1fr 94px;
+      grid-template-columns: 76px 1fr 112px;
       gap: 8px;
       align-items: center;
       font-size: 0.74rem;
       font-family: var(--font-mono);
       color: var(--ink-secondary);
       margin-bottom: 6px;
+    }
+    .hv-cal-head {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      font-weight: 600;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border-hairline);
+      margin-bottom: 8px;
     }
     .hv-cal-track {
       position: relative;
@@ -357,7 +367,7 @@
         <div class="panel-header">
           <div>
             <h2 class="panel-title" id="hv-table-title">Heavenly Gondola — 7-Day Breakdown</h2>
-            <p class="panel-subtitle" id="hv-table-subtitle">Peak daytime (08:00–16:00 PT) wind, crosswind perpendicular to lift line, hours ≥35 mph gust, and 24h snowfall.</p>
+            <p class="panel-subtitle" id="hv-table-subtitle">Peak daytime (08:00–16:00 PT) 10m sustained wind, 10m gust, 80m ridge wind, crosswind perpendicular to lift line (all mph), hours ≥35 mph gust, and 24h snowfall.</p>
           </div>
           <div class="segmented" id="hv-lift-picker" aria-label="Select lift">
             <button class="seg-btn active" data-lift="gondola">Gondola</button>
@@ -373,9 +383,10 @@
                 <th style="text-align:right;">P(wind)</th>
                 <th style="text-align:right;">P(any)</th>
                 <th>Risk</th>
-                <th style="text-align:right;">Gust</th>
-                <th style="text-align:right;">80m</th>
-                <th style="text-align:right;">Xwind</th>
+                <th style="text-align:right;" title="Peak daytime 10m sustained wind">Sust (10m)</th>
+                <th style="text-align:right;" title="Peak daytime 10m wind gust">Gust (10m)</th>
+                <th style="text-align:right;" title="Peak daytime 80m ridge-level wind (mph)">80m</th>
+                <th style="text-align:right;" title="Peak daytime 80m crosswind perpendicular to lift line (mph)">Xwind</th>
                 <th>Dir</th>
                 <th style="text-align:right;">h≥35</th>
                 <th style="text-align:right;">24h Snow</th>
@@ -422,6 +433,6 @@
     </section>
   </main>
 
-  <script src="./heavenly.js?v=12841ff8"></script>
+  <script src="./heavenly.js?v=207314fc"></script>
 </body>
 </html>
