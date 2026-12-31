@@ -548,7 +548,8 @@ function renderOutlookDetail() {
     }
     <span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-snow-swatch); border:1px solid var(--accent-snow-stroke);"></span>6h Snow</span>
     <span class="legend-item"><span class="legend-swatch" style="background:var(--accent-temp)"></span>Temp (°F)</span>
-    <span class="legend-item"><span class="legend-swatch band" style="background:var(--chart-night-swatch)"></span>Night (6p–6a)</span>
+    <span class="legend-item"><span class="legend-swatch band" style="background:var(--chart-day-swatch)"></span>Day (6a–6p)</span>
+    <span class="legend-item"><span class="legend-swatch band" style="background:var(--chart-night-swatch)"></span>Night</span>
     <span class="legend-item" style="margin-left:2px; padding-left:8px; border-left:1px solid var(--border-hairline);"><span class="legend-swatch bar" style="background:var(--accent-clear)"></span>Actual Open</span>
     <span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-warn)"></span>R-1</span>
     <span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-r2)"></span>R-2+</span>
@@ -771,28 +772,39 @@ function renderOutlookChart(route, corridor) {
   });
   const showMicroTimeTicks = !isMobile || zoom48;
 
-  // Contiguous PST nighttime bands (6pm–6am PST: hrPst < 6 || hrPst >= 18), aligned flush with 6h snow blocks
+  // Contiguous PST daytime (6am–6pm) and nighttime (6pm–6am) bands, aligned flush with 6h snow blocks
+  const daySegs = [];
   const nightSegs = [];
   activeHours.forEach((h, i) => {
     const hrPst = getPstHour(h.t);
-    if (hrPst >= 6 && hrPst < 18) return;
+    const isDay = hrPst >= 6 && hrPst < 18;
+    const arr = isDay ? daySegs : nightSegs;
     const x1 = xOf(times[i]);
     const x2 = Math.min(pad.left + plotW, x1 + hrW);
-    const prev = nightSegs[nightSegs.length - 1];
+    const prev = arr[arr.length - 1];
     if (prev && Math.abs(x1 - prev.x2) <= hrW * 0.6) {
       prev.x2 = x2;
     } else {
-      nightSegs.push({ x1, x2 });
+      arr.push({ x1, x2 });
     }
   });
-  const nightLayer = nightSegs
-    .map((s) => {
-      const w = Math.max(1.5, s.x2 - s.x1).toFixed(1);
-      const x = s.x1.toFixed(1);
-      return `<rect x="${x}" y="${probTop}" width="${w}" height="${probH}" fill="var(--chart-night)"/>
-              <rect x="${x}" y="${wxTop}" width="${w}" height="${wxH}" fill="var(--chart-night)"/>`;
-    })
-    .join("");
+  const dayNightLayer =
+    daySegs
+      .map((s) => {
+        const w = Math.max(1.5, s.x2 - s.x1).toFixed(1);
+        const x = s.x1.toFixed(1);
+        return `<rect x="${x}" y="${probTop}" width="${w}" height="${probH}" fill="var(--chart-day)"/>
+                <rect x="${x}" y="${wxTop}" width="${w}" height="${wxH}" fill="var(--chart-day)"/>`;
+      })
+      .join("") +
+    nightSegs
+      .map((s) => {
+        const w = Math.max(1.5, s.x2 - s.x1).toFixed(1);
+        const x = s.x1.toFixed(1);
+        return `<rect x="${x}" y="${probTop}" width="${w}" height="${probH}" fill="var(--chart-night)"/>
+                <rect x="${x}" y="${wxTop}" width="${w}" height="${wxH}" fill="var(--chart-night)"/>`;
+      })
+      .join("");
 
   // Group contiguous observed actual-status hours into clean segments (Option B: soft vertical wash + thick ribbon on top tier)
   const actualSegs = [];
@@ -860,8 +872,8 @@ function renderOutlookChart(route, corridor) {
       </linearGradient>
     </defs>
 
-    <!-- Alternating Nighttime (6pm-6am PST) vs Daytime (6am-6pm PST) shading in both plot tiers -->
-    ${nightLayer}
+    <!-- Option 1: Warm sunlit Daytime (6am-6pm PST) + deep Nighttime (6pm-6am PST) shading -->
+    ${dayNightLayer}
 
     <!-- Past actual backdrop across both tiers -->
     ${
