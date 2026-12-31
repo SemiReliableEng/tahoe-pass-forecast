@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-31T22:14:35.169491+00:00",
+  "generated_at_utc": "2026-12-31T22:23:39.171602+00:00",
   "model_version": "heavenly-v1-hrrr",
   "trained_at_utc": "2026-12-31T22:12:57.318650+00:00",
   "training_summary": {
@@ -248,8 +248,161 @@
       ]
     }
   },
-  "current_status": null,
-  "recent_observed": [],
+  "current_status": {
+    "last_tweet_id": "2138757167809540565",
+    "lifts": {
+      "gondola": {
+        "cause": "unspecified",
+        "event_utc": "2026-12-31T22:00:19.000Z",
+        "is_advance_forecast": false,
+        "local_time_hhmm": "14:00",
+        "service_date_local": "2026-12-31",
+        "state": "closed_for_day",
+        "updated_at_utc": "2026-12-31T22:23:35.278877+00:00"
+      },
+      "sky": {
+        "cause": "unspecified",
+        "event_utc": "2026-12-30T01:39:35.000Z",
+        "is_advance_forecast": false,
+        "local_time_hhmm": "17:40",
+        "service_date_local": "2026-12-29",
+        "state": "closed_for_day",
+        "updated_at_utc": "2026-12-31T22:23:35.278877+00:00"
+      }
+    },
+    "source": "hvconditions_x_v2",
+    "updated_at_utc": "2026-12-31T22:23:35.278877+00:00"
+  },
+  "recent_observed": [
+    {
+      "date_local": "2026-12-31",
+      "gondola": {
+        "date_local": "2026-12-31",
+        "first_open_local": null,
+        "had_any_hold": 1,
+        "had_delay": 0,
+        "had_wind_hold": 0,
+        "last_event_local": "14:00",
+        "lift": "gondola",
+        "state": "closed_for_day"
+      }
+    },
+    {
+      "date_local": "2026-12-29",
+      "gondola": {
+        "date_local": "2026-12-29",
+        "first_open_local": null,
+        "had_any_hold": 1,
+        "had_delay": 0,
+        "had_wind_hold": 1,
+        "last_event_local": "17:40",
+        "lift": "gondola",
+        "state": "closed_for_day"
+      },
+      "sky": {
+        "date_local": "2026-12-29",
+        "first_open_local": "09:48",
+        "had_any_hold": 1,
+        "had_delay": 0,
+        "had_wind_hold": 0,
+        "last_event_local": "17:40",
+        "lift": "sky",
+        "state": "closed_for_day"
+      }
+    },
+    {
+      "date_local": "2026-12-28",
+      "gondola": {
+        "date_local": "2026-12-28",
+        "first_open_local": null,
+        "had_any_hold": 1,
+        "had_delay": 0,
+        "had_wind_hold": 1,
+        "last_event_local": "11:00",
+        "lift": "gondola",
+        "state": "closed_for_day"
+      },
+      "sky": {
+        "date_local": "2026-12-28",
+        "first_open_local": null,
+        "had_any_hold": 1,
+        "had_delay": 0,
+        "had_wind_hold": 1,
+        "last_event_local": "11:00",
+        "lift": "sky",
+        "state": "closed_for_day"
+      }
+    },
+    {
+      "date_local": "2026-12-27",
+      "gondola": {
+        "date_local": "2026-12-27",
+        "first_open_local": "08:50",
+        "had_any_hold": 0,
+        "had_delay": 0,
+        "had_wind_hold": 0,
+        "last_event_local": "09:00",
+        "lift": "gondola",
+        "state": "open"
+      },
+      "sky": {
+        "date_local": "2026-12-27",
+        "first_open_local": "09:45",
+        "had_any_hold": 0,
+        "had_delay": 1,
+        "had_wind_hold": 0,
+        "last_event_local": "09:45",
+        "lift": "sky",
+        "state": "open"
+      }
+    },
+    {
+      "date_local": "2026-12-26",
+      "gondola": {
+        "date_local": "2026-12-26",
+        "first_open_local": null,
+        "had_any_hold": 1,
+        "had_delay": 0,
+        "had_wind_hold": 1,
+        "last_event_local": "09:10",
+        "lift": "gondola",
+        "state": "closed_for_day"
+      },
+      "sky": {
+        "date_local": "2026-12-26",
+        "first_open_local": null,
+        "had_any_hold": 1,
+        "had_delay": 0,
+        "had_wind_hold": 1,
+        "last_event_local": "08:30",
+        "lift": "sky",
+        "state": "wind_hold"
+      }
+    },
+    {
+      "date_local": "2026-12-25",
+      "gondola": {
+        "date_local": "2026-12-25",
+        "first_open_local": "08:50",
+        "had_any_hold": 0,
+        "had_delay": 0,
+        "had_wind_hold": 0,
+        "last_event_local": "08:50",
+        "lift": "gondola",
+        "state": "open"
+      },
+      "sky": {
+        "date_local": "2026-12-25",
+        "first_open_local": "09:50",
+        "had_any_hold": 0,
+        "had_delay": 1,
+        "had_wind_hold": 0,
+        "last_event_local": "09:50",
+        "lift": "sky",
+        "state": "open"
+      }
+    }
+  ],
   "lowo_benchmarks": {
     "gondola": {
       "y_wind": {
@@ -668,22 +821,22 @@
         {
           "date_local": "2026-12-31",
           "weather_source": "hrrr_3km",
-          "p_wind_hold": 0.1286,
-          "p_any_hold": 0.5178,
+          "p_wind_hold": 0.1357,
+          "p_any_hold": 0.4965,
           "risk_tier": "high",
-          "gust10_max_mph": 40.0,
-          "ws80_max_mph": 31.4,
-          "crosswind_80m_mph": 29.7,
-          "wind_dir_deg": 231.0,
+          "gust10_max_mph": 41.2,
+          "ws80_max_mph": 31.7,
+          "crosswind_80m_mph": 31.1,
+          "wind_dir_deg": 233.0,
           "wind_dir_cardinal": "SW",
-          "hrs_gust_ge_35": 4,
-          "snow_24h_in": 23.0,
+          "hrs_gust_ge_35": 5,
+          "snow_24h_in": 21.6,
           "temp_mean_f": 19.0
         },
         {
           "date_local": "2027-01-01",
           "weather_source": "hrrr_3km",
-          "p_wind_hold": 0.0043,
+          "p_wind_hold": 0.0048,
           "p_any_hold": 0.0311,
           "risk_tier": "low",
           "gust10_max_mph": 22.1,
@@ -692,7 +845,7 @@
           "wind_dir_deg": 93.0,
           "wind_dir_cardinal": "E",
           "hrs_gust_ge_35": 0,
-          "snow_24h_in": 11.5,
+          "snow_24h_in": 9.4,
           "temp_mean_f": 18.7
         },
         {
@@ -783,17 +936,17 @@
         {
           "date_local": "2026-12-31",
           "weather_source": "hrrr_3km",
-          "p_wind_hold": 0.4334,
-          "p_any_hold": 0.4518,
+          "p_wind_hold": 0.4455,
+          "p_any_hold": 0.4455,
           "risk_tier": "high",
-          "gust10_max_mph": 41.4,
-          "ws80_max_mph": 34.0,
-          "crosswind_80m_mph": 21.9,
-          "wind_dir_deg": 239.0,
+          "gust10_max_mph": 42.3,
+          "ws80_max_mph": 34.4,
+          "crosswind_80m_mph": 23.0,
+          "wind_dir_deg": 243.0,
           "wind_dir_cardinal": "SW",
-          "hrs_gust_ge_35": 3,
-          "snow_24h_in": 22.2,
-          "temp_mean_f": 20.3
+          "hrs_gust_ge_35": 4,
+          "snow_24h_in": 21.1,
+          "temp_mean_f": 20.2
         },
         {
           "date_local": "2027-01-01",
@@ -807,7 +960,7 @@
           "wind_dir_deg": 107.0,
           "wind_dir_cardinal": "E",
           "hrs_gust_ge_35": 0,
-          "snow_24h_in": 12.5,
+          "snow_24h_in": 10.4,
           "temp_mean_f": 15.2
         },
         {
