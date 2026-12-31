@@ -272,7 +272,7 @@ main {
 .status-badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   font-family: var(--font-mono);
   font-size: 0.74rem;
   font-weight: 700;
@@ -280,6 +280,30 @@ main {
   border-radius: 6px;
   letter-spacing: 0.02em;
   white-space: nowrap;
+  text-decoration: none;
+}
+
+a.status-badge {
+  cursor: pointer;
+  transition: filter 120ms ease, transform 120ms ease, box-shadow 120ms ease;
+}
+
+a.status-badge:hover {
+  filter: brightness(0.94);
+  transform: translateY(-0.5px);
+  box-shadow: 0 1px 4px rgba(15, 30, 46, 0.14);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+a.status-badge:focus-visible {
+  outline: 2px solid var(--ink-primary);
+  outline-offset: 2px;
+}
+
+.status-ext-arrow {
+  font-size: 0.78em;
+  opacity: 0.8;
 }
 
 .status-open {
@@ -396,41 +420,25 @@ main {
   color: var(--ink-muted);
 }
 
-/* Travel Windows Strip */
-.windows-strip {
+.bulletin-links {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding: 12px 14px;
-  border-radius: var(--radius-md);
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-hairline);
-  margin-bottom: 18px;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
 }
 
-.windows-label {
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--ink-secondary);
-  margin-right: 4px;
-}
-
-.window-chip {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
+.bulletin-links a {
+  font-size: 0.75rem;
   font-weight: 600;
-  color: var(--accent-clear);
-  background: var(--accent-clear-soft);
-  padding: 4px 10px;
-  border-radius: 6px;
+  color: var(--accent-r2);
+  text-decoration: none;
 }
 
-.window-chip.none {
-  color: var(--accent-warn);
-  background: var(--accent-warn-soft);
+.bulletin-links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 /* Interactive SVG Charts */
