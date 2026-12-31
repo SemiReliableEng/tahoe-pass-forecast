@@ -40,8 +40,10 @@
   --chart-grid: #e3e9f0;
   --chart-noon: #dde5ef;
   --chart-midnight: #b8c6d6;
-  --chart-past-tint: rgba(15, 30, 46, 0.03);
-  --chart-nwp-tint: rgba(15, 30, 46, 0.035);
+  --chart-night: rgba(30, 52, 82, 0.06);
+  --chart-night-swatch: rgba(30, 52, 82, 0.14);
+  --chart-past-tint: rgba(15, 30, 46, 0.025);
+  --chart-nwp-tint: rgba(15, 30, 46, 0.03);
   --chart-ribbon-track: rgba(148, 163, 184, 0.16);
   --chart-wash-r1: rgba(217, 119, 6, 0.10);
   --chart-wash-r2: rgba(22, 104, 168, 0.11);
@@ -106,8 +108,10 @@
     --chart-grid: #1e3044;
     --chart-noon: #22354a;
     --chart-midnight: #3b5570;
-    --chart-past-tint: rgba(148, 184, 218, 0.05);
-    --chart-nwp-tint: rgba(148, 184, 218, 0.045);
+    --chart-night: rgba(4, 9, 16, 0.36);
+    --chart-night-swatch: rgba(4, 9, 16, 0.62);
+    --chart-past-tint: rgba(148, 184, 218, 0.045);
+    --chart-nwp-tint: rgba(148, 184, 218, 0.035);
     --chart-ribbon-track: rgba(148, 163, 184, 0.15);
     --chart-wash-r1: rgba(232, 162, 62, 0.13);
     --chart-wash-r2: rgba(88, 166, 232, 0.14);
@@ -162,8 +166,10 @@
   --chart-grid: #1e3044;
   --chart-noon: #22354a;
   --chart-midnight: #3b5570;
-  --chart-past-tint: rgba(148, 184, 218, 0.05);
-  --chart-nwp-tint: rgba(148, 184, 218, 0.045);
+  --chart-night: rgba(4, 9, 16, 0.36);
+  --chart-night-swatch: rgba(4, 9, 16, 0.62);
+  --chart-past-tint: rgba(148, 184, 218, 0.045);
+  --chart-nwp-tint: rgba(148, 184, 218, 0.035);
   --chart-ribbon-track: rgba(148, 163, 184, 0.15);
   --chart-wash-r1: rgba(232, 162, 62, 0.13);
   --chart-wash-r2: rgba(88, 166, 232, 0.14);
