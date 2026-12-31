@@ -9,6 +9,16 @@ const HV_RISK_LABELS = {
   very_high: "Very High",
 };
 
+const HV_LIVE_LABELS = {
+  open: { text: "OPEN", cls: "hv-live-open" },
+  wind_hold: { text: "WIND HOLD", cls: "hv-live-hold" },
+  hold_unspecified: { text: "ON HOLD", cls: "hv-live-hold" },
+  closed_for_day: { text: "CLOSED", cls: "hv-live-closed" },
+  closed_mechanical: { text: "MAINT / CLOSED", cls: "hv-live-closed" },
+  closed_seasonal: { text: "SEASON CLOSED", cls: "hv-live-muted" },
+  weather_delay: { text: "DELAYED", cls: "hv-live-delay" },
+};
+
 const hvState = {
   payload: null,
   selectedLift: "gondola",
@@ -33,7 +43,13 @@ function hvSetText(id, text) {
 }
 
 function hvFmtPct(p) {
-  return `${(100 * Number(p || 0)).toFixed(1)}%`;
+  if (p == null || Number.isNaN(Number(p))) return "—";
+  return `${(100 * Number(p)).toFixed(1)}%`;
+}
+
+function hvFmtPctInt(p) {
+  if (p == null || Number.isNaN(Number(p))) return "—";
+  return `${Math.round(100 * Number(p))}%`;
 }
 
 function hvFmtDateShort(iso) {
@@ -41,6 +57,12 @@ function hvFmtDateShort(iso) {
   if (parts.length !== 3) return iso;
   const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
   return dt.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+}
+
+function hvFmtDateCompact(iso) {
+  const parts = String(iso).split("-");
+  if (parts.length !== 3) return iso;
+  return `${Number(parts[1])}/${Number(parts[2])}`;
 }
 
 function hvFmtUpdated(isoUtc) {
@@ -68,6 +90,15 @@ function hvRiskBadge(tier) {
   return `<span class="hv-risk-badge hv-risk-${t}">${HV_RISK_LABELS[t]}</span>`;
 }
 
+function hvLivePillForLift(lift) {
+  const cs = hvState.payload.current_status;
+  const ls = cs && cs.lifts ? cs.lifts[lift] : null;
+  if (!ls || !ls.state) return "";
+  const info = HV_LIVE_LABELS[ls.state] || { text: String(ls.state).toUpperCase(), cls: "hv-live-muted" };
+  const stamp = [hvFmtDateCompact(ls.service_date_local || ""), ls.local_time_hhmm || ""].filter(Boolean).join(" ");
+  return `<span class="hv-live-pill ${info.cls}" title="Updated ${hvEsc(stamp)} PT">LIVE: ${hvEsc(info.text)}${stamp ? ` · ${hvEsc(stamp)}` : ""}</span>`;
+}
+
 function hvRenderHeader() {
   const p = hvState.payload;
   const updated = hvFmtUpdated(p.generated_at_utc);
@@ -75,6 +106,24 @@ function hvRenderHeader() {
   hvSetHtml("hv-header-meta", metaHtml);
   hvSetHtml("hv-mobile-meta-bar", metaHtml);
   hvSetText("hv-model-meta", `Model bundle: ${p.model_version || "unknown"}.`);
+}
+
+function hvRenderLiveBanner() {
+  const cs = hvState.payload.current_status;
+  const hasLive = cs && cs.lifts && (cs.lifts.gondola || cs.lifts.sky);
+  const banner = document.getElementById("hv-live-banner");
+  if (!banner) return;
+  if (hasLive) {
+    banner.hidden = true;
+    return;
+  }
+  banner.hidden = false;
+  hvSetHtml(
+    "hv-live-banner",
+    `<span>Live automated hold badges are not enabled yet on this runner. Check official real-time status at ` +
+      `<a href="https://www.skiheavenly.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx" target="_blank" rel="noopener">Heavenly Lift Status</a>` +
+      ` or <a href="https://x.com/HVconditions" target="_blank" rel="noopener">@HVconditions</a>.</span>`
+  );
 }
 
 function hvRenderHeroCards() {
@@ -87,6 +136,7 @@ function hvRenderHeroCards() {
     const d1 = days[1];
     const topTier = d0 ? d0.risk_tier : "low";
     const sel = hvState.selectedLift === lift ? " selected" : "";
+    const livePill = hvLivePillForLift(lift);
 
     const renderDay = (label, d) => {
       if (!d) return `<div class="hv-day-box"><div class="hv-day-label">${label}</div><div class="hv-day-meta">No data</div></div>`;
@@ -111,7 +161,10 @@ function hvRenderHeroCards() {
             <h2 class="hv-lift-name">${hvEsc(info.name)}</h2>
             <div class="hv-lift-sub">Top ${Number(info.top_elevation_ft || 0).toLocaleString()} ft · ${hvEsc(info.primary_anchor)} · line ${Math.round(Number(info.bearing_deg || 0))}°</div>
           </div>
-          ${hvRiskBadge(topTier)}
+          <div class="hv-badges-col">
+            ${livePill}
+            ${hvRiskBadge(topTier)}
+          </div>
         </div>
         <div class="hv-days-split">
           ${renderDay("Today", d0)}
@@ -136,6 +189,36 @@ function hvRenderHeroCards() {
       }
     });
   });
+}
+
+function hvRenderRecentObserved() {
+  const panel = document.getElementById("hv-recent-panel");
+  const rows = hvState.payload.recent_observed || [];
+  if (!panel) return;
+  if (!rows.length) {
+    panel.hidden = true;
+    return;
+  }
+  panel.hidden = false;
+
+  const chipFor = (rec) => {
+    if (!rec) return `<span class="hv-hist-chip hv-live-muted">—</span>`;
+    if (rec.had_wind_hold) return `<span class="hv-hist-chip hv-live-hold">WIND</span>`;
+    if (rec.had_any_hold) return `<span class="hv-hist-chip hv-live-closed">HOLD</span>`;
+    if (rec.had_delay) return `<span class="hv-hist-chip hv-live-delay">DELAY</span>`;
+    if (rec.state === "open") return `<span class="hv-hist-chip hv-live-open">OPEN</span>`;
+    return `<span class="hv-hist-chip hv-live-muted">${hvEsc(rec.state || "—")}</span>`;
+  };
+
+  const body = rows.map((r) => `
+    <tr>
+      <td style="font-weight:600;white-space:nowrap;">${hvEsc(hvFmtDateShort(r.date_local))}</td>
+      <td>${chipFor(r.gondola)}</td>
+      <td class="hv-num">${r.gondola && r.gondola.first_open_local ? hvEsc(r.gondola.first_open_local) : "—"}</td>
+      <td>${chipFor(r.sky)}</td>
+      <td class="hv-num">${r.sky && r.sky.first_open_local ? hvEsc(r.sky.first_open_local) : "—"}</td>
+    </tr>`).join("");
+  hvSetHtml("hv-recent-body", body);
 }
 
 function hvRenderChart() {
@@ -163,21 +246,18 @@ function hvRenderChart() {
 
   let out = "";
 
-  // Shade HRRR 3km window (indices 0-1)
   if (n >= 2) {
     const xEnd = xAt(1) + (plotW / Math.max(1, n - 1)) * 0.5;
     out += `<rect x="${padL}" y="${padT}" width="${Math.max(0, xEnd - padL).toFixed(1)}" height="${plotH}" fill="var(--chart-nwp-tint)"/>`;
     out += `<line x1="${xEnd.toFixed(1)}" y1="${padT}" x2="${xEnd.toFixed(1)}" y2="${padT + plotH}" stroke="var(--border-strong)" stroke-dasharray="4 4"/>`;
   }
 
-  // Horizontal probability gridlines
   [0, 0.25, 0.5, 0.75, 1.0].forEach((tick) => {
     const y = yAt(tick);
     out += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="var(--chart-grid)" stroke-width="1"/>`;
     out += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" font-family="var(--font-mono)" fill="var(--ink-muted)">${Math.round(tick * 100)}%</text>`;
   });
 
-  // X-axis date labels
   for (let i = 0; i < n; i++) {
     const d = gDays[i] || sDays[i];
     if (!d) continue;
@@ -243,49 +323,69 @@ function hvRenderTable() {
   hvSetHtml("hv-table-body", rows);
 }
 
-function hvRenderBenchmarks() {
-  const benches = hvState.payload.lowo_benchmarks || {};
-  const cards = [];
-  HV_LIFTS.forEach((lift) => {
-    const info = hvState.payload.lifts[lift];
-    const lb = benches[lift] || {};
-    ["y_any", "y_wind"].forEach((tkey) => {
-      const m = lb[tkey];
-      if (!m) return;
-      const tLabel = tkey === "y_any" ? "Any Hold" : "Explicit Wind Hold";
-      const calHtml = (m.calibration || []).map((b) => {
-        const obsPct = b.obs_rate != null ? Math.round(b.obs_rate * 100) : 0;
-        const predPct = b.mean_pred != null ? Math.round(b.mean_pred * 100) : 0;
-        const right = b.days ? `obs ${obsPct}% (${b.days})` : "n=0";
-        return `
-          <div class="hv-cal-row">
-            <span>${hvEsc(b.label)}</span>
-            <div class="hv-cal-track">
-              <div class="hv-cal-obs" style="width:${obsPct}%;"></div>
-              ${b.mean_pred != null ? `<div class="hv-cal-pred" style="left:${predPct}%;" title="Mean predicted ${predPct}%"></div>` : ""}
-            </div>
-            <span style="text-align:right;">${right}</span>
-          </div>`;
-      }).join("");
+function hvRenderHistory() {
+  const panel = document.getElementById("hv-history-panel");
+  const hs = hvState.payload.historical_summary;
+  if (!panel || !hs || !hs.seasons || !hs.seasons.length) {
+    if (panel) panel.hidden = true;
+    return;
+  }
+  panel.hidden = false;
 
-      cards.push(`
-        <div class="hv-bench-card">
-          <div class="hv-bench-title">
-            <span>${hvEsc(info ? info.name : lift)} · ${tLabel}</span>
-            <span class="hv-src-pill">${hvEsc(m.model)}</span>
+  const ov = hs.overall || {};
+  hvSetText(
+    "hv-history-subtitle",
+    `${ov.n_winters || 8} winters (${ov.season_range || "2018-19..2025-26"}): Gondola held on ${hvFmtPct(ov.gondola_any_rate)} of days (${ov.gondola_any_holds}/${ov.gondola_days}) · Sky held on ${hvFmtPct(ov.sky_any_rate)} (${ov.sky_any_holds}/${ov.sky_days}).`
+  );
+
+  // 1. Empirical hold rate by HRRR ridge gust bucket
+  const gustCards = HV_LIFTS.map((lift) => {
+    const info = hvState.payload.lifts[lift];
+    const buckets = (hs.by_gust_bucket && hs.by_gust_bucket[lift]) || [];
+    const barColor = lift === "gondola" ? "var(--accent-r2)" : "var(--accent-closure)";
+    const rowsHtml = buckets.map((b) => {
+      const pct = b.rate != null ? Math.round(b.rate * 100) : 0;
+      return `
+        <div class="hv-cal-row">
+          <span>${hvEsc(b.bucket)}</span>
+          <div class="hv-cal-track">
+            <div class="hv-cal-obs" style="width:${pct}%;background:${barColor};"></div>
           </div>
-          <div class="hv-metric-chips">
-            <span class="hv-metric-chip">AUC <strong>${Number(m.roc_auc).toFixed(3)}</strong></span>
-            <span class="hv-metric-chip">PR-AUC <strong>${Number(m.pr_auc).toFixed(3)}</strong></span>
-            <span class="hv-metric-chip">BSS <strong>${Number(m.bss).toFixed(3)}</strong></span>
-            <span class="hv-metric-chip">Brier <strong>${Number(m.brier).toFixed(4)}</strong></span>
-            <span class="hv-metric-chip">${m.n_winters} winters · ${m.n_days}d</span>
-          </div>
-          ${calHtml}
-        </div>`);
-    });
-  });
-  hvSetHtml("hv-benchmarks", cards.join(""));
+          <span style="text-align:right;">${pct}% (${b.holds}/${b.days})</span>
+        </div>`;
+    }).join("");
+    return `
+      <div class="hv-bench-card">
+        <div class="hv-bench-title">
+          <span>${hvEsc(info ? info.name : lift)} — Hold Rate by Peak Gust</span>
+          <span class="hv-src-pill">mph</span>
+        </div>
+        ${rowsHtml}
+      </div>`;
+  }).join("");
+  hvSetHtml("hv-gust-history", gustCards);
+
+  // 2. Monthly hold-rate chips (Nov-Apr)
+  const monthHtml = (hs.by_month || []).map((m) => `
+    <div class="hv-month-chip">
+      <div class="hv-month-name">${hvEsc(m.label)}</div>
+      <div class="hv-month-val"><span style="color:var(--accent-r2);">G</span> ${hvFmtPctInt(m.gondola_any_rate)}</div>
+      <div class="hv-month-val"><span style="color:var(--accent-closure);">S</span> ${hvFmtPctInt(m.sky_any_rate)}</div>
+    </div>`).join("");
+  hvSetHtml("hv-month-strip", monthHtml);
+
+  // 3. Season-by-season table
+  const seasonRows = (hs.seasons || []).map((s) => `
+    <tr>
+      <td style="font-weight:600;white-space:nowrap;">${hvEsc(s.season)}${s.season === "2019-20" ? ' <span class="hv-src-pill" title="Season ended Mar 14 due to COVID-19">COVID</span>' : ""}</td>
+      <td class="hv-num">${s.gondola_days}</td>
+      <td class="hv-num">${s.gondola_any_holds} (${s.gondola_wind_holds} wind)</td>
+      <td class="hv-num ${hvProbClass(s.gondola_any_rate || 0)}">${hvFmtPct(s.gondola_any_rate)}</td>
+      <td class="hv-num">${s.sky_days}</td>
+      <td class="hv-num">${s.sky_any_holds} (${s.sky_wind_holds} wind)</td>
+      <td class="hv-num ${hvProbClass(s.sky_any_rate || 0)}">${hvFmtPct(s.sky_any_rate)}</td>
+    </tr>`).join("");
+  hvSetHtml("hv-seasons-body", seasonRows);
 }
 
 function hvSyncLiftPicker() {
@@ -321,10 +421,12 @@ async function hvInit() {
     if (loadingEl) loadingEl.hidden = true;
     if (contentEl) contentEl.hidden = false;
     hvRenderHeader();
+    hvRenderLiveBanner();
     hvRenderHeroCards();
+    hvRenderRecentObserved();
     hvRenderChart();
     hvRenderTable();
-    hvRenderBenchmarks();
+    hvRenderHistory();
   } catch (err) {
     if (loadingEl) loadingEl.hidden = true;
     if (errEl) {
