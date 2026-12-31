@@ -8112,8 +8112,8 @@
             "direction": "East",
             "elevation_ft": 3982,
             "location": "Pollock Pines (Sly Park)",
-            "status": "R-0",
-            "status_ts_local": "2026-12-30 23:39:49"
+            "status": "R-2",
+            "status_ts_local": "2026-12-31 14:50:00"
           },
           {
             "direction": "East",
@@ -8126,8 +8126,8 @@
             "direction": "West",
             "elevation_ft": 3641,
             "location": "Fresh Pond",
-            "status": "R-0",
-            "status_ts_local": "2026-12-29 03:52:14"
+            "status": "R-2",
+            "status_ts_local": "2026-12-31 14:50:00"
           },
           {
             "direction": "West",
@@ -8147,15 +8147,15 @@
             "direction": "West",
             "elevation_ft": 3231,
             "location": "Riverton",
-            "status": "R-0",
-            "status_ts_local": "2026-12-29 03:52:14"
+            "status": "R-2",
+            "status_ts_local": "2026-12-31 14:50:00"
           },
           {
             "direction": "East",
             "elevation_ft": 3231,
             "location": "Riverton (unselect for split control)",
-            "status": "R-0",
-            "status_ts_local": "2026-12-29 03:52:14"
+            "status": "R-2",
+            "status_ts_local": "2026-12-31 14:50:00"
           },
           {
             "direction": "West",
@@ -8412,7 +8412,7 @@
       ]
     }
   },
-  "generated_at_utc": "2026-12-31T23:00:19.990502+00:00",
+  "generated_at_utc": "2026-12-31T23:00:31.435543+00:00",
   "model_version": "v1-snotel-ghcnh-hybrid",
   "trained_at_utc": "2026-12-31T19:02:46.384845+00:00",
   "training_summary": {

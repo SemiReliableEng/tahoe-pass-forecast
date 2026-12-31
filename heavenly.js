@@ -308,7 +308,7 @@ function hvFormatReadoutHtml(h) {
     `;
   }
   const hrPt = hvGetPtHour(h.t);
-  const opsTag = hrPt >= 8 && hrPt <= 16 ? "Ski hrs" : "After hrs";
+  const opsTag = hrPt >= 8 && hrPt < 16 ? "Ski hrs" : "After hrs";
   const sust = h.ws10 != null ? `${Math.round(Number(h.ws10))}` : "—";
   const gust = h.gust10 != null ? `${Math.round(Number(h.gust10))}` : "—";
   const dir = h.dir ? ` ${hvEsc(h.dir)}` : "";
@@ -437,23 +437,48 @@ function hvRenderChart() {
         " Z"
       : "";
 
-  // Contiguous after-hours overnight bands (PT hour < 8 or > 16)
-  const nightSegs = [];
+  // Exact 08:00-16:00 PT ski-hours intervals and complementary after-hours intervals
+  const dayRects = [];
+  let dayStartMs = null;
   activeHours.forEach((h, i) => {
     const hrPt = hvGetPtHour(h.t);
-    if (hrPt >= 8 && hrPt <= 16) return;
-    const x1 = xOf(times[i]);
-    const x2 = Math.min(pad.left + plotW, x1 + hrW);
-    const prev = nightSegs[nightSegs.length - 1];
-    if (prev && Math.abs(x1 - prev.x2) <= hrW * 0.6) {
-      prev.x2 = x2;
-    } else {
-      nightSegs.push({ x1, x2 });
+    if (i === 0 && hrPt >= 8 && hrPt < 16) {
+      dayStartMs = times[0];
+    } else if (hrPt === 8) {
+      dayStartMs = times[i];
+    }
+    if (hrPt === 16 && dayStartMs !== null) {
+      dayRects.push([xOf(dayStartMs), xOf(times[i])]);
+      dayStartMs = null;
     }
   });
-  const nightLayer = nightSegs
-    .map((s) => `<rect x="${s.x1.toFixed(1)}" y="${probTop}" width="${Math.max(1.5, s.x2 - s.x1).toFixed(1)}" height="${windBot - probTop}" fill="rgba(148,163,184,0.085)"/>`)
+  if (dayStartMs !== null) {
+    dayRects.push([xOf(dayStartMs), pad.left + plotW]);
+  }
+  const nightRects = [];
+  let clipCursor = pad.left;
+  dayRects.forEach(([x1, x2]) => {
+    if (x1 > clipCursor + 0.5) nightRects.push([clipCursor, x1]);
+    clipCursor = x2;
+  });
+  if (clipCursor < pad.left + plotW - 0.5) {
+    nightRects.push([clipCursor, pad.left + plotW]);
+  }
+
+  const clipDayMarkup = dayRects
+    .map(([x1, x2]) => `<rect x="${x1.toFixed(1)}" y="${probTop - 2}" width="${Math.max(0, x2 - x1).toFixed(1)}" height="${windBot - probTop + 4}"/>`)
     .join("");
+  const clipNightMarkup = nightRects
+    .map(([x1, x2]) => `<rect x="${x1.toFixed(1)}" y="${probTop - 2}" width="${Math.max(0, x2 - x1).toFixed(1)}" height="${windBot - probTop + 4}"/>`)
+    .join("");
+  const nightLayer = nightRects
+    .map(([x1, x2]) => `<rect x="${x1.toFixed(1)}" y="${probTop}" width="${Math.max(1.5, x2 - x1).toFixed(1)}" height="${windBot - probTop}" fill="rgba(148,163,184,0.085)"/>`)
+    .join("");
+
+  const pAnyPath = pathOf((h) => h.p_any, yProb);
+  const pWindPath = pathOf((h) => h.p_wind, yProb);
+  const gustPath = pathOf((h) => h.gust10, yWind);
+  const sustPath = pathOf((h) => h.ws10, yWind);
 
   // Exact PT midnight and noon gridlines
   const midnightLines = [];
@@ -478,6 +503,8 @@ function hvRenderChart() {
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.innerHTML = `
     <defs>
+      <clipPath id="hv-clip-day">${clipDayMarkup}</clipPath>
+      <clipPath id="hv-clip-night">${clipNightMarkup}</clipPath>
       <linearGradient id="hvAnyFill" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stop-color="var(--accent-r2)" stop-opacity="0.22"/>
         <stop offset="100%" stop-color="var(--accent-r2)" stop-opacity="0.02"/>
@@ -559,15 +586,25 @@ function hvRenderChart() {
       )
       .join("")}
 
-    <!-- Probability series -->
-    ${areaAny ? `<path d="${areaAny}" fill="url(#hvAnyFill)"/>` : ""}
-    <path d="${pathOf((h) => h.p_any, yProb)}" fill="none" stroke="var(--accent-r2)" stroke-width="2.3" stroke-linejoin="round"/>
-    <path d="${pathOf((h) => h.p_wind, yProb)}" fill="none" stroke="var(--accent-closure)" stroke-width="2.0" stroke-linejoin="round"/>
+    <!-- After-hours muted & thinner series (16:00-08:00 PT) -->
+    <g clip-path="url(#hv-clip-night)">
+      ${areaAny ? `<path d="${areaAny}" fill="var(--accent-r2)" fill-opacity="0.05"/>` : ""}
+      <path d="${pAnyPath}" fill="none" stroke="var(--accent-r2)" stroke-width="1.2" stroke-opacity="0.34" stroke-linejoin="round"/>
+      <path d="${pWindPath}" fill="none" stroke="var(--accent-closure)" stroke-width="1.2" stroke-opacity="0.34" stroke-linejoin="round"/>
+      ${windBand ? `<path d="${windBand}" fill="var(--accent-warn)" fill-opacity="0.06"/>` : ""}
+      <path d="${gustPath}" fill="none" stroke="var(--accent-warn)" stroke-width="1.2" stroke-opacity="0.34" stroke-linejoin="round"/>
+      <path d="${sustPath}" fill="none" stroke="var(--accent-clear)" stroke-width="1.2" stroke-opacity="0.34" stroke-linejoin="round"/>
+    </g>
 
-    <!-- Wind series (gust / sustained band) -->
-    ${windBand ? `<path d="${windBand}" fill="var(--accent-warn-soft)"/>` : ""}
-    <path d="${pathOf((h) => h.gust10, yWind)}" fill="none" stroke="var(--accent-warn)" stroke-width="2.1" stroke-linejoin="round"/>
-    <path d="${pathOf((h) => h.ws10, yWind)}" fill="none" stroke="var(--accent-clear)" stroke-width="1.9" stroke-linejoin="round"/>
+    <!-- Ski-hours full-strength series (08:00-16:00 PT) -->
+    <g clip-path="url(#hv-clip-day)">
+      ${areaAny ? `<path d="${areaAny}" fill="url(#hvAnyFill)"/>` : ""}
+      <path d="${pAnyPath}" fill="none" stroke="var(--accent-r2)" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="${pWindPath}" fill="none" stroke="var(--accent-closure)" stroke-width="2.1" stroke-linejoin="round"/>
+      ${windBand ? `<path d="${windBand}" fill="var(--accent-warn-soft)"/>` : ""}
+      <path d="${gustPath}" fill="none" stroke="var(--accent-warn)" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="${sustPath}" fill="none" stroke="var(--accent-clear)" stroke-width="2.0" stroke-linejoin="round"/>
+    </g>
 
     <!-- NOW marker -->
     ${
@@ -650,7 +687,7 @@ function hvRenderChart() {
 
     if (showHoverTooltip && tooltip) {
       const hrPt = hvGetPtHour(h.t);
-      const opsLabel = hrPt >= 8 && hrPt <= 16 ? "Ski hrs" : "After hrs";
+      const opsLabel = hrPt >= 8 && hrPt < 16 ? "Ski hrs" : "After hrs";
       const srcLabel = h.src === "hrrr_3km" ? "HRRR 3km" : "GFS";
       const sustStr = h.ws10 != null ? `${Number(h.ws10).toFixed(1)}` : "—";
       const gustStr = h.gust10 != null ? `${Number(h.gust10).toFixed(1)}` : "—";
