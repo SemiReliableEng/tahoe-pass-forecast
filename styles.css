@@ -34,6 +34,7 @@
   --accent-snow: rgba(66, 152, 168, 0.28);
   --accent-snow-stroke: rgba(45, 126, 143, 0.46);
   --accent-snow-swatch: #5eaab8;
+  --accent-temp: #c2780a;
 
   /* Chart Surfaces & Gridlines */
   --chart-grid: #e3e9f0;
@@ -100,6 +101,7 @@
     --accent-snow: rgba(248, 251, 255, 0.28);
     --accent-snow-stroke: rgba(255, 255, 255, 0.50);
     --accent-snow-swatch: rgba(248, 251, 255, 0.88);
+    --accent-temp: #f0b44c;
 
     --chart-grid: #1e3044;
     --chart-noon: #22354a;
@@ -155,6 +157,7 @@
   --accent-snow: rgba(248, 251, 255, 0.28);
   --accent-snow-stroke: rgba(255, 255, 255, 0.50);
   --accent-snow-swatch: rgba(248, 251, 255, 0.88);
+  --accent-temp: #f0b44c;
 
   --chart-grid: #1e3044;
   --chart-noon: #22354a;
@@ -1368,13 +1371,18 @@ a.status-badge:focus-visible {
     gap: 8px;
   }
 
+  .brand {
+    gap: 6px;
+  }
+
   .brand-mark {
-    width: 28px;
-    height: 28px;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
   }
 
   .brand-title {
-    font-size: 0.96rem;
+    font-size: 0.83rem;
   }
 
   .brand-sub,
@@ -1383,8 +1391,8 @@ a.status-badge:focus-visible {
   }
 
   .nav-tab {
-    padding: 6px 11px;
-    font-size: 0.8rem;
+    padding: 5px 8px;
+    font-size: 0.74rem;
   }
 
   .nav-tab .tab-full {

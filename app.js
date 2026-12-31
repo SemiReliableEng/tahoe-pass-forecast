@@ -547,6 +547,7 @@ function renderOutlookDetail() {
         : `<span class="legend-item"><span class="legend-swatch" style="background:var(--accent-closure)"></span>Wx Closure</span>`
     }
     <span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-snow-swatch); border:1px solid var(--accent-snow-stroke);"></span>6h Snow</span>
+    <span class="legend-item"><span class="legend-swatch" style="background:var(--accent-temp)"></span>Temp (°F)</span>
     <span class="legend-item" style="margin-left:2px; padding-left:8px; border-left:1px solid var(--border-hairline);"><span class="legend-swatch bar" style="background:var(--accent-clear)"></span>Actual Open</span>
     <span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-warn)"></span>R-1</span>
     <span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-r2)"></span>R-2+</span>
@@ -661,8 +662,8 @@ function renderOutlookChart(route, corridor) {
   const W = isMobile ? 420 : 960;
   const H = isMobile ? 260 : 342;
   const pad = isMobile
-    ? { top: 26, right: 12, bottom: 50, left: 38 }
-    : { top: 30, right: 20, bottom: 58, left: 46 };
+    ? { top: 26, right: 34, bottom: 50, left: 38 }
+    : { top: 30, right: 44, bottom: 58, left: 46 };
   const plotW = W - pad.left - pad.right;
   const plotH = H - pad.top - pad.bottom;
 
@@ -679,6 +680,28 @@ function renderOutlookChart(route, corridor) {
   const xOf = (t) => pad.left + ((t - tMin) / (tMax - tMin)) * plotW;
   const yOf = (p) => pad.top + (1 - Math.max(0, Math.min(1, p))) * plotH;
   const hrW = Math.max(2, (3600_000 / (tMax - tMin)) * plotW);
+
+  // Right-side temperature axis (°F), aligned to the 5 horizontal gridlines (4 equal intervals)
+  const validTempsF = activeHours.filter((h) => h.tc != null).map((h) => (h.tc * 9) / 5 + 32);
+  let tempMinF = 10;
+  let tempMaxF = 50;
+  if (validTempsF.length) {
+    const lo = Math.min(...validTempsF);
+    const hi = Math.max(...validTempsF);
+    const step =
+      [5, 10, 15, 20].find((s) => {
+        const base = Math.floor((lo - 2) / s) * s;
+        return base + 4 * s >= hi + 2;
+      }) || 20;
+    tempMinF = Math.floor((lo - 2) / step) * step;
+    tempMaxF = tempMinF + 4 * step;
+  }
+  const yOfTemp = (f) => {
+    const norm = Math.max(0, Math.min(1, (f - tempMinF) / (tempMaxF - tempMinF)));
+    return pad.top + (1 - norm) * plotH;
+  };
+  const showFreezeLine = validTempsF.length > 0 && 32 > tempMinF + 1 && 32 < tempMaxF - 1;
+  const yFreeze = yOfTemp(32);
 
   // Aggregate snow into exact 6-hour PST blocks (00-06, 06-12, 12-18, 18-24) so each 6h window is a single bar
   const snowBlocksByStart = new Map();
@@ -697,7 +720,7 @@ function renderOutlookChart(route, corridor) {
   const maxSn6 = Math.max(6, ...visibleSnowBlocks.map((b) => b.snowIn));
 
   const isSr88 = route === "SR-88";
-  const pathOf = (getter) => {
+  const pathOf = (getter, yMapper = yOf) => {
     let d = "";
     let penDown = false;
     activeHours.forEach((h, i) => {
@@ -706,11 +729,12 @@ function renderOutlookChart(route, corridor) {
         penDown = false;
         return;
       }
-      d += `${penDown ? "L" : "M"}${xOf(times[i]).toFixed(1)},${yOf(val).toFixed(1)} `;
+      d += `${penDown ? "L" : "M"}${xOf(times[i]).toFixed(1)},${yMapper(val).toFixed(1)} `;
       penDown = true;
     });
     return d.trim();
   };
+  const tempPath = validTempsF.length >= 2 ? pathOf((h) => (h.tc != null ? (h.tc * 9) / 5 + 32 : null), yOfTemp) : "";
 
   const validR2Pts = activeHours
     .map((h, i) => (h.p_r2 != null ? { x: xOf(times[i]), y: yOf(h.p_r2) } : null))
@@ -827,12 +851,27 @@ function renderOutlookChart(route, corridor) {
 
     ${yTicks
       .map(
-        (t) => `
+        (t) => {
+          const tempLabelF = Math.round(tempMinF + t * (tempMaxF - tempMinF));
+          return `
         <line x1="${pad.left}" y1="${yOf(t).toFixed(1)}" x2="${pad.left + plotW}" y2="${yOf(t).toFixed(1)}" stroke="var(--chart-grid)" stroke-width="1"/>
         <text x="${pad.left - 7}" y="${(yOf(t) + 3.5).toFixed(1)}" text-anchor="end" fill="var(--ink-muted)" font-size="${isMobile ? 10 : 11}" font-family="JetBrains Mono, monospace">${Math.round(t * 100)}%</text>
-      `
+        ${
+          validTempsF.length
+            ? `<text x="${(pad.left + plotW + 6).toFixed(1)}" y="${(yOf(t) + 3.5).toFixed(1)}" text-anchor="start" fill="var(--accent-temp)" font-size="${isMobile ? 9.5 : 10.5}" font-family="JetBrains Mono, monospace">${tempLabelF}°</text>`
+            : ""
+        }
+      `;
+        }
       )
       .join("")}
+
+    <!-- Subtle 32°F freezing reference line -->
+    ${
+      showFreezeLine
+        ? `<line x1="${pad.left}" y1="${yFreeze.toFixed(1)}" x2="${pad.left + plotW}" y2="${yFreeze.toFixed(1)}" stroke="var(--accent-temp)" stroke-opacity="0.34" stroke-width="1" stroke-dasharray="2 4"/>`
+        : ""
+    }
 
     <!-- Noon (12p PST) vertical dashed lines & centered day labels -->
     ${noonLines
@@ -866,6 +905,7 @@ function renderOutlookChart(route, corridor) {
     ${snowBars}
 
     ${areaR2 ? `<path d="${areaR2}" fill="url(#r2Fill)"/>` : ""}
+    ${tempPath ? `<path d="${tempPath}" fill="none" stroke="var(--accent-temp)" stroke-width="1.6" stroke-opacity="0.9" stroke-linejoin="round"/>` : ""}
     <path d="${pathOf((h) => h.p_r2)}" fill="none" stroke="var(--accent-r2)" stroke-width="2.4" stroke-linejoin="round"/>
     ${
       isSr88
@@ -890,6 +930,7 @@ function renderOutlookChart(route, corridor) {
     }
 
     <line id="outlook-crosshair" x1="0" y1="${pad.top}" x2="0" y2="${pad.top + plotH}" stroke="var(--ink-primary)" stroke-opacity="0.38" stroke-width="1" visibility="hidden"/>
+    <circle id="outlook-dot-temp" r="3.6" fill="var(--accent-temp)" stroke="var(--chart-dot-stroke)" stroke-width="1.4" visibility="hidden"/>
     <circle id="outlook-dot-r2" r="4.5" fill="var(--accent-r2)" stroke="var(--chart-dot-stroke)" stroke-width="1.5" visibility="hidden"/>
     <circle id="outlook-dot-wx" r="4.5" fill="var(--accent-closure)" stroke="var(--chart-dot-stroke)" stroke-width="1.5" visibility="hidden"/>
     <rect id="outlook-hit" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH + 10}" fill="transparent" style="cursor:crosshair;"/>
@@ -911,6 +952,7 @@ function renderOutlookChart(route, corridor) {
 
   const hit = document.getElementById("outlook-hit");
   const crosshair = document.getElementById("outlook-crosshair");
+  const dotTemp = document.getElementById("outlook-dot-temp");
   const dotR2 = document.getElementById("outlook-dot-r2");
   const dotWx = document.getElementById("outlook-dot-wx");
 
@@ -935,6 +977,14 @@ function renderOutlookChart(route, corridor) {
     crosshair.setAttribute("x1", cx.toFixed(1));
     crosshair.setAttribute("x2", cx.toFixed(1));
     crosshair.setAttribute("visibility", "visible");
+
+    if (h.tc != null && dotTemp) {
+      dotTemp.setAttribute("cx", cx.toFixed(1));
+      dotTemp.setAttribute("cy", yOfTemp((h.tc * 9) / 5 + 32).toFixed(1));
+      dotTemp.setAttribute("visibility", "visible");
+    } else if (dotTemp) {
+      dotTemp.setAttribute("visibility", "hidden");
+    }
 
     if (h.p_r2 != null) {
       dotR2.setAttribute("cx", cx.toFixed(1));
@@ -987,6 +1037,7 @@ function renderOutlookChart(route, corridor) {
 
   const onLeave = () => {
     crosshair.setAttribute("visibility", "hidden");
+    if (dotTemp) dotTemp.setAttribute("visibility", "hidden");
     dotR2.setAttribute("visibility", "hidden");
     dotWx.setAttribute("visibility", "hidden");
     if (tooltip) tooltip.classList.remove("visible");
