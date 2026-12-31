@@ -660,12 +660,18 @@ function renderOutlookChart(route, corridor) {
 
   const isMobile = isMobileViewport();
   const W = isMobile ? 420 : 960;
-  const H = isMobile ? 260 : 342;
+  const H = isMobile ? 350 : 430;
   const pad = isMobile
-    ? { top: 26, right: 34, bottom: 50, left: 38 }
-    : { top: 30, right: 44, bottom: 58, left: 46 };
+    ? { top: 24, right: 34, bottom: 48, left: 38 }
+    : { top: 28, right: 44, bottom: 54, left: 46 };
+  const probH = isMobile ? 152 : 200;
+  const tierGap = isMobile ? 24 : 28;
+  const wxH = isMobile ? 102 : 120;
   const plotW = W - pad.left - pad.right;
-  const plotH = H - pad.top - pad.bottom;
+  const probTop = pad.top;
+  const probBot = probTop + probH;
+  const wxTop = probBot + tierGap;
+  const wxBot = wxTop + wxH;
 
   if (!activeHours.length) {
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
@@ -678,30 +684,8 @@ function renderOutlookChart(route, corridor) {
   const tMin = times[0];
   const tMax = Math.max(times[times.length - 1], tMin + 3600_000);
   const xOf = (t) => pad.left + ((t - tMin) / (tMax - tMin)) * plotW;
-  const yOf = (p) => pad.top + (1 - Math.max(0, Math.min(1, p))) * plotH;
+  const yProb = (p) => probTop + (1 - Math.max(0, Math.min(1, p))) * probH;
   const hrW = Math.max(2, (3600_000 / (tMax - tMin)) * plotW);
-
-  // Right-side temperature axis (°F), aligned to the 5 horizontal gridlines (4 equal intervals)
-  const validTempsF = activeHours.filter((h) => h.tc != null).map((h) => (h.tc * 9) / 5 + 32);
-  let tempMinF = 10;
-  let tempMaxF = 50;
-  if (validTempsF.length) {
-    const lo = Math.min(...validTempsF);
-    const hi = Math.max(...validTempsF);
-    const step =
-      [5, 10, 15, 20].find((s) => {
-        const base = Math.floor((lo - 2) / s) * s;
-        return base + 4 * s >= hi + 2;
-      }) || 20;
-    tempMinF = Math.floor((lo - 2) / step) * step;
-    tempMaxF = tempMinF + 4 * step;
-  }
-  const yOfTemp = (f) => {
-    const norm = Math.max(0, Math.min(1, (f - tempMinF) / (tempMaxF - tempMinF)));
-    return pad.top + (1 - norm) * plotH;
-  };
-  const showFreezeLine = validTempsF.length > 0 && 32 > tempMinF + 1 && 32 < tempMaxF - 1;
-  const yFreeze = yOfTemp(32);
 
   // Aggregate snow into exact 6-hour PST blocks (00-06, 06-12, 12-18, 18-24) so each 6h window is a single bar
   const snowBlocksByStart = new Map();
@@ -717,10 +701,34 @@ function renderOutlookChart(route, corridor) {
   const visibleSnowBlocks = Array.from(snowBlocksByStart.values())
     .filter((b) => b.endMs > tMin && b.startMs < tMax && b.snowIn >= 0.05)
     .sort((a, b) => a.startMs - b.startMs);
-  const maxSn6 = Math.max(6, ...visibleSnowBlocks.map((b) => b.snowIn));
+
+  // Bottom tier Left Y-axis: 6-hour snow total (in), 3 equal intervals (4 clean ticks)
+  const peakSn6 = visibleSnowBlocks.length ? Math.max(...visibleSnowBlocks.map((b) => b.snowIn)) : 0;
+  const snowStep = [2, 3, 4, 5, 6, 8, 10, 12].find((s) => 3 * s >= Math.max(6, peakSn6 * 1.05)) || 12;
+  const maxSn6 = 3 * snowStep;
+  const ySnow = (inches) => wxTop + (1 - Math.max(0, Math.min(maxSn6, inches)) / maxSn6) * wxH;
+
+  // Bottom tier Right Y-axis: Summit temperature (°F), 3 equal intervals aligned to the exact same 4 gridlines
+  const validTempsF = activeHours.filter((h) => h.tc != null).map((h) => (h.tc * 9) / 5 + 32);
+  let tempMinF = 10;
+  let tempMaxF = 40;
+  if (validTempsF.length) {
+    const lo = Math.min(...validTempsF);
+    const hi = Math.max(...validTempsF);
+    const base5 = Math.floor((lo - 2) / 5) * 5;
+    const tempStep = [5, 10, 15, 20].find((s) => base5 + 3 * s >= hi + 2) || 20;
+    tempMinF = base5;
+    tempMaxF = tempMinF + 3 * tempStep;
+  }
+  const yTemp = (f) => {
+    const norm = Math.max(0, Math.min(1, (f - tempMinF) / (tempMaxF - tempMinF)));
+    return wxTop + (1 - norm) * wxH;
+  };
+  const showFreezeLine = validTempsF.length > 0 && 32 > tempMinF + 1 && 32 < tempMaxF - 1;
+  const yFreeze = yTemp(32);
 
   const isSr88 = route === "SR-88";
-  const pathOf = (getter, yMapper = yOf) => {
+  const pathOf = (getter, yMapper = yProb) => {
     let d = "";
     let penDown = false;
     activeHours.forEach((h, i) => {
@@ -734,18 +742,18 @@ function renderOutlookChart(route, corridor) {
     });
     return d.trim();
   };
-  const tempPath = validTempsF.length >= 2 ? pathOf((h) => (h.tc != null ? (h.tc * 9) / 5 + 32 : null), yOfTemp) : "";
+  const tempPath = validTempsF.length >= 2 ? pathOf((h) => (h.tc != null ? (h.tc * 9) / 5 + 32 : null), yTemp) : "";
 
   const validR2Pts = activeHours
-    .map((h, i) => (h.p_r2 != null ? { x: xOf(times[i]), y: yOf(h.p_r2) } : null))
+    .map((h, i) => (h.p_r2 != null ? { x: xOf(times[i]), y: yProb(h.p_r2) } : null))
     .filter(Boolean);
   const areaR2 =
     validR2Pts.length >= 2
       ? validR2Pts.map((pt, i) => `${i === 0 ? "M" : "L"}${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(" ") +
-        ` L${validR2Pts[validR2Pts.length - 1].x.toFixed(1)},${yOf(0).toFixed(1)} L${validR2Pts[0].x.toFixed(1)},${yOf(0).toFixed(1)} Z`
+        ` L${validR2Pts[validR2Pts.length - 1].x.toFixed(1)},${yProb(0).toFixed(1)} L${validR2Pts[0].x.toFixed(1)},${yProb(0).toFixed(1)} Z`
       : "";
 
-  // Exact PST midnight (day start) and noon (12p) gridlines
+  // Exact PST midnight (day start) and noon (12p) shared vertical gridlines
   const midnightLines = [];
   const noonLines = [];
   activeHours.forEach((h, i) => {
@@ -762,7 +770,7 @@ function renderOutlookChart(route, corridor) {
   });
   const showMicroTimeTicks = !isMobile || zoom48;
 
-  // Group contiguous observed actual-status hours into clean segments (Option B: soft vertical wash + thick bottom ribbon)
+  // Group contiguous observed actual-status hours into clean segments (Option B: soft vertical wash + thick ribbon on top tier)
   const actualSegs = [];
   activeHours.forEach((h, i) => {
     if (!h.actual_badge) return;
@@ -778,7 +786,8 @@ function renderOutlookChart(route, corridor) {
 
   const xNow = Math.max(pad.left, Math.min(pad.left + plotW, xOf(nowMs)));
   const xDay3 = xOf(nowMs + 72 * 3600_000);
-  const yTicks = [0, 0.25, 0.5, 0.75, 1.0];
+  const probTicks = [0, 0.25, 0.5, 0.75, 1.0];
+  const wxNormTicks = [0, 1 / 3, 2 / 3, 1];
   const pastLabel = zoom48 ? "Past 12h" : "Past 24h";
 
   const barGap = isMobile ? 1.5 : 2.2;
@@ -788,22 +797,23 @@ function renderOutlookChart(route, corridor) {
       const rawX2 = Math.min(pad.left + plotW, xOf(b.endMs));
       const bw = Math.max(3, rawX2 - rawX1 - barGap);
       const bx = rawX1 + (rawX2 - rawX1 - bw) / 2;
-      const bh = Math.max(2, (b.snowIn / maxSn6) * (plotH * 0.44));
-      return `<rect x="${bx.toFixed(1)}" y="${(pad.top + plotH - bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="var(--accent-snow)" stroke="var(--accent-snow-stroke)" stroke-width="1" rx="2"/>`;
+      const yTop = ySnow(b.snowIn);
+      const bh = Math.max(2, wxBot - yTop);
+      return `<rect x="${bx.toFixed(1)}" y="${(wxBot - bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="var(--accent-snow)" stroke="var(--accent-snow-stroke)" stroke-width="1" rx="2"/>`;
     })
     .join("");
 
-  // Option B: soft vertical wash behind curves + 10px thick status ribbon along x-axis
+  // Option B: soft vertical wash behind probability curves + thick status ribbon along probability tier x-axis
   const washLayer = actualSegs
     .map((s) => {
       const col = actualStatusColor(s.badge);
       if (!col || !col.wash) return "";
-      return `<rect x="${s.x1.toFixed(1)}" y="${pad.top}" width="${Math.max(2, s.x2 - s.x1).toFixed(1)}" height="${plotH}" fill="${col.wash}"/>`;
+      return `<rect x="${s.x1.toFixed(1)}" y="${probTop}" width="${Math.max(2, s.x2 - s.x1).toFixed(1)}" height="${probH}" fill="${col.wash}"/>`;
     })
     .join("");
 
-  const ribbonH = isMobile ? 9 : 10;
-  const ribbonY = pad.top + plotH - ribbonH / 2;
+  const ribbonH = isMobile ? 8 : 9;
+  const ribbonY = probBot - ribbonH / 2;
   const ribbonLayer = `
     <rect x="${pad.left}" y="${ribbonY}" width="${plotW}" height="${ribbonH}" fill="var(--chart-ribbon-track)" rx="3"/>
     ${actualSegs
@@ -815,7 +825,7 @@ function renderOutlookChart(route, corridor) {
       .join("")}
   `;
 
-  const dayLabelY = pad.top + plotH + (showMicroTimeTicks ? (isMobile ? 35 : 39) : 26);
+  const dayLabelY = wxBot + (showMicroTimeTicks ? (isMobile ? 33 : 37) : 25);
 
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.innerHTML = `
@@ -826,10 +836,10 @@ function renderOutlookChart(route, corridor) {
       </linearGradient>
     </defs>
 
-    <!-- Past actual backdrop -->
+    <!-- Past actual backdrop across both tiers -->
     ${
       xNow > pad.left + 4
-        ? `<rect x="${pad.left}" y="${pad.top}" width="${(xNow - pad.left).toFixed(1)}" height="${plotH}" fill="var(--chart-past-tint)"/>`
+        ? `<rect x="${pad.left}" y="${probTop}" width="${(xNow - pad.left).toFixed(1)}" height="${wxBot - probTop}" fill="var(--chart-past-tint)"/>`
         : ""
     }
     ${
@@ -838,49 +848,67 @@ function renderOutlookChart(route, corridor) {
         : ""
     }
 
-    <!-- Day 4-7 NWP uncertainty region -->
+    <!-- Day 4-7 NWP uncertainty region across both tiers -->
     ${
       xDay3 < pad.left + plotW
-        ? `<rect x="${Math.max(pad.left, xDay3).toFixed(1)}" y="${pad.top}" width="${Math.max(0, pad.left + plotW - Math.max(pad.left, xDay3)).toFixed(1)}" height="${plotH}" fill="var(--chart-nwp-tint)"/>
+        ? `<rect x="${Math.max(pad.left, xDay3).toFixed(1)}" y="${probTop}" width="${Math.max(0, pad.left + plotW - Math.max(pad.left, xDay3)).toFixed(1)}" height="${wxBot - probTop}" fill="var(--chart-nwp-tint)"/>
            <text x="${Math.min(pad.left + plotW - 4, Math.max(pad.left + 8, xDay3 + 4)).toFixed(1)}" y="15" fill="var(--ink-muted)" font-size="${isMobile ? 9.5 : 10.5}" font-family="JetBrains Mono, monospace">${isMobile ? "Day 4–7 (wider)" : "Day 4–7 (wider NWP uncertainty)"}</text>`
         : ""
     }
 
-    <!-- Option B: Soft vertical wash for actual past R-2+ / closures -->
+    <!-- Option B: Soft vertical wash for actual past R-2+ / closures (top tier) -->
     ${washLayer}
 
-    ${yTicks
+    <!-- Top Tier: Restriction Probability gridlines & left axis -->
+    ${probTicks
       .map(
-        (t) => {
-          const tempLabelF = Math.round(tempMinF + t * (tempMaxF - tempMinF));
-          return `
-        <line x1="${pad.left}" y1="${yOf(t).toFixed(1)}" x2="${pad.left + plotW}" y2="${yOf(t).toFixed(1)}" stroke="var(--chart-grid)" stroke-width="1"/>
-        <text x="${pad.left - 7}" y="${(yOf(t) + 3.5).toFixed(1)}" text-anchor="end" fill="var(--ink-muted)" font-size="${isMobile ? 10 : 11}" font-family="JetBrains Mono, monospace">${Math.round(t * 100)}%</text>
-        ${
-          validTempsF.length
-            ? `<text x="${(pad.left + plotW + 6).toFixed(1)}" y="${(yOf(t) + 3.5).toFixed(1)}" text-anchor="start" fill="var(--accent-temp)" font-size="${isMobile ? 9.5 : 10.5}" font-family="JetBrains Mono, monospace">${tempLabelF}°</text>`
-            : ""
-        }
-      `;
-        }
+        (t) => `
+        <line x1="${pad.left}" y1="${yProb(t).toFixed(1)}" x2="${pad.left + plotW}" y2="${yProb(t).toFixed(1)}" stroke="var(--chart-grid)" stroke-width="1"/>
+        <text x="${pad.left - 7}" y="${(yProb(t) + 3.5).toFixed(1)}" text-anchor="end" fill="var(--ink-muted)" font-size="${isMobile ? 10 : 11}" font-family="JetBrains Mono, monospace">${Math.round(t * 100)}%</text>
+      `
       )
       .join("")}
 
-    <!-- Subtle 32°F freezing reference line -->
+    <!-- Bottom Tier: 6h Snowfall (left) & Summit Temperature (right) header & gridlines -->
+    <text x="${pad.left + 4}" y="${(wxTop - 7).toFixed(1)}" fill="var(--ink-muted)" font-size="${isMobile ? 9 : 10}" font-weight="600" font-family="JetBrains Mono, monospace">6h Snow (in)</text>
+    ${
+      validTempsF.length
+        ? `<text x="${(pad.left + plotW - 4).toFixed(1)}" y="${(wxTop - 7).toFixed(1)}" text-anchor="end" fill="var(--accent-temp)" font-size="${isMobile ? 9 : 10}" font-weight="600" font-family="JetBrains Mono, monospace">Temp (°F)</text>`
+        : ""
+    }
+    ${wxNormTicks
+      .map((t) => {
+        const y = wxTop + (1 - t) * wxH;
+        const snowLabel = Math.round(t * maxSn6);
+        const tempLabelF = Math.round(tempMinF + t * (tempMaxF - tempMinF));
+        return `
+        <line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${pad.left + plotW}" y2="${y.toFixed(1)}" stroke="var(--chart-grid)" stroke-width="1"/>
+        <text x="${pad.left - 7}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="var(--ink-muted)" font-size="${isMobile ? 9.5 : 10.5}" font-family="JetBrains Mono, monospace">${snowLabel}"</text>
+        ${
+          validTempsF.length
+            ? `<text x="${(pad.left + plotW + 6).toFixed(1)}" y="${(y + 3.5).toFixed(1)}" text-anchor="start" fill="var(--accent-temp)" font-size="${isMobile ? 9.5 : 10.5}" font-family="JetBrains Mono, monospace">${tempLabelF}°</text>`
+            : ""
+        }
+      `;
+      })
+      .join("")}
+
+    <!-- Subtle 32°F freezing reference line in bottom weather tier -->
     ${
       showFreezeLine
-        ? `<line x1="${pad.left}" y1="${yFreeze.toFixed(1)}" x2="${pad.left + plotW}" y2="${yFreeze.toFixed(1)}" stroke="var(--accent-temp)" stroke-opacity="0.34" stroke-width="1" stroke-dasharray="2 4"/>`
+        ? `<line x1="${pad.left}" y1="${yFreeze.toFixed(1)}" x2="${pad.left + plotW}" y2="${yFreeze.toFixed(1)}" stroke="var(--accent-temp)" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="3 3"/>
+           <text x="${(pad.left + plotW - 4).toFixed(1)}" y="${(yFreeze - 3.5).toFixed(1)}" text-anchor="end" fill="var(--accent-temp)" fill-opacity="0.85" font-size="9" font-family="JetBrains Mono, monospace">32°F</text>`
         : ""
     }
 
-    <!-- Noon (12p PST) vertical dashed lines & centered day labels -->
+    <!-- Shared Noon (12p PST) & Midnight (12a PST) vertical gridlines across both tiers -->
     ${noonLines
       .map(
         (d) => `
-        <line x1="${d.x.toFixed(1)}" y1="${pad.top}" x2="${d.x.toFixed(1)}" y2="${pad.top + plotH}" stroke="var(--chart-noon)" stroke-width="1" stroke-dasharray="3 3"/>
+        <line x1="${d.x.toFixed(1)}" y1="${probTop}" x2="${d.x.toFixed(1)}" y2="${wxBot}" stroke="var(--chart-noon)" stroke-width="1" stroke-dasharray="3 3"/>
         ${
           showMicroTimeTicks
-            ? `<text x="${d.x.toFixed(1)}" y="${(pad.top + plotH + 18).toFixed(1)}" text-anchor="middle" fill="var(--ink-muted)" font-size="9.5" font-family="JetBrains Mono, monospace">12p</text>`
+            ? `<text x="${d.x.toFixed(1)}" y="${(wxBot + 16).toFixed(1)}" text-anchor="middle" fill="var(--ink-muted)" font-size="9.5" font-family="JetBrains Mono, monospace">12p</text>`
             : ""
         }
         <text x="${d.x.toFixed(1)}" y="${dayLabelY.toFixed(1)}" text-anchor="middle" fill="var(--ink-secondary)" font-size="${isMobile ? 10.5 : 11}" font-family="Inter, sans-serif" font-weight="600">${d.dayLabel}</text>
@@ -888,52 +916,53 @@ function renderOutlookChart(route, corridor) {
       )
       .join("")}
 
-    <!-- Midnight (00:00 PST day-start) solid vertical lines -->
     ${midnightLines
       .map(
         (d) => `
-        <line x1="${d.x.toFixed(1)}" y1="${pad.top}" x2="${d.x.toFixed(1)}" y2="${(pad.top + plotH + 7).toFixed(1)}" stroke="var(--chart-midnight)" stroke-width="1.25"/>
+        <line x1="${d.x.toFixed(1)}" y1="${probTop}" x2="${d.x.toFixed(1)}" y2="${(wxBot + 6).toFixed(1)}" stroke="var(--chart-midnight)" stroke-width="1.2"/>
         ${
           showMicroTimeTicks
-            ? `<text x="${d.x.toFixed(1)}" y="${(pad.top + plotH + 18).toFixed(1)}" text-anchor="middle" fill="var(--ink-secondary)" font-size="9.5" font-weight="600" font-family="JetBrains Mono, monospace">12a</text>`
+            ? `<text x="${d.x.toFixed(1)}" y="${(wxBot + 16).toFixed(1)}" text-anchor="middle" fill="var(--ink-secondary)" font-size="9.5" font-weight="600" font-family="JetBrains Mono, monospace">12a</text>`
             : ""
         }
       `
       )
       .join("")}
 
-    ${snowBars}
-
+    <!-- Top Tier series: Probability curves + Option B status ribbon -->
     ${areaR2 ? `<path d="${areaR2}" fill="url(#r2Fill)"/>` : ""}
-    ${tempPath ? `<path d="${tempPath}" fill="none" stroke="var(--accent-temp)" stroke-width="1.6" stroke-opacity="0.9" stroke-linejoin="round"/>` : ""}
-    <path d="${pathOf((h) => h.p_r2)}" fill="none" stroke="var(--accent-r2)" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="${pathOf((h) => h.p_r2, yProb)}" fill="none" stroke="var(--accent-r2)" stroke-width="2.4" stroke-linejoin="round"/>
     ${
       isSr88
-        ? `<path d="${pathOf((h) => h.p_spur)}" fill="none" stroke="var(--accent-closure)" stroke-width="2.1" stroke-linejoin="round"/>
-           <path d="${pathOf((h) => h.p_pass)}" fill="none" stroke="var(--accent-pass)" stroke-width="1.9" stroke-dasharray="5 3" stroke-linejoin="round"/>`
-        : `<path d="${pathOf((h) => h.p_wx)}" fill="none" stroke="var(--accent-closure)" stroke-width="2.2" stroke-linejoin="round"/>`
+        ? `<path d="${pathOf((h) => h.p_spur, yProb)}" fill="none" stroke="var(--accent-closure)" stroke-width="2.1" stroke-linejoin="round"/>
+           <path d="${pathOf((h) => h.p_pass, yProb)}" fill="none" stroke="var(--accent-pass)" stroke-width="1.9" stroke-dasharray="5 3" stroke-linejoin="round"/>`
+        : `<path d="${pathOf((h) => h.p_wx, yProb)}" fill="none" stroke="var(--accent-closure)" stroke-width="2.2" stroke-linejoin="round"/>`
     }
-
-    <!-- Option B: Thick segmented status ribbon along x-axis -->
     ${ribbonLayer}
 
+    <!-- Bottom Tier series: 6-hour snow bars + summit temperature curve -->
+    ${snowBars}
+    ${tempPath ? `<path d="${tempPath}" fill="none" stroke="var(--accent-temp)" stroke-width="1.9" stroke-linejoin="round"/>` : ""}
+
+    <!-- Publish timestamp vertical marker across both tiers -->
     ${
       nowMs >= tMin && nowMs <= tMax
         ? (() => {
             const nearRight = xNow > pad.left + plotW - 68;
             const tx = nearRight ? xNow - 5 : xNow + 5;
             const anchor = nearRight ? "end" : "start";
-            return `<line x1="${xNow.toFixed(1)}" y1="${pad.top - 6}" x2="${xNow.toFixed(1)}" y2="${(pad.top + plotH + 5).toFixed(1)}" stroke="var(--ink-primary)" stroke-width="1.5" stroke-dasharray="4 3"/>
+            return `<line x1="${xNow.toFixed(1)}" y1="${probTop - 5}" x2="${xNow.toFixed(1)}" y2="${(wxBot + 4).toFixed(1)}" stroke="var(--ink-primary)" stroke-width="1.5" stroke-dasharray="4 3"/>
            <text x="${tx.toFixed(1)}" y="15" text-anchor="${anchor}" fill="var(--ink-primary)" font-size="${isMobile ? 9.5 : 10.5}" font-weight="700" font-family="JetBrains Mono, monospace">${escapeHtml(formatPstMarkerTime(state.latest.generated_at_utc))}</text>`;
           })()
         : ""
     }
 
-    <line id="outlook-crosshair" x1="0" y1="${pad.top}" x2="0" y2="${pad.top + plotH}" stroke="var(--ink-primary)" stroke-opacity="0.38" stroke-width="1" visibility="hidden"/>
-    <circle id="outlook-dot-temp" r="3.6" fill="var(--accent-temp)" stroke="var(--chart-dot-stroke)" stroke-width="1.4" visibility="hidden"/>
+    <!-- Synchronized crosshair & highlight dots across both tiers -->
+    <line id="outlook-crosshair" x1="0" y1="${probTop}" x2="0" y2="${wxBot}" stroke="var(--ink-primary)" stroke-opacity="0.38" stroke-width="1" visibility="hidden"/>
     <circle id="outlook-dot-r2" r="4.5" fill="var(--accent-r2)" stroke="var(--chart-dot-stroke)" stroke-width="1.5" visibility="hidden"/>
     <circle id="outlook-dot-wx" r="4.5" fill="var(--accent-closure)" stroke="var(--chart-dot-stroke)" stroke-width="1.5" visibility="hidden"/>
-    <rect id="outlook-hit" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH + 10}" fill="transparent" style="cursor:crosshair;"/>
+    <circle id="outlook-dot-temp" r="4.0" fill="var(--accent-temp)" stroke="var(--chart-dot-stroke)" stroke-width="1.5" visibility="hidden"/>
+    <rect id="outlook-hit" x="${pad.left}" y="${probTop}" width="${plotW}" height="${wxBot - probTop + 8}" fill="transparent" style="cursor:crosshair;"/>
   `;
 
   const getSnow6h = (h) => (h ? snowBlocksByStart.get(pst6hBlockStartMs(h.t))?.snowIn ?? null : null);
@@ -980,7 +1009,7 @@ function renderOutlookChart(route, corridor) {
 
     if (h.tc != null && dotTemp) {
       dotTemp.setAttribute("cx", cx.toFixed(1));
-      dotTemp.setAttribute("cy", yOfTemp((h.tc * 9) / 5 + 32).toFixed(1));
+      dotTemp.setAttribute("cy", yTemp((h.tc * 9) / 5 + 32).toFixed(1));
       dotTemp.setAttribute("visibility", "visible");
     } else if (dotTemp) {
       dotTemp.setAttribute("visibility", "hidden");
@@ -988,7 +1017,7 @@ function renderOutlookChart(route, corridor) {
 
     if (h.p_r2 != null) {
       dotR2.setAttribute("cx", cx.toFixed(1));
-      dotR2.setAttribute("cy", yOf(h.p_r2).toFixed(1));
+      dotR2.setAttribute("cy", yProb(h.p_r2).toFixed(1));
       dotR2.setAttribute("visibility", "visible");
     } else {
       dotR2.setAttribute("visibility", "hidden");
@@ -997,7 +1026,7 @@ function renderOutlookChart(route, corridor) {
     const wxVal = isSr88 ? h.p_spur : h.p_wx;
     if (wxVal != null) {
       dotWx.setAttribute("cx", cx.toFixed(1));
-      dotWx.setAttribute("cy", yOf(wxVal).toFixed(1));
+      dotWx.setAttribute("cy", yProb(wxVal).toFixed(1));
       dotWx.setAttribute("visibility", "visible");
     } else {
       dotWx.setAttribute("visibility", "hidden");
