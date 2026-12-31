@@ -171,13 +171,64 @@ function hvFmtWindPair(d) {
   return `sust ${sust} / gust ${gust} mph${dir}`;
 }
 
-function hvLivePillForLift(lift) {
+const HV_SHORT_NAMES = {
+  gondola: "Gondola",
+  sky: "Sky Express",
+};
+
+function hvLiftIconSvg(lift) {
+  if (lift === "gondola") {
+    return `<svg viewBox="0 0 40 40" aria-hidden="true">
+      <rect x="2" y="2" width="36" height="36" rx="9" fill="#1668a8" stroke="var(--border-strong)" stroke-width="1.2"/>
+      <line x1="7" y1="13" x2="33" y2="8" stroke="#dbeafe" stroke-width="2" stroke-linecap="round"/>
+      <line x1="20" y1="10.5" x2="20" y2="16" stroke="#dbeafe" stroke-width="2" stroke-linecap="round"/>
+      <rect x="12" y="16" width="16" height="14" rx="3.5" fill="#ffffff"/>
+      <rect x="14.5" y="18.8" width="4.5" height="5.2" rx="1" fill="#1668a8"/>
+      <rect x="21" y="18.8" width="4.5" height="5.2" rx="1" fill="#1668a8"/>
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 40 40" aria-hidden="true">
+    <rect x="2" y="2" width="36" height="36" rx="9" fill="#19744d" stroke="var(--border-strong)" stroke-width="1.2"/>
+    <path d="M7 31 L16 17 L22 25 L26 19 L33 31 Z" fill="#dcfce7" fill-opacity="0.28"/>
+    <line x1="7" y1="14" x2="33" y2="9" stroke="#dcfce7" stroke-width="2" stroke-linecap="round"/>
+    <line x1="20" y1="11.5" x2="20" y2="18.5" stroke="#dcfce7" stroke-width="2" stroke-linecap="round"/>
+    <path d="M14 19 H25 V25 H14" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="14" y1="25" x2="26" y2="25" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function hvStatusBadgeMeta(lift) {
   const cs = hvState.payload.current_status;
   const ls = cs && cs.lifts ? cs.lifts[lift] : null;
-  if (!ls || !ls.state) return "";
-  const info = HV_LIVE_LABELS[ls.state] || { text: String(ls.state).toUpperCase(), cls: "hv-live-muted" };
-  const stamp = [hvFmtDateCompact(ls.service_date_local || ""), ls.local_time_hhmm || ""].filter(Boolean).join(" ");
-  return `<span class="hv-live-pill ${info.cls}" title="Updated ${hvEsc(stamp)} PT">LIVE: ${hvEsc(info.text)}${stamp ? ` · ${hvEsc(stamp)}` : ""}</span>`;
+  if (ls && ls.state) {
+    const info = HV_LIVE_LABELS[ls.state] || { text: String(ls.state).toUpperCase(), cls: "hv-live-muted" };
+    let cls = "status-accident";
+    let dot = "var(--accent-accident)";
+    if (ls.state === "open") {
+      cls = "status-open";
+      dot = "var(--accent-clear)";
+    } else if (ls.state === "weather_delay") {
+      cls = "status-r1";
+      dot = "var(--accent-warn)";
+    } else if (ls.state === "wind_hold" || ls.state === "hold_unspecified" || ls.state === "closed_for_day" || ls.state === "closed_mechanical") {
+      cls = "status-closed";
+      dot = "var(--accent-closure)";
+    }
+    const stamp = [hvFmtDateCompact(ls.service_date_local || ""), ls.local_time_hhmm || ""].filter(Boolean).join(" ");
+    return {
+      label: info.text,
+      cls,
+      dot,
+      title: stamp ? `Latest @HVconditions update: ${stamp} PT` : "Latest @HVconditions status",
+      stamp,
+    };
+  }
+  const d0 = hvState.payload.lifts[lift]?.days?.[0];
+  const tier = d0 ? d0.risk_tier : "low";
+  if (tier === "very_high") return { label: "VERY HIGH", cls: "status-closed", dot: "var(--accent-closure)", title: "Forecast risk tier (no live feed)", stamp: "" };
+  if (tier === "high") return { label: "HIGH RISK", cls: "status-r2", dot: "var(--accent-r2)", title: "Forecast risk tier (no live feed)", stamp: "" };
+  if (tier === "moderate") return { label: "MOD RISK", cls: "status-r1", dot: "var(--accent-warn)", title: "Forecast risk tier (no live feed)", stamp: "" };
+  return { label: "LOW RISK", cls: "status-open", dot: "var(--accent-clear)", title: "Forecast risk tier (no live feed)", stamp: "" };
 }
 
 function hvRenderHeader() {
@@ -207,64 +258,135 @@ function hvRenderLiveBanner() {
   );
 }
 
-function hvRenderHeroCards() {
-  const p = hvState.payload;
-  const html = HV_LIFTS.map((lift) => {
-    const info = p.lifts[lift];
-    if (!info) return "";
-    const days = info.days || [];
-    const d0 = days[0];
-    const d1 = days[1];
-    const topTier = d0 ? d0.risk_tier : "low";
-    const sel = hvState.selectedLift === lift ? " selected" : "";
-    const livePill = hvLivePillForLift(lift);
+function hvRenderMobileLiftTabs() {
+  const wrap = document.getElementById("hv-mobile-lift-tabs");
+  if (!wrap || !hvState.payload) return;
+  wrap.innerHTML = HV_LIFTS.map((lift) => {
+    const bm = hvStatusBadgeMeta(lift);
+    const isActive = hvState.selectedLift === lift;
+    return `
+      <button
+        type="button"
+        class="mobile-pass-tab ${isActive ? "active" : ""}"
+        role="tab"
+        aria-selected="${isActive ? "true" : "false"}"
+        data-lift="${lift}"
+      >
+        <span class="status-dot" style="background:${bm.dot}" aria-hidden="true"></span>
+        <span>${hvEsc(HV_SHORT_NAMES[lift] || lift)}</span>
+      </button>`;
+  }).join("");
+  wrap.querySelectorAll(".mobile-pass-tab").forEach((btn) => {
+    btn.addEventListener("click", () => hvSelectLift(btn.getAttribute("data-lift") || "gondola"));
+  });
+}
 
-    const renderDay = (label, d) => {
-      if (!d) return `<div class="hv-day-box"><div class="hv-day-label">${label}</div><div class="hv-day-meta">No data</div></div>`;
-      const srcLabel = d.weather_source === "hrrr_3km" ? "HRRR 3km" : "GFS";
-      const srcCls = d.weather_source === "hrrr_3km" ? "hv-src-pill hv-src-hrrr" : "hv-src-pill";
-      return `
-        <div class="hv-day-box">
-          <div class="hv-day-label">
-            <span>${label} · ${hvEsc(hvFmtDateShort(d.date_local))}</span>
-            <span class="${srcCls}">${srcLabel}</span>
-          </div>
-          <div class="hv-prob-big ${hvProbClass(d.p_any_hold)}">${hvFmtPct(d.p_any_hold)}</div>
-          <div class="hv-day-meta">P(wind) ${hvFmtPct(d.p_wind_hold)} · snow ${d.snow_24h_in != null ? `${Number(d.snow_24h_in).toFixed(1)}"` : "—"}</div>
-          <div class="hv-day-meta">${hvFmtWindPair(d)}</div>
-          <div class="hv-day-meta">80m ${d.ws80_max_mph != null ? Math.round(Number(d.ws80_max_mph)) : "—"} · xw ${d.crosswind_80m_mph != null ? Math.round(Number(d.crosswind_80m_mph)) : "—"} mph</div>
-        </div>`;
-    };
+function hvRenderMobileHeroCard() {
+  const wrap = document.getElementById("hv-mobile-hero-card");
+  if (!wrap || !hvState.payload) return;
+  const lift = hvState.selectedLift;
+  const info = hvState.payload.lifts[lift];
+  if (!info) return;
+  const d0 = info.days?.[0];
+  const d1 = info.days?.[1];
+  const bm = hvStatusBadgeMeta(lift);
+  const pToday = d0 ? d0.p_any_hold : null;
+  const pTmrw = d1 ? d1.p_any_hold : null;
+  const sust = d0 && d0.ws10_max_mph != null ? Math.round(Number(d0.ws10_max_mph)) : "—";
+  const gust = d0 && d0.gust10_max_mph != null ? Math.round(Number(d0.gust10_max_mph)) : "—";
+  const dir = d0 && d0.wind_dir_cardinal ? ` ${hvEsc(d0.wind_dir_cardinal)}` : "";
+
+  wrap.innerHTML = `
+    <div class="card-top">
+      <div class="hero-title-group">
+        <span class="highway-shield compact">${hvLiftIconSvg(lift)}</span>
+        <div>
+          <div class="route-code">${hvEsc(HV_SHORT_NAMES[lift] || lift)} <span class="pass-elev">${Number(info.top_elevation_ft || 0).toLocaleString()} ft</span></div>
+          <div class="pass-name">${hvEsc(info.name)}${bm.stamp ? ` · ${hvEsc(bm.stamp)} PT` : ""}</div>
+        </div>
+      </div>
+      <a class="status-badge ${bm.cls}" href="https://x.com/HVconditions" target="_blank" rel="noopener noreferrer" title="${hvEsc(bm.title)}">
+        ${hvEsc(bm.label)}<span class="status-ext-arrow" aria-hidden="true">↗</span>
+      </a>
+    </div>
+    <div class="card-metrics" style="margin-top:10px;">
+      <div class="metric-mini">
+        <span class="metric-mini-label">Today Hold</span>
+        <span class="metric-mini-value ${pToday >= 0.4 ? "high-r2" : ""}">${hvFmtPct(pToday)}</span>
+      </div>
+      <div class="metric-mini">
+        <span class="metric-mini-label">Sust / Gust</span>
+        <span class="metric-mini-value">${sust}/${gust}${dir}</span>
+      </div>
+      <div class="metric-mini">
+        <span class="metric-mini-label">Tomorrow</span>
+        <span class="metric-mini-value ${pTmrw >= 0.4 ? "high-r2" : ""}">${hvFmtPct(pTmrw)}</span>
+      </div>
+    </div>`;
+}
+
+function hvRenderLiftTabs() {
+  const wrap = document.getElementById("hv-lift-tabs");
+  if (!wrap || !hvState.payload) return;
+  wrap.innerHTML = HV_LIFTS.map((lift) => {
+    const info = hvState.payload.lifts[lift];
+    if (!info) return "";
+    const d0 = info.days?.[0];
+    const d1 = info.days?.[1];
+    const bm = hvStatusBadgeMeta(lift);
+    const isSelected = hvState.selectedLift === lift;
+    const pToday = d0 ? d0.p_any_hold : null;
+    const pWind = d0 ? d0.p_wind_hold : null;
+    const pTmrw = d1 ? d1.p_any_hold : null;
+    const sust = d0 && d0.ws10_max_mph != null ? Math.round(Number(d0.ws10_max_mph)) : "—";
+    const gust = d0 && d0.gust10_max_mph != null ? Math.round(Number(d0.gust10_max_mph)) : "—";
 
     return `
-      <div class="hv-card${sel}" data-lift="${lift}" role="button" tabindex="0">
-        <div class="hv-card-head">
-          <div>
-            <h2 class="hv-lift-name">${hvEsc(info.name)}</h2>
-            <div class="hv-lift-sub">Top ${Number(info.top_elevation_ft || 0).toLocaleString()} ft · ${hvEsc(info.primary_anchor)} · line ${Math.round(Number(info.bearing_deg || 0))}°</div>
+      <div
+        class="corridor-tab ${isSelected ? "is-selected" : ""}"
+        role="tab"
+        aria-selected="${isSelected ? "true" : "false"}"
+        aria-controls="hv-detail-panel"
+        tabindex="${isSelected ? "0" : "-1"}"
+        data-lift="${lift}"
+        id="hv-tab-${lift}"
+      >
+        <span class="highway-shield">${hvLiftIconSvg(lift)}</span>
+        <div class="tab-body">
+          <div class="tab-row-top">
+            <span class="tab-pass-title">${hvEsc(info.name)} <span class="pass-elev">${Number(info.top_elevation_ft || 0).toLocaleString()} ft</span></span>
+            <a class="status-badge ${bm.cls}" href="https://x.com/HVconditions" target="_blank" rel="noopener noreferrer" title="${hvEsc(bm.title)}">
+              ${hvEsc(bm.label)}${bm.stamp ? ` · ${hvEsc(bm.stamp)}` : ""}<span class="status-ext-arrow" aria-hidden="true">↗</span>
+            </a>
           </div>
-          <div class="hv-badges-col">
-            ${livePill}
-            ${hvRiskBadge(topTier)}
+          <div class="tab-metrics">
+            <span>Today <strong class="${pToday >= 0.4 ? "high-r2" : ""}">${hvFmtPct(pToday)}</strong></span>
+            <span>Wind <strong class="${pWind >= 0.4 ? "high-cls" : ""}">${hvFmtPct(pWind)}</strong></span>
+            <span>${sust}/${gust} mph</span>
+            <span>Tmrw <strong>${hvFmtPct(pTmrw)}</strong></span>
           </div>
-        </div>
-        <div class="hv-days-split">
-          ${renderDay("Today", d0)}
-          ${renderDay("Tomorrow", d1)}
         </div>
       </div>`;
   }).join("");
-  hvSetHtml("hv-hero-cards", html);
 
-  document.querySelectorAll(".hv-card").forEach((card) => {
-    const activate = () => {
-      hvSelectLift(card.getAttribute("data-lift") || "gondola");
-    };
-    card.addEventListener("click", activate);
-    card.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        activate();
+  const tabs = Array.from(wrap.querySelectorAll(".corridor-tab"));
+  tabs.forEach((tab, idx) => {
+    const pick = () => hvSelectLift(tab.getAttribute("data-lift") || "gondola");
+    tab.addEventListener("click", (ev) => {
+      if (ev.target.closest("a.status-badge")) return;
+      pick();
+    });
+    tab.addEventListener("keydown", (ev) => {
+      if (ev.target.closest("a.status-badge")) return;
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        pick();
+      } else if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") {
+        ev.preventDefault();
+        const nextIdx = (idx + (ev.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+        const nextLift = tabs[nextIdx].getAttribute("data-lift") || "gondola";
+        hvSelectLift(nextLift);
+        document.getElementById(`hv-tab-${nextLift}`)?.focus();
       }
     });
   });
@@ -833,7 +955,7 @@ function hvRenderHistory() {
 }
 
 function hvSyncLiftPicker() {
-  document.querySelectorAll("#hv-lift-picker .seg-btn, #hv-chart-lift-picker .seg-btn").forEach((btn) => {
+  document.querySelectorAll("#hv-lift-picker .seg-btn").forEach((btn) => {
     btn.classList.toggle("active", btn.getAttribute("data-lift") === hvState.selectedLift);
   });
 }
@@ -849,14 +971,16 @@ function hvSelectLift(lift) {
   hvState.selectedLift = lift;
   hvSyncLiftPicker();
   if (hvState.payload) {
-    hvRenderHeroCards();
+    hvRenderLiftTabs();
+    hvRenderMobileLiftTabs();
+    hvRenderMobileHeroCard();
     hvRenderChart();
     hvRenderTable();
   }
 }
 
 function hvBindEvents() {
-  document.querySelectorAll("#hv-lift-picker .seg-btn, #hv-chart-lift-picker .seg-btn").forEach((btn) => {
+  document.querySelectorAll("#hv-lift-picker .seg-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       hvSelectLift(btn.getAttribute("data-lift") || "gondola");
     });
@@ -893,9 +1017,11 @@ async function hvInit() {
     if (contentEl) contentEl.hidden = false;
     hvRenderHeader();
     hvRenderLiveBanner();
-    hvRenderHeroCards();
-    hvRenderRecentObserved();
+    hvRenderLiftTabs();
+    hvRenderMobileLiftTabs();
+    hvRenderMobileHeroCard();
     hvRenderChart();
+    hvRenderRecentObserved();
     hvRenderTable();
     hvRenderHistory();
   } catch (err) {

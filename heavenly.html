@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=beaba24f">
+  <link rel="stylesheet" href="./styles.css?v=a52be0af">
   <style>
     .hv-nav-link { text-decoration: none; display: inline-flex; align-items: center; }
     .hv-live-banner {
@@ -25,54 +25,8 @@
     }
     .hv-live-banner a { color: var(--accent-r2); font-weight: 600; text-decoration: none; }
     .hv-live-banner a:hover { text-decoration: underline; }
-    .hv-hero-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-      margin-bottom: 20px;
-    }
-    @media (max-width: 720px) {
-      .hv-hero-grid { grid-template-columns: 1fr; }
-    }
-    .hv-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-lg);
-      padding: 18px 20px;
-      box-shadow: var(--shadow-sm);
-      cursor: pointer;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .hv-card.selected {
-      border-color: var(--accent-r2);
-      box-shadow: 0 0 0 2px var(--accent-r2-soft), var(--shadow-sm);
-    }
-    .hv-card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    .hv-badges-col {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 5px;
-    }
-    .hv-lift-name {
-      font-family: var(--font-display);
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--ink-primary);
-      margin: 0;
-    }
-    .hv-lift-sub {
-      font-size: 0.78rem;
-      color: var(--ink-muted);
-      margin-top: 2px;
-      font-family: var(--font-mono);
-    }
+    .hv-lift-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hv-mobile-lift-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .hv-risk-badge {
       display: inline-flex;
       align-items: center;
@@ -88,7 +42,7 @@
     .hv-risk-moderate { background: var(--accent-warn-soft); color: var(--accent-warn); }
     .hv-risk-high { background: var(--accent-r2-soft); color: var(--accent-r2); }
     .hv-risk-very_high { background: var(--accent-closure-soft); color: var(--accent-closure); }
-    .hv-live-pill, .hv-hist-chip {
+    .hv-hist-chip {
       display: inline-flex;
       align-items: center;
       padding: 2px 8px;
@@ -104,40 +58,6 @@
     .hv-live-closed { background: var(--accent-closure-soft); color: var(--accent-closure); }
     .hv-live-delay { background: var(--accent-warn-soft); color: var(--accent-warn); }
     .hv-live-muted { background: var(--bg-inset); color: var(--ink-muted); }
-    .hv-days-split {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-    .hv-day-box {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-md);
-      padding: 10px 12px;
-    }
-    .hv-day-label {
-      font-size: 0.72rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--ink-muted);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .hv-prob-big {
-      font-family: var(--font-mono);
-      font-size: 1.55rem;
-      font-weight: 700;
-      color: var(--ink-primary);
-      line-height: 1.2;
-      margin: 4px 0 2px;
-    }
-    .hv-day-meta {
-      font-size: 0.76rem;
-      color: var(--ink-secondary);
-      font-family: var(--font-mono);
-    }
     .hv-src-pill {
       display: inline-block;
       font-size: 0.68rem;
@@ -318,7 +238,34 @@
 
       <div id="hv-live-banner" class="hv-live-banner" hidden></div>
 
-      <div id="hv-hero-cards" class="hv-hero-grid" aria-label="Lift summary cards"></div>
+      <div id="hv-mobile-lift-tabs" class="mobile-pass-tabs hv-mobile-lift-tabs" role="tablist" aria-label="Select Heavenly lift"></div>
+      <div id="hv-mobile-hero-card" class="mobile-hero-card"></div>
+
+      <div class="corridor-tabbed-panel">
+        <div id="hv-lift-tabs" class="corridor-tabs hv-lift-tabs" role="tablist" aria-label="Select Heavenly lift"></div>
+        <div class="panel panel-attached" id="hv-detail-panel" role="tabpanel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title" id="hv-chart-title">Heavenly Gondola — Hourly Hold Risk &amp; Wind</h2>
+              <p class="panel-subtitle" id="hv-chart-subtitle">Hourly lift-hold probability with 10m sustained &amp; gust wind speed. First 48h use HRRR 3 km; days 3–7 extend with GFS.</p>
+            </div>
+            <div class="panel-actions">
+              <div class="segmented" id="hv-zoom-picker" aria-label="Chart time range">
+                <button class="seg-btn" data-zoom="48h">48h</button>
+                <button class="seg-btn active" data-zoom="7d">7-Day</button>
+              </div>
+            </div>
+          </div>
+          <div class="chart-legend" id="hv-chart-legend"></div>
+          <div id="hv-readout" class="chart-readout" aria-live="polite">
+            <span>Tap or drag across chart to inspect hours</span>
+          </div>
+          <div class="chart-wrap">
+            <svg id="hv-chart" class="chart-svg" viewBox="0 0 960 416" role="img" aria-label="Hourly Heavenly lift hold probability and wind speed chart"></svg>
+            <div id="hv-tooltip" class="chart-tooltip"></div>
+          </div>
+        </div>
+      </div>
 
       <div class="panel" id="hv-recent-panel" hidden>
         <div class="panel-header">
@@ -340,33 +287,6 @@
             </thead>
             <tbody id="hv-recent-body"></tbody>
           </table>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-header">
-          <div>
-            <h2 class="panel-title" id="hv-chart-title">Heavenly Gondola — Hourly Hold Risk &amp; Wind</h2>
-            <p class="panel-subtitle" id="hv-chart-subtitle">Hourly lift-hold probability with 10m sustained &amp; gust wind speed. First 48h use HRRR 3 km; days 3–7 extend with GFS.</p>
-          </div>
-          <div class="panel-actions">
-            <div class="segmented" id="hv-chart-lift-picker" aria-label="Select lift for hourly chart">
-              <button class="seg-btn active" data-lift="gondola">Gondola</button>
-              <button class="seg-btn" data-lift="sky">Sky Express</button>
-            </div>
-            <div class="segmented" id="hv-zoom-picker" aria-label="Chart time range">
-              <button class="seg-btn" data-zoom="48h">48h</button>
-              <button class="seg-btn active" data-zoom="7d">7-Day</button>
-            </div>
-          </div>
-        </div>
-        <div class="chart-legend" id="hv-chart-legend"></div>
-        <div id="hv-readout" class="chart-readout" aria-live="polite">
-          <span>Tap or drag across chart to inspect hours</span>
-        </div>
-        <div class="chart-wrap">
-          <svg id="hv-chart" class="chart-svg" viewBox="0 0 960 416" role="img" aria-label="Hourly Heavenly lift hold probability and wind speed chart"></svg>
-          <div id="hv-tooltip" class="chart-tooltip"></div>
         </div>
       </div>
 
@@ -440,6 +360,6 @@
     </section>
   </main>
 
-  <script src="./heavenly.js?v=88fa65de"></script>
+  <script src="./heavenly.js?v=f6a00d15"></script>
 </body>
 </html>
