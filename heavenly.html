@@ -346,20 +346,27 @@
       <div class="panel">
         <div class="panel-header">
           <div>
-            <h2 class="panel-title">7-Day Hold Probability Trend</h2>
-            <p class="panel-subtitle">Days 0–1 use HRRR 3 km inside Open-Meteo <code>gfs_seamless</code>; days 2–6 extend with GFS.</p>
+            <h2 class="panel-title" id="hv-chart-title">Heavenly Gondola — Hourly Hold Risk &amp; Wind</h2>
+            <p class="panel-subtitle" id="hv-chart-subtitle">Hourly lift-hold probability with 10m sustained &amp; gust wind speed. First 48h use HRRR 3 km; days 3–7 extend with GFS.</p>
+          </div>
+          <div class="panel-actions">
+            <div class="segmented" id="hv-chart-lift-picker" aria-label="Select lift for hourly chart">
+              <button class="seg-btn active" data-lift="gondola">Gondola</button>
+              <button class="seg-btn" data-lift="sky">Sky Express</button>
+            </div>
+            <div class="segmented" id="hv-zoom-picker" aria-label="Chart time range">
+              <button class="seg-btn" data-zoom="48h">48h</button>
+              <button class="seg-btn active" data-zoom="7d">7-Day</button>
+            </div>
           </div>
         </div>
-        <div class="hv-legend-row">
-          <span><span class="hv-swatch" style="background: var(--accent-r2);"></span>Heavenly Gondola — P(any hold)</span>
-          <span><span class="hv-swatch" style="background: var(--accent-closure);"></span>Sky Express — P(any hold)</span>
-          <span class="hv-src-pill hv-src-hrrr">Shaded = HRRR 3 km (48h)</span>
-        </div>
+        <div class="chart-legend" id="hv-chart-legend"></div>
         <div id="hv-readout" class="chart-readout" aria-live="polite">
-          <span>Hover or tap a day point to inspect probabilities and wind metrics</span>
+          <span>Tap or drag across chart to inspect hours</span>
         </div>
-        <div class="hv-chart-box">
-          <svg id="hv-chart" viewBox="0 0 920 260" role="img" aria-label="7-day Heavenly lift hold probability chart"></svg>
+        <div class="chart-wrap">
+          <svg id="hv-chart" class="chart-svg" viewBox="0 0 960 416" role="img" aria-label="Hourly Heavenly lift hold probability and wind speed chart"></svg>
+          <div id="hv-tooltip" class="chart-tooltip"></div>
         </div>
       </div>
 
@@ -433,6 +440,6 @@
     </section>
   </main>
 
-  <script src="./heavenly.js?v=207314fc"></script>
+  <script src="./heavenly.js?v=28586fbe"></script>
 </body>
 </html>

@@ -22,7 +22,81 @@ const HV_LIVE_LABELS = {
 const hvState = {
   payload: null,
   selectedLift: "gondola",
+  chartZoom: "7d",
 };
+
+const HV_PT_HOUR_FMT = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/Los_Angeles",
+  hour: "numeric",
+  hour12: false,
+});
+
+function hvIsMobileViewport() {
+  return window.innerWidth <= 680;
+}
+
+function hvGetPtHour(isoUtc) {
+  const dt = new Date(isoUtc);
+  if (Number.isNaN(dt.getTime())) return -1;
+  const parts = HV_PT_HOUR_FMT.formatToParts(dt);
+  const hPart = parts.find((p) => p.type === "hour");
+  const hr = hPart ? Number(hPart.value) : -1;
+  return hr === 24 ? 0 : hr;
+}
+
+function hvFmtPtAxis(isoUtc) {
+  const dt = new Date(isoUtc);
+  if (Number.isNaN(dt.getTime())) return isoUtc;
+  return dt.toLocaleDateString("en-US", {
+    timeZone: "America/Los_Angeles",
+    weekday: "short",
+    month: "numeric",
+    day: "numeric",
+  });
+}
+
+function hvFmtPtWeekday(isoUtc) {
+  const dt = new Date(isoUtc);
+  if (Number.isNaN(dt.getTime())) return isoUtc;
+  return dt.toLocaleDateString("en-US", {
+    timeZone: "America/Los_Angeles",
+    weekday: "short",
+  });
+}
+
+function hvFmtPtShort(isoUtc) {
+  const dt = new Date(isoUtc);
+  if (Number.isNaN(dt.getTime())) return isoUtc;
+  return dt.toLocaleString("en-US", {
+    timeZone: "America/Los_Angeles",
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZoneName: "short",
+  });
+}
+
+function hvFmtPtCompact(isoUtc) {
+  const dt = new Date(isoUtc);
+  if (Number.isNaN(dt.getTime())) return isoUtc;
+  return dt.toLocaleString("en-US", {
+    timeZone: "America/Los_Angeles",
+    weekday: "short",
+    hour: "numeric",
+  });
+}
+
+function hvFmtPtMarker(isoUtc) {
+  const dt = new Date(isoUtc);
+  if (Number.isNaN(dt.getTime())) return "Now";
+  return dt.toLocaleString("en-US", {
+    timeZone: "America/Los_Angeles",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
 
 function hvEsc(val) {
   return String(val ?? "")
@@ -184,10 +258,7 @@ function hvRenderHeroCards() {
 
   document.querySelectorAll(".hv-card").forEach((card) => {
     const activate = () => {
-      hvState.selectedLift = card.getAttribute("data-lift") || "gondola";
-      hvSyncLiftPicker();
-      hvRenderHeroCards();
-      hvRenderTable();
+      hvSelectLift(card.getAttribute("data-lift") || "gondola");
     };
     card.addEventListener("click", activate);
     card.addEventListener("keydown", (e) => {
@@ -229,80 +300,403 @@ function hvRenderRecentObserved() {
   hvSetHtml("hv-recent-body", body);
 }
 
+function hvFormatReadoutHtml(h) {
+  if (!h) {
+    return `
+      <div class="readout-row"><span class="readout-item">Tap or drag chart to inspect hours</span></div>
+      <div class="readout-row"><span class="readout-item readout-muted">—</span></div>
+    `;
+  }
+  const hrPt = hvGetPtHour(h.t);
+  const opsTag = hrPt >= 8 && hrPt <= 16 ? "Ski hrs" : "After hrs";
+  const sust = h.ws10 != null ? `${Math.round(Number(h.ws10))}` : "—";
+  const gust = h.gust10 != null ? `${Math.round(Number(h.gust10))}` : "—";
+  const dir = h.dir ? ` ${hvEsc(h.dir)}` : "";
+  const snIn = h.sn_in != null && Number(h.sn_in) > 0.02 ? `${Number(h.sn_in).toFixed(1)}" · ` : "";
+  const tempF = h.tf != null ? `${Math.round(Number(h.tf))}°F` : "—";
+
+  return `
+    <div class="readout-row">
+      <span class="readout-group">
+        <span class="readout-item"><strong>${hvEsc(hvFmtPtCompact(h.t))} PT</strong></span>
+        <span class="readout-item readout-muted">${opsTag}</span>
+      </span>
+      <span class="readout-item">${snIn}${tempF} · ${sust}/${gust} mph${dir}</span>
+    </div>
+    <div class="readout-row">
+      <span class="readout-group">
+        <span class="readout-item">Any <strong style="color:var(--accent-r2)">${hvFmtPct(h.p_any)}</strong></span>
+        <span class="readout-item">Wind <strong style="color:var(--accent-closure)">${hvFmtPct(h.p_wind)}</strong></span>
+      </span>
+      <span class="readout-item readout-muted">${h.src === "hrrr_3km" ? "HRRR 3km" : "GFS"}</span>
+    </div>
+  `;
+}
+
 function hvRenderChart() {
   const svg = document.getElementById("hv-chart");
+  const tooltip = document.getElementById("hv-tooltip");
   if (!svg) return;
   const p = hvState.payload;
-  const gDays = (p.lifts.gondola && p.lifts.gondola.days) || [];
-  const sDays = (p.lifts.sky && p.lifts.sky.days) || [];
-  const n = Math.max(gDays.length, sDays.length);
-  if (n === 0) {
-    svg.innerHTML = "";
+  const info = p.lifts[hvState.selectedLift];
+  if (!info) return;
+
+  hvSetText("hv-chart-title", `${info.name} — Hourly Hold Risk & Wind`);
+  hvSetHtml(
+    "hv-chart-legend",
+    `
+    <span class="legend-item"><span class="legend-swatch" style="background:var(--accent-r2)"></span>P(any hold)</span>
+    <span class="legend-item"><span class="legend-swatch" style="background:var(--accent-closure)"></span>P(wind hold)</span>
+    <span class="legend-item" style="margin-left:2px; padding-left:8px; border-left:1px solid var(--border-hairline);"><span class="legend-swatch" style="background:var(--accent-warn)"></span>Gust (10m)</span>
+    <span class="legend-item"><span class="legend-swatch" style="background:var(--accent-clear)"></span>Sustained (10m)</span>
+    <span class="legend-item"><span class="legend-swatch band" style="background:rgba(148,163,184,0.18)"></span>After hrs</span>
+    `
+  );
+
+  const allHours = info.hourly || [];
+  const nowMs = new Date(p.generated_at_utc).getTime();
+  const zoom48 = hvState.chartZoom === "48h";
+  const filtered = zoom48
+    ? allHours.filter((h) => {
+        const ms = new Date(h.t).getTime();
+        return ms >= nowMs - 12 * 3600_000 && ms <= nowMs + 36 * 3600_000;
+      })
+    : allHours;
+  const activeHours = filtered.length >= 2 ? filtered : allHours;
+
+  const isMobile = hvIsMobileViewport();
+  const W = isMobile ? 420 : 960;
+  const H = isMobile ? 336 : 416;
+  const pad = isMobile
+    ? { top: 24, right: 12, bottom: 48, left: 38 }
+    : { top: 28, right: 20, bottom: 54, left: 46 };
+  const probH = isMobile ? 148 : 192;
+  const tierGap = isMobile ? 18 : 22;
+  const windH = isMobile ? 98 : 120;
+  const plotW = W - pad.left - pad.right;
+  const probTop = pad.top;
+  const probBot = probTop + probH;
+  const windTop = probBot + tierGap;
+  const windBot = windTop + windH;
+
+  if (!activeHours.length) {
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="var(--ink-muted)" font-size="13">No hourly forecast points available.</text>`;
+    hvSetHtml("hv-readout", `<span>No hourly forecast points available.</span>`);
     return;
   }
 
-  const W = 920;
-  const H = 260;
-  const padL = 48;
-  const padR = 24;
-  const padT = 20;
-  const padB = 42;
-  const plotW = W - padL - padR;
-  const plotH = H - padT - padB;
-  const xAt = (i) => (n === 1 ? padL + plotW / 2 : padL + (i / (n - 1)) * plotW);
-  const yAt = (prob) => padT + (1 - Math.max(0, Math.min(1, Number(prob || 0)))) * plotH;
+  const times = activeHours.map((h) => new Date(h.t).getTime());
+  const tMin = times[0];
+  const tMax = Math.max(times[times.length - 1], tMin + 3600_000);
+  const xOf = (t) => pad.left + ((t - tMin) / (tMax - tMin)) * plotW;
+  const yProb = (prob) => probTop + (1 - Math.max(0, Math.min(1, Number(prob || 0)))) * probH;
+  const peakGust = Math.max(0, ...activeHours.map((h) => Number(h.gust10 || 0)), ...activeHours.map((h) => Number(h.ws10 || 0)));
+  const maxWind = Math.max(60, Math.ceil(peakGust / 10) * 10);
+  const yWind = (mph) => windTop + (1 - Math.max(0, Math.min(maxWind, Number(mph || 0))) / maxWind) * windH;
+  const hrW = Math.max(2, (3600_000 / (tMax - tMin)) * plotW);
 
-  let out = "";
-
-  if (n >= 2) {
-    const xEnd = xAt(1) + (plotW / Math.max(1, n - 1)) * 0.5;
-    out += `<rect x="${padL}" y="${padT}" width="${Math.max(0, xEnd - padL).toFixed(1)}" height="${plotH}" fill="var(--chart-nwp-tint)"/>`;
-    out += `<line x1="${xEnd.toFixed(1)}" y1="${padT}" x2="${xEnd.toFixed(1)}" y2="${padT + plotH}" stroke="var(--border-strong)" stroke-dasharray="4 4"/>`;
-  }
-
-  [0, 0.25, 0.5, 0.75, 1.0].forEach((tick) => {
-    const y = yAt(tick);
-    out += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="var(--chart-grid)" stroke-width="1"/>`;
-    out += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" font-family="var(--font-mono)" fill="var(--ink-muted)">${Math.round(tick * 100)}%</text>`;
-  });
-
-  for (let i = 0; i < n; i++) {
-    const d = gDays[i] || sDays[i];
-    if (!d) continue;
-    const x = xAt(i);
-    out += `<text x="${x.toFixed(1)}" y="${H - 14}" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--ink-secondary)">${hvEsc(hvFmtDateShort(d.date_local))}</text>`;
-  }
-
-  const drawSeries = (days, color, label) => {
-    if (!days.length) return;
-    const pts = days.map((d, i) => `${xAt(i).toFixed(1)},${yAt(d.p_any_hold).toFixed(1)}`).join(" ");
-    out += `<polyline fill="none" stroke="${color}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" points="${pts}"/>`;
-    days.forEach((d, i) => {
-      const cx = xAt(i).toFixed(1);
-      const cy = yAt(d.p_any_hold).toFixed(1);
-      out += `<circle class="hv-pt" data-lift="${label}" data-idx="${i}" cx="${cx}" cy="${cy}" r="4.8" fill="${color}" stroke="var(--chart-dot-stroke)" stroke-width="1.8" style="cursor:pointer;"/>`;
+  const pathOf = (getter, yFn) => {
+    let d = "";
+    let penDown = false;
+    activeHours.forEach((h, i) => {
+      const val = getter(h);
+      if (val == null || Number.isNaN(Number(val))) {
+        penDown = false;
+        return;
+      }
+      d += `${penDown ? "L" : "M"}${xOf(times[i]).toFixed(1)},${yFn(Number(val)).toFixed(1)} `;
+      penDown = true;
     });
+    return d.trim();
   };
 
-  drawSeries(gDays, "var(--accent-r2)", "gondola");
-  drawSeries(sDays, "var(--accent-closure)", "sky");
-  svg.innerHTML = out;
+  // Probability area under P(any hold)
+  const validAnyPts = activeHours
+    .map((h, i) => (h.p_any != null ? { x: xOf(times[i]), y: yProb(h.p_any) } : null))
+    .filter(Boolean);
+  const areaAny =
+    validAnyPts.length >= 2
+      ? validAnyPts.map((pt, i) => `${i === 0 ? "M" : "L"}${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(" ") +
+        ` L${validAnyPts[validAnyPts.length - 1].x.toFixed(1)},${yProb(0).toFixed(1)} L${validAnyPts[0].x.toFixed(1)},${yProb(0).toFixed(1)} Z`
+      : "";
 
-  const updateReadout = (idx) => {
-    const gd = gDays[idx];
-    const sd = sDays[idx];
-    const ref = gd || sd;
-    if (!ref) return;
-    const gTxt = gd ? `Gondola <strong>${hvFmtPct(gd.p_any_hold)}</strong> (wind ${hvFmtPct(gd.p_wind_hold)}, ${hvFmtWindPair(gd)})` : "";
-    const sTxt = sd ? `Sky <strong>${hvFmtPct(sd.p_any_hold)}</strong> (wind ${hvFmtPct(sd.p_wind_hold)}, ${hvFmtWindPair(sd)})` : "";
-    hvSetHtml("hv-readout", `<span><strong>${hvEsc(hvFmtDateShort(ref.date_local))}</strong> (${hvEsc(ref.weather_source)}) — ${[gTxt, sTxt].filter(Boolean).join(" · ")}</span>`);
-  };
+  // Filled band between sustained (ws10) and gust (gust10)
+  const windBandPts = activeHours
+    .map((h, i) => (h.ws10 != null && h.gust10 != null ? { x: xOf(times[i]), yLo: yWind(h.ws10), yHi: yWind(h.gust10) } : null))
+    .filter(Boolean);
+  const windBand =
+    windBandPts.length >= 2
+      ? windBandPts.map((pt, i) => `${i === 0 ? "M" : "L"}${pt.x.toFixed(1)},${pt.yHi.toFixed(1)}`).join(" ") +
+        " " +
+        windBandPts
+          .slice()
+          .reverse()
+          .map((pt) => `L${pt.x.toFixed(1)},${pt.yLo.toFixed(1)}`)
+          .join(" ") +
+        " Z"
+      : "";
 
-  svg.querySelectorAll(".hv-pt").forEach((el) => {
-    const idx = Number(el.getAttribute("data-idx"));
-    el.addEventListener("mouseenter", () => updateReadout(idx));
-    el.addEventListener("click", () => updateReadout(idx));
+  // Contiguous after-hours overnight bands (PT hour < 8 or > 16)
+  const nightSegs = [];
+  activeHours.forEach((h, i) => {
+    const hrPt = hvGetPtHour(h.t);
+    if (hrPt >= 8 && hrPt <= 16) return;
+    const x1 = xOf(times[i]);
+    const x2 = Math.min(pad.left + plotW, x1 + hrW);
+    const prev = nightSegs[nightSegs.length - 1];
+    if (prev && Math.abs(x1 - prev.x2) <= hrW * 0.6) {
+      prev.x2 = x2;
+    } else {
+      nightSegs.push({ x1, x2 });
+    }
   });
+  const nightLayer = nightSegs
+    .map((s) => `<rect x="${s.x1.toFixed(1)}" y="${probTop}" width="${Math.max(1.5, s.x2 - s.x1).toFixed(1)}" height="${windBot - probTop}" fill="rgba(148,163,184,0.085)"/>`)
+    .join("");
+
+  // Exact PT midnight and noon gridlines
+  const midnightLines = [];
+  const noonLines = [];
+  activeHours.forEach((h, i) => {
+    const hrPt = hvGetPtHour(h.t);
+    const x = xOf(times[i]);
+    if (hrPt === 0) {
+      midnightLines.push({ x });
+    } else if (hrPt === 12) {
+      noonLines.push({ x, dayLabel: isMobile && !zoom48 ? hvFmtPtWeekday(h.t) : hvFmtPtAxis(h.t) });
+    }
+  });
+  const showMicroTimeTicks = !isMobile || zoom48;
+  const xNow = Math.max(pad.left, Math.min(pad.left + plotW, xOf(nowMs)));
+  const xGfs = xOf(nowMs + 48 * 3600_000);
+  const probTicks = [0, 0.25, 0.5, 0.75, 1.0];
+  const windTicks = [];
+  for (let w = 0; w <= maxWind; w += 20) windTicks.push(w);
+  const dayLabelY = windBot + (showMicroTimeTicks ? (isMobile ? 33 : 37) : 25);
+
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="hvAnyFill" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="var(--accent-r2)" stop-opacity="0.22"/>
+        <stop offset="100%" stop-color="var(--accent-r2)" stop-opacity="0.02"/>
+      </linearGradient>
+    </defs>
+
+    <!-- Past 12h backdrop -->
+    ${
+      xNow > pad.left + 4
+        ? `<rect x="${pad.left}" y="${probTop}" width="${(xNow - pad.left).toFixed(1)}" height="${windBot - probTop}" fill="var(--chart-past-tint)"/>`
+        : ""
+    }
+    ${
+      xNow - pad.left >= 44
+        ? `<text x="${((pad.left + xNow) / 2).toFixed(1)}" y="15" text-anchor="middle" fill="var(--ink-muted)" font-size="${isMobile ? 9.5 : 10.5}" font-weight="600" font-family="JetBrains Mono, monospace">Past 12h</text>`
+        : ""
+    }
+
+    <!-- Day 3-7 GFS uncertainty region -->
+    ${
+      xGfs < pad.left + plotW
+        ? `<rect x="${Math.max(pad.left, xGfs).toFixed(1)}" y="${probTop}" width="${Math.max(0, pad.left + plotW - Math.max(pad.left, xGfs)).toFixed(1)}" height="${windBot - probTop}" fill="var(--chart-nwp-tint)"/>
+           <text x="${Math.min(pad.left + plotW - 4, Math.max(pad.left + 8, xGfs + 4)).toFixed(1)}" y="15" fill="var(--ink-muted)" font-size="${isMobile ? 9.5 : 10.5}" font-family="JetBrains Mono, monospace">${isMobile ? "Day 3–7 (GFS)" : "Day 3–7 (GFS — wider timing)"}</text>`
+        : ""
+    }
+
+    <!-- After-hours overnight shading -->
+    ${nightLayer}
+
+    <!-- Top tier gridlines: Hold probability -->
+    ${probTicks
+      .map(
+        (t) => `
+        <line x1="${pad.left}" y1="${yProb(t).toFixed(1)}" x2="${pad.left + plotW}" y2="${yProb(t).toFixed(1)}" stroke="var(--chart-grid)" stroke-width="1"/>
+        <text x="${pad.left - 7}" y="${(yProb(t) + 3.5).toFixed(1)}" text-anchor="end" fill="var(--ink-muted)" font-size="${isMobile ? 10 : 11}" font-family="JetBrains Mono, monospace">${Math.round(t * 100)}%</text>
+      `
+      )
+      .join("")}
+
+    <!-- Bottom tier gridlines: Wind speed (mph) -->
+    <text x="${pad.left + 4}" y="${(windTop - 6).toFixed(1)}" fill="var(--ink-muted)" font-size="${isMobile ? 9 : 10}" font-weight="600" font-family="JetBrains Mono, monospace">10m Wind (mph)</text>
+    ${windTicks
+      .map(
+        (w) => `
+        <line x1="${pad.left}" y1="${yWind(w).toFixed(1)}" x2="${pad.left + plotW}" y2="${yWind(w).toFixed(1)}" stroke="var(--chart-grid)" stroke-width="1"/>
+        <text x="${pad.left - 7}" y="${(yWind(w) + 3.5).toFixed(1)}" text-anchor="end" fill="var(--ink-muted)" font-size="${isMobile ? 10 : 11}" font-family="JetBrains Mono, monospace">${w}</text>
+      `
+      )
+      .join("")}
+
+    <!-- 35 mph operational gust reference -->
+    <line x1="${pad.left}" y1="${yWind(35).toFixed(1)}" x2="${pad.left + plotW}" y2="${yWind(35).toFixed(1)}" stroke="var(--chart-diagonal)" stroke-width="1" stroke-dasharray="4 3"/>
+    <text x="${(pad.left + plotW - 4).toFixed(1)}" y="${(yWind(35) - 4).toFixed(1)}" text-anchor="end" fill="var(--ink-muted)" font-size="9.5" font-family="JetBrains Mono, monospace">35 mph</text>
+
+    <!-- Noon & Midnight shared vertical gridlines -->
+    ${noonLines
+      .map(
+        (d) => `
+        <line x1="${d.x.toFixed(1)}" y1="${probTop}" x2="${d.x.toFixed(1)}" y2="${windBot}" stroke="var(--chart-noon)" stroke-width="1" stroke-dasharray="3 3"/>
+        ${
+          showMicroTimeTicks
+            ? `<text x="${d.x.toFixed(1)}" y="${(windBot + 16).toFixed(1)}" text-anchor="middle" fill="var(--ink-muted)" font-size="9.5" font-family="JetBrains Mono, monospace">12p</text>`
+            : ""
+        }
+        <text x="${d.x.toFixed(1)}" y="${dayLabelY.toFixed(1)}" text-anchor="middle" fill="var(--ink-secondary)" font-size="${isMobile ? 10.5 : 11}" font-family="Inter, sans-serif" font-weight="600">${hvEsc(d.dayLabel)}</text>
+      `
+      )
+      .join("")}
+    ${midnightLines
+      .map(
+        (d) => `
+        <line x1="${d.x.toFixed(1)}" y1="${probTop}" x2="${d.x.toFixed(1)}" y2="${(windBot + 6).toFixed(1)}" stroke="var(--chart-midnight)" stroke-width="1.2"/>
+        ${
+          showMicroTimeTicks
+            ? `<text x="${d.x.toFixed(1)}" y="${(windBot + 16).toFixed(1)}" text-anchor="middle" fill="var(--ink-secondary)" font-size="9.5" font-weight="600" font-family="JetBrains Mono, monospace">12a</text>`
+            : ""
+        }
+      `
+      )
+      .join("")}
+
+    <!-- Probability series -->
+    ${areaAny ? `<path d="${areaAny}" fill="url(#hvAnyFill)"/>` : ""}
+    <path d="${pathOf((h) => h.p_any, yProb)}" fill="none" stroke="var(--accent-r2)" stroke-width="2.3" stroke-linejoin="round"/>
+    <path d="${pathOf((h) => h.p_wind, yProb)}" fill="none" stroke="var(--accent-closure)" stroke-width="2.0" stroke-linejoin="round"/>
+
+    <!-- Wind series (gust / sustained band) -->
+    ${windBand ? `<path d="${windBand}" fill="var(--accent-warn-soft)"/>` : ""}
+    <path d="${pathOf((h) => h.gust10, yWind)}" fill="none" stroke="var(--accent-warn)" stroke-width="2.1" stroke-linejoin="round"/>
+    <path d="${pathOf((h) => h.ws10, yWind)}" fill="none" stroke="var(--accent-clear)" stroke-width="1.9" stroke-linejoin="round"/>
+
+    <!-- NOW marker -->
+    ${
+      nowMs >= tMin && nowMs <= tMax
+        ? (() => {
+            const nearRight = xNow > pad.left + plotW - 68;
+            const tx = nearRight ? xNow - 5 : xNow + 5;
+            const anchor = nearRight ? "end" : "start";
+            return `<line x1="${xNow.toFixed(1)}" y1="${probTop - 5}" x2="${xNow.toFixed(1)}" y2="${(windBot + 4).toFixed(1)}" stroke="var(--ink-primary)" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <text x="${tx.toFixed(1)}" y="15" text-anchor="${anchor}" fill="var(--ink-primary)" font-size="${isMobile ? 9.5 : 10.5}" font-weight="700" font-family="JetBrains Mono, monospace">${hvEsc(hvFmtPtMarker(p.generated_at_utc))}</text>`;
+          })()
+        : ""
+    }
+
+    <!-- Interactive crosshair & highlight dots -->
+    <line id="hv-crosshair" x1="0" y1="${probTop}" x2="0" y2="${windBot}" stroke="var(--ink-primary)" stroke-opacity="0.38" stroke-width="1" visibility="hidden"/>
+    <circle id="hv-dot-any" r="4.3" fill="var(--accent-r2)" stroke="var(--chart-dot-stroke)" stroke-width="1.5" visibility="hidden"/>
+    <circle id="hv-dot-wind" r="4.0" fill="var(--accent-closure)" stroke="var(--chart-dot-stroke)" stroke-width="1.5" visibility="hidden"/>
+    <circle id="hv-dot-gust" r="4.0" fill="var(--accent-warn)" stroke="var(--chart-dot-stroke)" stroke-width="1.5" visibility="hidden"/>
+    <circle id="hv-dot-sust" r="3.8" fill="var(--accent-clear)" stroke="var(--chart-dot-stroke)" stroke-width="1.5" visibility="hidden"/>
+    <rect id="hv-hit" x="${pad.left}" y="${probTop}" width="${plotW}" height="${windBot - probTop + 8}" fill="transparent" style="cursor:crosshair;"/>
+  `;
+
+  // Initialize mobile readout strip with nearest hour to NOW
+  let defaultIdx = 0;
+  let defaultDist = Infinity;
+  for (let i = 0; i < times.length; i++) {
+    const dist = Math.abs(times[i] - nowMs);
+    if (dist < defaultDist) {
+      defaultDist = dist;
+      defaultIdx = i;
+    }
+  }
+  hvSetHtml("hv-readout", hvFormatReadoutHtml(activeHours[defaultIdx]));
+
+  const hit = document.getElementById("hv-hit");
+  const crosshair = document.getElementById("hv-crosshair");
+  const dotAny = document.getElementById("hv-dot-any");
+  const dotWind = document.getElementById("hv-dot-wind");
+  const dotGust = document.getElementById("hv-dot-gust");
+  const dotSust = document.getElementById("hv-dot-sust");
+
+  const setDot = (dot, cx, val, yFn) => {
+    if (!dot) return;
+    if (val != null && !Number.isNaN(Number(val))) {
+      dot.setAttribute("cx", cx.toFixed(1));
+      dot.setAttribute("cy", yFn(Number(val)).toFixed(1));
+      dot.setAttribute("visibility", "visible");
+    } else {
+      dot.setAttribute("visibility", "hidden");
+    }
+  };
+
+  const inspectClientX = (clientX, showHoverTooltip) => {
+    const rect = svg.getBoundingClientRect();
+    if (!rect.width) return;
+    const mx = (clientX - rect.left) * (W / rect.width);
+    const ratio = Math.max(0, Math.min(1, (mx - pad.left) / plotW));
+    const targetT = tMin + ratio * (tMax - tMin);
+    let bestIdx = 0;
+    let bestDist = Infinity;
+    for (let i = 0; i < times.length; i++) {
+      const dist = Math.abs(times[i] - targetT);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestIdx = i;
+      }
+    }
+    const h = activeHours[bestIdx];
+    const cx = xOf(times[bestIdx]);
+    crosshair.setAttribute("x1", cx.toFixed(1));
+    crosshair.setAttribute("x2", cx.toFixed(1));
+    crosshair.setAttribute("visibility", "visible");
+
+    setDot(dotAny, cx, h.p_any, yProb);
+    setDot(dotWind, cx, h.p_wind, yProb);
+    setDot(dotGust, cx, h.gust10, yWind);
+    setDot(dotSust, cx, h.ws10, yWind);
+    hvSetHtml("hv-readout", hvFormatReadoutHtml(h));
+
+    if (showHoverTooltip && tooltip) {
+      const hrPt = hvGetPtHour(h.t);
+      const opsLabel = hrPt >= 8 && hrPt <= 16 ? "Ski hrs" : "After hrs";
+      const srcLabel = h.src === "hrrr_3km" ? "HRRR 3km" : "GFS";
+      const sustStr = h.ws10 != null ? `${Number(h.ws10).toFixed(1)}` : "—";
+      const gustStr = h.gust10 != null ? `${Number(h.gust10).toFixed(1)}` : "—";
+      const w80Str = h.ws80 != null ? `${Number(h.ws80).toFixed(1)}` : "—";
+      const xwStr = h.xw80 != null ? `${Number(h.xw80).toFixed(1)}` : "—";
+      const snStr = h.sn_in != null ? `${Number(h.sn_in).toFixed(2)}"` : "—";
+      const tfStr = h.tf != null ? `${Math.round(Number(h.tf))}°F` : "—";
+
+      tooltip.innerHTML = `
+        <div class="tooltip-time">${hvEsc(hvFmtPtShort(h.t))} · ${srcLabel} (${opsLabel})</div>
+        <div class="tooltip-row"><span>P(any hold)</span><strong>${hvFmtPct(h.p_any)}</strong></div>
+        <div class="tooltip-row"><span>P(wind hold)</span><strong>${hvFmtPct(h.p_wind)}</strong></div>
+        <div class="tooltip-row"><span>Sust / Gust (10m)</span><strong>${sustStr} / ${gustStr} mph ${hvEsc(h.dir || "")}</strong></div>
+        <div class="tooltip-row"><span>80m / Xwind</span><strong>${w80Str} / ${xwStr} mph</strong></div>
+        <div class="tooltip-row"><span>Snow / Temp</span><strong>${snStr} · ${tfStr}</strong></div>
+      `;
+      const px = (cx / W) * rect.width;
+      const placeLeft = px > rect.width * 0.65;
+      tooltip.style.left = `${placeLeft ? px - 230 : px + 14}px`;
+      tooltip.style.top = `14px`;
+      tooltip.classList.add("visible");
+    }
+  };
+
+  const onLeave = () => {
+    crosshair.setAttribute("visibility", "hidden");
+    [dotAny, dotWind, dotGust, dotSust].forEach((d) => d && d.setAttribute("visibility", "hidden"));
+    if (tooltip) tooltip.classList.remove("visible");
+  };
+
+  hit.addEventListener("mousemove", (ev) => inspectClientX(ev.clientX, true));
+  hit.addEventListener("mouseleave", onLeave);
+  hit.addEventListener(
+    "touchstart",
+    (ev) => {
+      if (ev.touches && ev.touches[0]) inspectClientX(ev.touches[0].clientX, false);
+    },
+    { passive: true }
+  );
+  hit.addEventListener(
+    "touchmove",
+    (ev) => {
+      if (ev.touches && ev.touches[0]) inspectClientX(ev.touches[0].clientX, false);
+    },
+    { passive: true }
+  );
 }
 
 function hvRenderTable() {
@@ -402,19 +796,46 @@ function hvRenderHistory() {
 }
 
 function hvSyncLiftPicker() {
-  document.querySelectorAll("#hv-lift-picker .seg-btn").forEach((btn) => {
+  document.querySelectorAll("#hv-lift-picker .seg-btn, #hv-chart-lift-picker .seg-btn").forEach((btn) => {
     btn.classList.toggle("active", btn.getAttribute("data-lift") === hvState.selectedLift);
   });
 }
 
+function hvSyncZoomButtons() {
+  document.querySelectorAll("#hv-zoom-picker .seg-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.getAttribute("data-zoom") === hvState.chartZoom);
+  });
+}
+
+function hvSelectLift(lift) {
+  if (!HV_LIFTS.includes(lift)) return;
+  hvState.selectedLift = lift;
+  hvSyncLiftPicker();
+  if (hvState.payload) {
+    hvRenderHeroCards();
+    hvRenderChart();
+    hvRenderTable();
+  }
+}
+
 function hvBindEvents() {
-  document.querySelectorAll("#hv-lift-picker .seg-btn").forEach((btn) => {
+  document.querySelectorAll("#hv-lift-picker .seg-btn, #hv-chart-lift-picker .seg-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      hvState.selectedLift = btn.getAttribute("data-lift") || "gondola";
-      hvSyncLiftPicker();
-      hvRenderHeroCards();
-      hvRenderTable();
+      hvSelectLift(btn.getAttribute("data-lift") || "gondola");
     });
+  });
+  document.querySelectorAll("#hv-zoom-picker .seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      hvState.chartZoom = btn.getAttribute("data-zoom") === "48h" ? "48h" : "7d";
+      hvSyncZoomButtons();
+      if (hvState.payload) hvRenderChart();
+    });
+  });
+  let resizeTimer = null;
+  window.addEventListener("resize", () => {
+    if (!hvState.payload) return;
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => hvRenderChart(), 150);
   });
 }
 
