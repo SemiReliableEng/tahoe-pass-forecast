@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-31T23:08:42.536897+00:00",
+  "generated_at_utc": "2026-12-31T23:17:23.119317+00:00",
   "model_version": "heavenly-v1-hrrr",
   "trained_at_utc": "2026-12-31T22:45:20.533541+00:00",
   "training_summary": {
@@ -271,7 +271,7 @@
       }
     },
     "source": "hvconditions_x_v2",
-    "updated_at_utc": "2026-12-31T23:08:39.291931+00:00"
+    "updated_at_utc": "2026-12-31T23:17:19.584614+00:00"
   },
   "recent_observed": [
     {
@@ -817,10 +817,169 @@
       "secondary_anchor": "gondola_mid",
       "top_elevation_ft": 9123,
       "bearing_deg": 132.0,
+      "past_days": [
+        {
+          "date_local": "2026-12-25",
+          "weather_source": "past_wx",
+          "observed": {
+            "date_local": "2026-12-25",
+            "first_open_local": "08:50",
+            "had_any_hold": 0,
+            "had_delay": 0,
+            "had_wind_hold": 0,
+            "last_event_local": "08:50",
+            "lift": "gondola",
+            "state": "open"
+          },
+          "p_wind_hold": 0.1884,
+          "p_any_hold": 0.1884,
+          "risk_tier": "moderate",
+          "ws10_max_mph": 18.4,
+          "gust10_max_mph": 34.7,
+          "ws80_max_mph": 28.2,
+          "crosswind_80m_mph": 27.1,
+          "wind_dir_deg": 238.0,
+          "wind_dir_cardinal": "SW",
+          "hrs_gust_ge_35": 0,
+          "snow_24h_in": 1.1,
+          "temp_mean_f": 19.5
+        },
+        {
+          "date_local": "2026-12-26",
+          "weather_source": "past_wx",
+          "observed": {
+            "date_local": "2026-12-26",
+            "first_open_local": null,
+            "had_any_hold": 1,
+            "had_delay": 0,
+            "had_wind_hold": 1,
+            "last_event_local": "09:10",
+            "lift": "gondola",
+            "state": "closed_for_day"
+          },
+          "p_wind_hold": 0.4985,
+          "p_any_hold": 0.8618,
+          "risk_tier": "very_high",
+          "ws10_max_mph": 28.3,
+          "gust10_max_mph": 59.3,
+          "ws80_max_mph": 51.2,
+          "crosswind_80m_mph": 46.7,
+          "wind_dir_deg": 197.0,
+          "wind_dir_cardinal": "S",
+          "hrs_gust_ge_35": 9,
+          "snow_24h_in": 3.5,
+          "temp_mean_f": 24.0
+        },
+        {
+          "date_local": "2026-12-27",
+          "weather_source": "past_wx",
+          "observed": {
+            "date_local": "2026-12-27",
+            "first_open_local": "08:50",
+            "had_any_hold": 0,
+            "had_delay": 0,
+            "had_wind_hold": 0,
+            "last_event_local": "09:00",
+            "lift": "gondola",
+            "state": "open"
+          },
+          "p_wind_hold": 0.0014,
+          "p_any_hold": 0.0743,
+          "risk_tier": "low",
+          "ws10_max_mph": 7.4,
+          "gust10_max_mph": 13.9,
+          "ws80_max_mph": 12.9,
+          "crosswind_80m_mph": 11.2,
+          "wind_dir_deg": 192.0,
+          "wind_dir_cardinal": "S",
+          "hrs_gust_ge_35": 0,
+          "snow_24h_in": 4.3,
+          "temp_mean_f": 30.3
+        },
+        {
+          "date_local": "2026-12-28",
+          "weather_source": "past_wx",
+          "observed": {
+            "date_local": "2026-12-28",
+            "first_open_local": null,
+            "had_any_hold": 1,
+            "had_delay": 0,
+            "had_wind_hold": 1,
+            "last_event_local": "11:00",
+            "lift": "gondola",
+            "state": "closed_for_day"
+          },
+          "p_wind_hold": 0.8376,
+          "p_any_hold": 0.914,
+          "risk_tier": "very_high",
+          "ws10_max_mph": 24.0,
+          "gust10_max_mph": 62.2,
+          "ws80_max_mph": 49.6,
+          "crosswind_80m_mph": 39.1,
+          "wind_dir_deg": 187.0,
+          "wind_dir_cardinal": "S",
+          "hrs_gust_ge_35": 6,
+          "snow_24h_in": 0.0,
+          "temp_mean_f": 25.1
+        },
+        {
+          "date_local": "2026-12-29",
+          "weather_source": "past_wx",
+          "observed": {
+            "date_local": "2026-12-29",
+            "first_open_local": null,
+            "had_any_hold": 1,
+            "had_delay": 0,
+            "had_wind_hold": 1,
+            "last_event_local": "17:40",
+            "lift": "gondola",
+            "state": "closed_for_day"
+          },
+          "p_wind_hold": 0.5573,
+          "p_any_hold": 0.8866,
+          "risk_tier": "very_high",
+          "ws10_max_mph": 22.2,
+          "gust10_max_mph": 46.3,
+          "ws80_max_mph": 35.6,
+          "crosswind_80m_mph": 35.3,
+          "wind_dir_deg": 214.0,
+          "wind_dir_cardinal": "SW",
+          "hrs_gust_ge_35": 8,
+          "snow_24h_in": 2.0,
+          "temp_mean_f": 20.8
+        },
+        {
+          "date_local": "2026-12-30",
+          "weather_source": "past_wx",
+          "observed": null,
+          "p_wind_hold": 0.955,
+          "p_any_hold": 0.955,
+          "risk_tier": "very_high",
+          "ws10_max_mph": 37.6,
+          "gust10_max_mph": 77.6,
+          "ws80_max_mph": 58.2,
+          "crosswind_80m_mph": 58.2,
+          "wind_dir_deg": 221.0,
+          "wind_dir_cardinal": "SW",
+          "hrs_gust_ge_35": 9,
+          "snow_24h_in": 24.0,
+          "temp_mean_f": 22.8
+        }
+      ],
       "days": [
         {
           "date_local": "2026-12-31",
           "weather_source": "hrrr_3km",
+          "observed": {
+            "date_local": "2026-12-31",
+            "first_open_local": null,
+            "had_any_hold": 1,
+            "had_delay": 0,
+            "had_wind_hold": 0,
+            "last_event_local": "14:00",
+            "lift": "gondola",
+            "state": "closed_for_day"
+          },
           "p_wind_hold": 0.0696,
           "p_any_hold": 0.3758,
           "risk_tier": "moderate",
@@ -837,6 +996,7 @@
         {
           "date_local": "2027-01-01",
           "weather_source": "hrrr_3km",
+          "observed": null,
           "p_wind_hold": 0.0045,
           "p_any_hold": 0.0311,
           "risk_tier": "low",
@@ -853,6 +1013,7 @@
         {
           "date_local": "2027-01-02",
           "weather_source": "gfs_seamless",
+          "observed": null,
           "p_wind_hold": 0.0078,
           "p_any_hold": 0.0329,
           "risk_tier": "low",
@@ -869,6 +1030,7 @@
         {
           "date_local": "2027-01-03",
           "weather_source": "gfs_seamless",
+          "observed": null,
           "p_wind_hold": 0.5127,
           "p_any_hold": 0.8272,
           "risk_tier": "very_high",
@@ -885,6 +1047,7 @@
         {
           "date_local": "2027-01-04",
           "weather_source": "gfs_seamless",
+          "observed": null,
           "p_wind_hold": 0.0285,
           "p_any_hold": 0.0285,
           "risk_tier": "low",
@@ -901,6 +1064,7 @@
         {
           "date_local": "2027-01-05",
           "weather_source": "gfs_seamless",
+          "observed": null,
           "p_wind_hold": 0.0069,
           "p_any_hold": 0.0314,
           "risk_tier": "low",
@@ -917,6 +1081,7 @@
         {
           "date_local": "2027-01-06",
           "weather_source": "gfs_seamless",
+          "observed": null,
           "p_wind_hold": 0.5974,
           "p_any_hold": 0.5974,
           "risk_tier": "high",
@@ -2982,10 +3147,160 @@
       "secondary_anchor": "east_peak",
       "top_elevation_ft": 10067,
       "bearing_deg": 105.0,
+      "past_days": [
+        {
+          "date_local": "2026-12-25",
+          "weather_source": "past_wx",
+          "observed": {
+            "date_local": "2026-12-25",
+            "first_open_local": "09:50",
+            "had_any_hold": 0,
+            "had_delay": 1,
+            "had_wind_hold": 0,
+            "last_event_local": "09:50",
+            "lift": "sky",
+            "state": "open"
+          },
+          "p_wind_hold": 0.1272,
+          "p_any_hold": 0.1506,
+          "risk_tier": "moderate",
+          "ws10_max_mph": 24.4,
+          "gust10_max_mph": 38.3,
+          "ws80_max_mph": 34.8,
+          "crosswind_80m_mph": 25.9,
+          "wind_dir_deg": 244.0,
+          "wind_dir_cardinal": "SW",
+          "hrs_gust_ge_35": 2,
+          "snow_24h_in": 1.1,
+          "temp_mean_f": 19.8
+        },
+        {
+          "date_local": "2026-12-26",
+          "weather_source": "past_wx",
+          "observed": {
+            "date_local": "2026-12-26",
+            "first_open_local": null,
+            "had_any_hold": 1,
+            "had_delay": 0,
+            "had_wind_hold": 1,
+            "last_event_local": "08:30",
+            "lift": "sky",
+            "state": "wind_hold"
+          },
+          "p_wind_hold": 0.6507,
+          "p_any_hold": 0.9461,
+          "risk_tier": "very_high",
+          "ws10_max_mph": 33.8,
+          "gust10_max_mph": 62.0,
+          "ws80_max_mph": 54.6,
+          "crosswind_80m_mph": 53.0,
+          "wind_dir_deg": 207.0,
+          "wind_dir_cardinal": "SW",
+          "hrs_gust_ge_35": 9,
+          "snow_24h_in": 5.9,
+          "temp_mean_f": 24.8
+        },
+        {
+          "date_local": "2026-12-27",
+          "weather_source": "past_wx",
+          "observed": {
+            "date_local": "2026-12-27",
+            "first_open_local": "09:45",
+            "had_any_hold": 0,
+            "had_delay": 1,
+            "had_wind_hold": 0,
+            "last_event_local": "09:45",
+            "lift": "sky",
+            "state": "open"
+          },
+          "p_wind_hold": 0.0552,
+          "p_any_hold": 0.0552,
+          "risk_tier": "low",
+          "ws10_max_mph": 12.6,
+          "gust10_max_mph": 15.9,
+          "ws80_max_mph": 15.8,
+          "crosswind_80m_mph": 15.8,
+          "wind_dir_deg": 198.0,
+          "wind_dir_cardinal": "S",
+          "hrs_gust_ge_35": 0,
+          "snow_24h_in": 6.6,
+          "temp_mean_f": 27.5
+        },
+        {
+          "date_local": "2026-12-28",
+          "weather_source": "past_wx",
+          "observed": {
+            "date_local": "2026-12-28",
+            "first_open_local": null,
+            "had_any_hold": 1,
+            "had_delay": 0,
+            "had_wind_hold": 1,
+            "last_event_local": "11:00",
+            "lift": "sky",
+            "state": "closed_for_day"
+          },
+          "p_wind_hold": 0.8363,
+          "p_any_hold": 0.8978,
+          "risk_tier": "very_high",
+          "ws10_max_mph": 30.7,
+          "gust10_max_mph": 70.0,
+          "ws80_max_mph": 61.5,
+          "crosswind_80m_mph": 61.5,
+          "wind_dir_deg": 194.0,
+          "wind_dir_cardinal": "S",
+          "hrs_gust_ge_35": 8,
+          "snow_24h_in": 0.0,
+          "temp_mean_f": 25.8
+        },
+        {
+          "date_local": "2026-12-29",
+          "weather_source": "past_wx",
+          "observed": {
+            "date_local": "2026-12-29",
+            "first_open_local": "09:48",
+            "had_any_hold": 1,
+            "had_delay": 0,
+            "had_wind_hold": 0,
+            "last_event_local": "17:40",
+            "lift": "sky",
+            "state": "closed_for_day"
+          },
+          "p_wind_hold": 0.6321,
+          "p_any_hold": 0.6321,
+          "risk_tier": "high",
+          "ws10_max_mph": 25.7,
+          "gust10_max_mph": 45.9,
+          "ws80_max_mph": 37.2,
+          "crosswind_80m_mph": 32.8,
+          "wind_dir_deg": 213.0,
+          "wind_dir_cardinal": "SW",
+          "hrs_gust_ge_35": 7,
+          "snow_24h_in": 2.0,
+          "temp_mean_f": 21.4
+        },
+        {
+          "date_local": "2026-12-30",
+          "weather_source": "past_wx",
+          "observed": null,
+          "p_wind_hold": 0.2895,
+          "p_any_hold": 0.9952,
+          "risk_tier": "very_high",
+          "ws10_max_mph": 26.8,
+          "gust10_max_mph": 70.7,
+          "ws80_max_mph": 49.1,
+          "crosswind_80m_mph": 42.5,
+          "wind_dir_deg": 225.0,
+          "wind_dir_cardinal": "SW",
+          "hrs_gust_ge_35": 9,
+          "snow_24h_in": 23.7,
+          "temp_mean_f": 23.3
+        }
+      ],
       "days": [
         {
           "date_local": "2026-12-31",
           "weather_source": "hrrr_3km",
+          "observed": null,
           "p_wind_hold": 0.2248,
           "p_any_hold": 0.3066,
           "risk_tier": "moderate",
@@ -3002,6 +3317,7 @@
         {
           "date_local": "2027-01-01",
           "weather_source": "hrrr_3km",
+          "observed": null,
           "p_wind_hold": 0.0675,
           "p_any_hold": 0.0675,
           "risk_tier": "low",
@@ -3018,6 +3334,7 @@
         {
           "date_local": "2027-01-02",
           "weather_source": "gfs_seamless",
+          "observed": null,
           "p_wind_hold": 0.0035,
           "p_any_hold": 0.0265,
           "risk_tier": "low",
@@ -3034,6 +3351,7 @@
         {
           "date_local": "2027-01-03",
           "weather_source": "gfs_seamless",
+          "observed": null,
           "p_wind_hold": 0.8823,
           "p_any_hold": 0.8823,
           "risk_tier": "very_high",
@@ -3050,6 +3368,7 @@
         {
           "date_local": "2027-01-04",
           "weather_source": "gfs_seamless",
+          "observed": null,
           "p_wind_hold": 0.0147,
           "p_any_hold": 0.1396,
           "risk_tier": "low",
@@ -3066,6 +3385,7 @@
         {
           "date_local": "2027-01-05",
           "weather_source": "gfs_seamless",
+          "observed": null,
           "p_wind_hold": 0.0034,
           "p_any_hold": 0.0193,
           "risk_tier": "low",
@@ -3082,6 +3402,7 @@
         {
           "date_local": "2027-01-06",
           "weather_source": "gfs_seamless",
+          "observed": null,
           "p_wind_hold": 0.4919,
           "p_any_hold": 0.6241,
           "risk_tier": "high",

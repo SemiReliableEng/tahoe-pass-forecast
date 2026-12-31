@@ -392,34 +392,16 @@ function hvRenderLiftTabs() {
   });
 }
 
-function hvRenderRecentObserved() {
-  const panel = document.getElementById("hv-recent-panel");
-  const rows = hvState.payload.recent_observed || [];
-  if (!panel) return;
-  if (!rows.length) {
-    panel.hidden = true;
-    return;
-  }
-  panel.hidden = false;
-
-  const chipFor = (rec) => {
-    if (!rec) return `<span class="hv-hist-chip hv-live-muted">—</span>`;
-    if (rec.had_wind_hold) return `<span class="hv-hist-chip hv-live-hold">WIND</span>`;
-    if (rec.had_any_hold) return `<span class="hv-hist-chip hv-live-closed">HOLD</span>`;
-    if (rec.had_delay) return `<span class="hv-hist-chip hv-live-delay">DELAY</span>`;
-    if (rec.state === "open") return `<span class="hv-hist-chip hv-live-open">OPEN</span>`;
-    return `<span class="hv-hist-chip hv-live-muted">${hvEsc(rec.state || "—")}</span>`;
-  };
-
-  const body = rows.map((r) => `
-    <tr>
-      <td style="font-weight:600;white-space:nowrap;">${hvEsc(hvFmtDateShort(r.date_local))}</td>
-      <td>${chipFor(r.gondola)}</td>
-      <td class="hv-num">${r.gondola && r.gondola.first_open_local ? hvEsc(r.gondola.first_open_local) : "—"}</td>
-      <td>${chipFor(r.sky)}</td>
-      <td class="hv-num">${r.sky && r.sky.first_open_local ? hvEsc(r.sky.first_open_local) : "—"}</td>
-    </tr>`).join("");
-  hvSetHtml("hv-recent-body", body);
+function hvObsChipHtml(obs) {
+  if (!obs) return "";
+  let chip = "";
+  if (obs.had_wind_hold) chip = `<span class="hv-hist-chip hv-live-hold">WIND</span>`;
+  else if (obs.had_any_hold) chip = `<span class="hv-hist-chip hv-live-closed">HOLD</span>`;
+  else if (obs.had_delay) chip = `<span class="hv-hist-chip hv-live-delay">DELAY</span>`;
+  else if (obs.state === "open") chip = `<span class="hv-hist-chip hv-live-open">OPEN</span>`;
+  else chip = `<span class="hv-hist-chip hv-live-muted">${hvEsc(obs.state || "—")}</span>`;
+  const openTime = obs.first_open_local ? `<span class="hv-open-time" title="First open (PT)">${hvEsc(obs.first_open_local)}</span>` : "";
+  return `<span class="hv-status-stack">${chip}${openTime}</span>`;
 }
 
 function hvFormatReadoutHtml(h) {
@@ -861,14 +843,9 @@ function hvRenderChart() {
 function hvRenderTable() {
   const info = hvState.payload.lifts[hvState.selectedLift];
   if (!info) return;
-  hvSetText("hv-table-title", `${info.name} — 7-Day Breakdown`);
-  const rows = (info.days || []).map((d) => {
-    const srcCls = d.weather_source === "hrrr_3km" ? "hv-src-pill hv-src-hrrr" : "hv-src-pill";
-    const srcLabel = d.weather_source === "hrrr_3km" ? "HRRR 3km" : "GFS";
-    return `
-      <tr>
-        <td style="white-space:nowrap;font-weight:600;">${hvEsc(hvFmtDateShort(d.date_local))}</td>
-        <td><span class="${srcCls}">${srcLabel}</span></td>
+  hvSetText("hv-table-title", `${info.name} — Recent Observed & 7-Day Breakdown`);
+
+  const renderCells = (d) => `
         <td class="hv-num ${hvProbClass(d.p_wind_hold)}">${hvFmtPct(d.p_wind_hold)}</td>
         <td class="hv-num ${hvProbClass(d.p_any_hold)}">${hvFmtPct(d.p_any_hold)}</td>
         <td>${hvRiskBadge(d.risk_tier)}</td>
@@ -879,10 +856,41 @@ function hvRenderTable() {
         <td style="font-family:var(--font-mono);">${hvEsc(d.wind_dir_cardinal || "—")}</td>
         <td class="hv-num">${d.hrs_gust_ge_35 ?? 0}</td>
         <td class="hv-num">${d.snow_24h_in != null ? `${d.snow_24h_in.toFixed(1)}"` : "—"}</td>
-        <td class="hv-num">${d.temp_mean_f != null ? `${Math.round(d.temp_mean_f)}°F` : "—"}</td>
+        <td class="hv-num">${d.temp_mean_f != null ? `${Math.round(d.temp_mean_f)}°F` : "—"}</td>`;
+
+  const pastRows = (info.past_days || []).map((d) => {
+    const statusHtml = d.observed
+      ? hvObsChipHtml(d.observed)
+      : `<span class="hv-src-pill" title="No @HVconditions status tweet recorded">No report</span>`;
+    return `
+      <tr class="hv-row-past">
+        <td style="white-space:nowrap;font-weight:600;">${hvEsc(hvFmtDateShort(d.date_local))}</td>
+        <td>${statusHtml}</td>
+        ${renderCells(d)}
       </tr>`;
   }).join("");
-  hvSetHtml("hv-table-body", rows);
+
+  const forecastRows = (info.days || []).map((d, idx) => {
+    const srcCls = d.weather_source === "hrrr_3km" ? "hv-src-pill hv-src-hrrr" : "hv-src-pill";
+    const srcLabel = d.weather_source === "hrrr_3km" ? "HRRR 3km" : "GFS";
+    if (idx === 0) {
+      const obsHtml = d.observed ? hvObsChipHtml(d.observed) : "";
+      return `
+      <tr class="hv-row-today">
+        <td style="white-space:nowrap;font-weight:700;">${hvEsc(hvFmtDateShort(d.date_local))} <span class="hv-src-pill hv-src-hrrr">Today</span></td>
+        <td><span class="hv-status-stack">${obsHtml}<span class="${srcCls}">${srcLabel}</span></span></td>
+        ${renderCells(d)}
+      </tr>`;
+    }
+    return `
+      <tr>
+        <td style="white-space:nowrap;font-weight:600;">${hvEsc(hvFmtDateShort(d.date_local))}</td>
+        <td><span class="${srcCls}">${srcLabel}</span></td>
+        ${renderCells(d)}
+      </tr>`;
+  }).join("");
+
+  hvSetHtml("hv-table-body", pastRows + forecastRows);
 }
 
 function hvRenderHistory() {
@@ -1021,7 +1029,6 @@ async function hvInit() {
     hvRenderMobileLiftTabs();
     hvRenderMobileHeroCard();
     hvRenderChart();
-    hvRenderRecentObserved();
     hvRenderTable();
     hvRenderHistory();
   } catch (err) {

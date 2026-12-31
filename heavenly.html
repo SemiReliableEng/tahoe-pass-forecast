@@ -182,6 +182,11 @@
     .hv-num { font-family: var(--font-mono); text-align: right; white-space: nowrap; }
     .hv-prob-high { color: var(--accent-r2); font-weight: 700; }
     .hv-prob-vhigh { color: var(--accent-closure); font-weight: 700; }
+    tr.hv-row-past { background: var(--chart-past-tint); }
+    tr.hv-row-today { background: var(--accent-r2-soft); }
+    tr.hv-row-today td:first-child { box-shadow: inset 3px 0 0 var(--accent-r2); }
+    .hv-status-stack { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .hv-open-time { font-size: 0.7rem; font-family: var(--font-mono); color: var(--ink-muted); }
   </style>
 </head>
 <body>
@@ -267,34 +272,11 @@
         </div>
       </div>
 
-      <div class="panel" id="hv-recent-panel" hidden>
-        <div class="panel-header">
-          <div>
-            <h2 class="panel-title">Recent Observed Hold History</h2>
-            <p class="panel-subtitle">Latest daily statuses recorded from <code>@HVconditions</code>.</p>
-          </div>
-        </div>
-        <div class="table-scroll">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Gondola</th>
-                <th style="text-align:right;">First Open</th>
-                <th>Sky Express</th>
-                <th style="text-align:right;">First Open</th>
-              </tr>
-            </thead>
-            <tbody id="hv-recent-body"></tbody>
-          </table>
-        </div>
-      </div>
-
       <div class="panel">
         <div class="panel-header">
           <div>
-            <h2 class="panel-title" id="hv-table-title">Heavenly Gondola — 7-Day Breakdown</h2>
-            <p class="panel-subtitle" id="hv-table-subtitle">Peak daytime (08:00–16:00 PT) 10m sustained wind, 10m gust, 80m ridge wind, crosswind perpendicular to lift line (all mph), hours ≥35 mph gust, and 24h snowfall.</p>
+            <h2 class="panel-title" id="hv-table-title">Heavenly Gondola — Recent Observed &amp; 7-Day Breakdown</h2>
+            <p class="panel-subtitle" id="hv-table-subtitle">Past 6 days (@HVconditions observed status with model hindcast &amp; winds) flowing into Today and the 7-day forecast (08:00–16:00 PT, winds in mph).</p>
           </div>
           <div class="segmented" id="hv-lift-picker" aria-label="Select lift">
             <button class="seg-btn active" data-lift="gondola">Gondola</button>
@@ -306,7 +288,7 @@
             <thead>
               <tr>
                 <th>Date</th>
-                <th>Model</th>
+                <th>Status / Model</th>
                 <th style="text-align:right;">P(wind)</th>
                 <th style="text-align:right;">P(any)</th>
                 <th>Risk</th>
@@ -360,6 +342,6 @@
     </section>
   </main>
 
-  <script src="./heavenly.js?v=f6a00d15"></script>
+  <script src="./heavenly.js?v=2cef4255"></script>
 </body>
 </html>
