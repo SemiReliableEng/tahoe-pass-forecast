@@ -592,7 +592,7 @@ function pst6hBlockStartMs(iso) {
   return ms - (hrPst % 6) * 3600_000;
 }
 
-function formatOutlookReadoutHtml(h, isSr88, snow6hIn = null) {
+function formatOutlookReadoutHtml(h, isSr88, snow6hIn = null, isPast = false) {
   if (!h) {
     return `
       <div class="readout-row"><span class="readout-item">Tap or drag chart to inspect hours</span></div>
@@ -604,7 +604,9 @@ function formatOutlookReadoutHtml(h, isSr88, snow6hIn = null) {
   const snIn = snow6hIn != null && snow6hIn >= 0.05 ? `${snow6hIn.toFixed(1)}"/6h` : null;
   const statusTag = h.actual_badge
     ? `<span class="readout-item" style="color:${actualStatusColor(h.actual_badge)?.solid || "var(--ink-primary)"}; font-weight:700;">${escapeHtml(shortActualLabel(h.actual_badge))}</span>`
-    : `<span class="readout-item readout-muted">Fcst</span>`;
+    : isPast
+      ? `<span class="readout-item readout-muted">No obs</span>`
+      : `<span class="readout-item readout-muted">Fcst</span>`;
   const clsPart = isSr88
     ? `<span class="readout-item">Spur <strong style="color:var(--accent-closure)">${fmtPct(h.p_spur)}</strong></span><span class="readout-item">Pass <strong style="color:var(--accent-pass)">${fmtPct(h.p_pass)}</strong></span>`
     : `<span class="readout-item">Wx Cls <strong style="color:var(--accent-closure)">${fmtPct(h.p_wx)}</strong></span>`;
@@ -806,12 +808,15 @@ function renderOutlookChart(route, corridor) {
       })
       .join("");
 
+  const xNow = Math.max(pad.left, Math.min(pad.left + plotW, xOf(nowMs)));
+
   // Group contiguous observed actual-status hours into clean segments (Option B: soft vertical wash + thick ribbon on top tier)
   const actualSegs = [];
   activeHours.forEach((h, i) => {
     if (!h.actual_badge) return;
     const x1 = xOf(times[i]);
-    const x2 = Math.min(pad.left + plotW, x1 + hrW);
+    const rawX2 = Math.min(pad.left + plotW, x1 + hrW);
+    const x2 = xNow > pad.left ? Math.min(rawX2, Math.max(x1 + 2, xNow)) : rawX2;
     const prev = actualSegs[actualSegs.length - 1];
     if (prev && prev.badge === h.actual_badge && Math.abs(x1 - prev.x2) <= hrW * 0.6) {
       prev.x2 = x2;
@@ -820,7 +825,6 @@ function renderOutlookChart(route, corridor) {
     }
   });
 
-  const xNow = Math.max(pad.left, Math.min(pad.left + plotW, xOf(nowMs)));
   const xDay3 = xOf(nowMs + 72 * 3600_000);
   const probTicks = [0, 0.25, 0.5, 0.75, 1.0];
   const wxNormTicks = [0, 1 / 3, 2 / 3, 1];
@@ -850,8 +854,13 @@ function renderOutlookChart(route, corridor) {
 
   const ribbonH = isMobile ? 8 : 9;
   const ribbonY = probBot - ribbonH / 2;
+  const pastTrackW = Math.max(0, xNow - pad.left);
   const ribbonLayer = `
-    <rect x="${pad.left}" y="${ribbonY}" width="${plotW}" height="${ribbonH}" fill="var(--chart-ribbon-track)" rx="3"/>
+    ${
+      pastTrackW > 2
+        ? `<rect x="${pad.left}" y="${ribbonY}" width="${pastTrackW.toFixed(1)}" height="${ribbonH}" fill="var(--chart-ribbon-track)" fill-opacity="0.45" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="3 3" rx="3"/>`
+        : ""
+    }
     ${actualSegs
       .map((s) => {
         const col = actualStatusColor(s.badge);
@@ -1016,7 +1025,10 @@ function renderOutlookChart(route, corridor) {
       defaultIdx = i;
     }
   }
-  setHtml("outlook-readout", formatOutlookReadoutHtml(activeHours[defaultIdx], isSr88, getSnow6h(activeHours[defaultIdx])));
+  setHtml(
+    "outlook-readout",
+    formatOutlookReadoutHtml(activeHours[defaultIdx], isSr88, getSnow6h(activeHours[defaultIdx]), times[defaultIdx] <= nowMs)
+  );
 
   const hit = document.getElementById("outlook-hit");
   const crosshair = document.getElementById("outlook-crosshair");
@@ -1071,8 +1083,9 @@ function renderOutlookChart(route, corridor) {
       dotWx.setAttribute("visibility", "hidden");
     }
 
+    const isPast = times[bestIdx] <= nowMs;
     const sn6 = getSnow6h(h);
-    setHtml("outlook-readout", formatOutlookReadoutHtml(h, isSr88, sn6));
+    setHtml("outlook-readout", formatOutlookReadoutHtml(h, isSr88, sn6, isPast));
 
     if (showHoverTooltip && tooltip) {
       const sn6Str = sn6 != null ? `${sn6.toFixed(1)}"` : "—";
@@ -1080,7 +1093,9 @@ function renderOutlookChart(route, corridor) {
       const gustMph = h.g_kmh != null ? `${Math.round(h.g_kmh / 1.60934)} mph` : "—";
       const actualRow = h.actual_badge
         ? `<div class="tooltip-row" style="margin-bottom:4px; padding-bottom:4px; border-bottom:1px solid var(--tooltip-divider);"><span>Actual Caltrans</span><strong style="color:#93c5fd;">${escapeHtml(badgeMeta(h.actual_badge).label)}</strong></div>`
-        : "";
+        : isPast
+          ? `<div class="tooltip-row" style="margin-bottom:4px; padding-bottom:4px; border-bottom:1px solid var(--tooltip-divider);"><span>Actual Caltrans</span><strong style="color:var(--tooltip-muted);">No obs archived</strong></div>`
+          : "";
 
       tooltip.innerHTML = `
         <div class="tooltip-time">${escapeHtml(formatPstShort(h.t))}</div>
