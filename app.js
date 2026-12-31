@@ -269,7 +269,7 @@ function selectCorridor(route, { updateUrl = true } = {}) {
     syncUrlAndTitle();
   }
   if (state.latest) {
-    renderCorridorCards();
+    renderCorridorTabs();
     renderMobilePassTabs();
     renderMobileHeroCard();
     renderOutlookDetail();
@@ -378,6 +378,29 @@ function renderMobilePassTabs() {
   });
 }
 
+function highwayShieldSvg(route) {
+  if (route === "I-80") {
+    return `<svg viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M5 7 C13 10 27 10 35 7 C37 20 31 32 20 37 C9 32 3 20 5 7 Z" fill="#1d4ed8" stroke="var(--border-strong)" stroke-width="1.3"/>
+      <path d="M5.6 7.5 C13 10.3 27 10.3 34.4 7.5 L35.2 13.2 L4.8 13.2 Z" fill="#c53b27"/>
+      <text x="20" y="28.5" text-anchor="middle" fill="#ffffff" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="14">80</text>
+    </svg>`;
+  }
+  if (route === "US-50") {
+    return `<svg viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M7 6 H33 L35 12 C34 25 28 33 20 36 C12 33 6 25 5 12 Z" fill="var(--bg-subtle)" stroke="var(--ink-primary)" stroke-width="1.8"/>
+      <line x1="6" y1="13" x2="34" y2="13" stroke="var(--ink-primary)" stroke-width="1.2"/>
+      <text x="20" y="11" text-anchor="middle" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace" font-weight="700" font-size="5.8">US</text>
+      <text x="20" y="28.5" text-anchor="middle" fill="var(--ink-primary)" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="14">50</text>
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 40 40" aria-hidden="true">
+    <path d="M20 4 C27 4 34 10 34 18 C34 28 28 35 20 37 C12 35 6 28 6 18 C6 10 13 4 20 4 Z" fill="#19744d" stroke="var(--border-strong)" stroke-width="1.3"/>
+    <text x="20" y="12.5" text-anchor="middle" fill="#e2f7ec" font-family="JetBrains Mono, monospace" font-weight="700" font-size="5.6">CA</text>
+    <text x="20" y="28.5" text-anchor="middle" fill="#ffffff" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="14">88</text>
+  </svg>`;
+}
+
 function renderMobileHeroCard() {
   const wrap = document.getElementById("mobile-hero-card");
   if (!wrap || !state.latest) return;
@@ -391,9 +414,12 @@ function renderMobileHeroCard() {
 
   wrap.innerHTML = `
     <div class="card-top">
-      <div>
-        <div class="route-code">${route} <span class="pass-elev">${Number(c.elevation_ft).toLocaleString()} ft</span></div>
-        <div class="pass-name">${escapeHtml(c.pass_name)}</div>
+      <div class="hero-title-group">
+        <span class="highway-shield compact">${highwayShieldSvg(route)}</span>
+        <div>
+          <div class="route-code">${route} <span class="pass-elev">${Number(c.elevation_ft).toLocaleString()} ft</span></div>
+          <div class="pass-name">${escapeHtml(c.pass_name)}</div>
+        </div>
       </div>
       <a class="status-badge ${bm.cls}" href="${caltransUrl}" target="_blank" rel="noopener noreferrer" title="View official live Caltrans road conditions for ${route}">
         ${bm.label}<span class="status-ext-arrow" aria-hidden="true">↗</span>
@@ -417,8 +443,8 @@ function renderMobileHeroCard() {
   `;
 }
 
-function renderCorridorCards() {
-  const wrap = document.getElementById("corridor-cards");
+function renderCorridorTabs() {
+  const wrap = document.getElementById("corridor-tabs");
   if (!wrap || !state.latest) return;
 
   wrap.innerHTML = ROUTES.map((route) => {
@@ -426,49 +452,54 @@ function renderCorridorCards() {
     if (!c) return "";
     const bm = badgeMeta(c.live_status?.badge);
     const caltransUrl = CALTRANS_ROAD_URLS[route] || "https://roads.dot.ca.gov/";
-    const { peakR2, peakWx, totalSnowIn, alertsHtml, sr88Note } = corridorSummaryMetrics(route, c);
+    const { peakR2, peakWx, totalSnowIn } = corridorSummaryMetrics(route, c);
+    const isSelected = state.selectedRoute === route;
 
     return `
-      <div class="corridor-card ${state.selectedRoute === route ? "is-selected" : ""}" role="button" tabindex="0" data-route="${route}" id="card-${route}">
-        <div class="card-top">
-          <div>
-            <div class="route-code">${route} <span class="pass-elev">${Number(c.elevation_ft).toLocaleString()} ft</span></div>
-            <div class="pass-name">${escapeHtml(c.pass_name)}</div>
+      <div
+        class="corridor-tab ${isSelected ? "is-selected" : ""}"
+        role="tab"
+        aria-selected="${isSelected ? "true" : "false"}"
+        aria-controls="outlook-detail-panel"
+        tabindex="${isSelected ? "0" : "-1"}"
+        data-route="${route}"
+        id="tab-pass-${route}"
+      >
+        <span class="highway-shield">${highwayShieldSvg(route)}</span>
+        <div class="tab-body">
+          <div class="tab-row-top">
+            <span class="tab-pass-title">${escapeHtml(ROUTE_DEFAULT_NAMES[route] || c.pass_name)}</span>
+            <a class="status-badge ${bm.cls}" href="${caltransUrl}" target="_blank" rel="noopener noreferrer" title="View official live Caltrans road conditions for ${route}">
+              ${bm.label}<span class="status-ext-arrow" aria-hidden="true">↗</span>
+            </a>
           </div>
-          <a class="status-badge ${bm.cls}" href="${caltransUrl}" target="_blank" rel="noopener noreferrer" title="View official live Caltrans road conditions for ${route}">
-            ${bm.label}<span class="status-ext-arrow" aria-hidden="true">↗</span>
-          </a>
-        </div>
-        ${alertsHtml || sr88Note ? `<div class="alert-strip">${sr88Note}${alertsHtml}</div>` : ""}
-        <div class="card-metrics">
-          <div class="metric-mini">
-            <span class="metric-mini-label">Next 24h R-2+</span>
-            <span class="metric-mini-value ${peakR2 >= 0.5 ? "high-r2" : ""}">${fmtPct(peakR2)}</span>
-          </div>
-          <div class="metric-mini">
-            <span class="metric-mini-label">Next 24h Closure</span>
-            <span class="metric-mini-value ${peakWx >= 0.25 ? "high-cls" : ""}">${fmtPct(peakWx)}</span>
-          </div>
-          <div class="metric-mini">
-            <span class="metric-mini-label">7-Day Snow</span>
-            <span class="metric-mini-value">${totalSnowIn.toFixed(0)}"</span>
+          <div class="tab-metrics">
+            <span>R-2+ <strong class="${peakR2 >= 0.5 ? "high-r2" : ""}">${fmtPct(peakR2)}</strong></span>
+            <span>Cls <strong class="${peakWx >= 0.25 ? "high-cls" : ""}">${fmtPct(peakWx)}</strong></span>
+            <span>7d <strong>${totalSnowIn.toFixed(0)}"</strong></span>
           </div>
         </div>
       </div>
     `;
   }).join("");
 
-  wrap.querySelectorAll(".corridor-card").forEach((card) => {
-    const pick = () => selectCorridor(card.dataset.route);
-    card.addEventListener("click", (ev) => {
+  const tabs = Array.from(wrap.querySelectorAll(".corridor-tab"));
+  tabs.forEach((tab, idx) => {
+    const pick = () => selectCorridor(tab.dataset.route);
+    tab.addEventListener("click", (ev) => {
       if (ev.target.closest("a.status-badge")) return;
       pick();
     });
-    card.addEventListener("keydown", (ev) => {
+    tab.addEventListener("keydown", (ev) => {
       if (ev.target.closest("a.status-badge")) return;
       if (ev.key === "Enter" || ev.key === " ") {
         ev.preventDefault();
         pick();
+      } else if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") {
+        ev.preventDefault();
+        const nextIdx = (idx + (ev.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+        selectCorridor(tabs[nextIdx].dataset.route);
+        document.getElementById(`tab-pass-${tabs[nextIdx].dataset.route}`)?.focus();
       }
     });
   });
@@ -479,11 +510,13 @@ function renderOutlookDetail() {
   const c = state.latest.corridors[route];
   if (!c) return;
 
+  const { alertsHtml, sr88Note } = corridorSummaryMetrics(route, c);
   setText("detail-title", `${route} — ${c.pass_name} (${Number(c.elevation_ft).toLocaleString()} ft)`);
   setText(
     "detail-subtitle",
     `NWS forecast issued ${formatPstShort(c.forecast_issued_at_utc)} · Warm-started with ${c.lookback_hours || 0}h recent SNOTEL & wind`
   );
+  setHtml("detail-alerts", `${sr88Note}${alertsHtml}`);
   syncZoomButtons();
 
   // Legend (predictions + past-24h actual status ribbon, CSS-variable-driven for dark mode)
@@ -1560,7 +1593,7 @@ function bindEvents() {
     state.verifRoute = next.route;
     syncVerifCorridorButtons();
     if (state.latest) {
-      renderCorridorCards();
+      renderCorridorTabs();
       renderMobilePassTabs();
       renderMobileHeroCard();
     }
@@ -1622,7 +1655,7 @@ async function init() {
   try {
     if (loadingEl) loadingEl.hidden = true;
     renderHeaderMeta();
-    renderCorridorCards();
+    renderCorridorTabs();
     renderMobilePassTabs();
     renderMobileHeroCard();
     syncUrlAndTitle();
