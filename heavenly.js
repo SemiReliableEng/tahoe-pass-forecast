@@ -159,6 +159,15 @@ function hvProbClass(p) {
   return "";
 }
 
+function hvGustClass(mph) {
+  if (mph == null || Number.isNaN(Number(mph))) return "";
+  const v = Number(mph);
+  if (v >= 45) return "hv-gust-vhigh";
+  if (v >= 35) return "hv-gust-high";
+  if (v >= 25) return "hv-gust-mod";
+  return "hv-gust-low";
+}
+
 function hvRiskBadge(tier) {
   const t = HV_RISK_LABELS[tier] ? tier : "low";
   return `<span class="hv-risk-badge hv-risk-${t}">${HV_RISK_LABELS[t]}</span>`;
@@ -850,7 +859,7 @@ function hvRenderTable() {
         <td class="hv-num ${hvProbClass(d.p_any_hold)}">${hvFmtPct(d.p_any_hold)}</td>
         <td>${hvRiskBadge(d.risk_tier)}</td>
         <td class="hv-num">${d.ws10_max_mph != null ? `${Number(d.ws10_max_mph).toFixed(1)} mph` : "—"}</td>
-        <td class="hv-num">${d.gust10_max_mph != null ? `${Number(d.gust10_max_mph).toFixed(1)} mph` : "—"}</td>
+        <td class="hv-num ${hvGustClass(d.gust10_max_mph)}">${d.gust10_max_mph != null ? `${Number(d.gust10_max_mph).toFixed(1)} mph` : "—"}</td>
         <td class="hv-num">${d.ws80_max_mph != null ? `${d.ws80_max_mph.toFixed(1)}` : "—"}</td>
         <td class="hv-num">${d.crosswind_80m_mph != null ? `${d.crosswind_80m_mph.toFixed(1)}` : "—"}</td>
         <td style="font-family:var(--font-mono);">${hvEsc(d.wind_dir_cardinal || "—")}</td>

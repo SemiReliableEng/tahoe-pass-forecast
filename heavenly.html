@@ -187,6 +187,14 @@
     tr.hv-row-today td:first-child { box-shadow: inset 3px 0 0 var(--accent-r2); }
     .hv-status-stack { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .hv-open-time { font-size: 0.7rem; font-family: var(--font-mono); color: var(--ink-muted); }
+    .hv-gust-low { color: var(--accent-clear); font-weight: 600; }
+    .hv-gust-mod { color: #a16207; font-weight: 600; }
+    .hv-gust-high { color: #c2410c; font-weight: 700; }
+    .hv-gust-vhigh { color: var(--accent-closure); font-weight: 700; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .hv-gust-mod { color: #facc15; }
+      :root:not([data-theme="light"]) .hv-gust-high { color: #fb923c; }
+    }
   </style>
 </head>
 <body>
@@ -342,6 +350,6 @@
     </section>
   </main>
 
-  <script src="./heavenly.js?v=2cef4255"></script>
+  <script src="./heavenly.js?v=8bea3f27"></script>
 </body>
 </html>
