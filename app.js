@@ -767,13 +767,13 @@ function renderOutlookChart(route, corridor) {
   const sr88Seg = state.sr88Segment;
   const isMobile = isMobileViewport();
   const W = isMobile ? 420 : 960;
-  const H = isSr88 ? (isMobile ? 372 : 452) : isMobile ? 350 : 430;
   const pad = isMobile
     ? { top: 24, right: 34, bottom: 48, left: 38 }
     : { top: 28, right: 44, bottom: 54, left: 46 };
-  const probH = isMobile ? 152 : 200;
-  const tierGap = isSr88 ? (isMobile ? 46 : 50) : isMobile ? 24 : 28;
   const wxH = isMobile ? 102 : 120;
+  const probH = wxH;
+  const tierGap = isSr88 ? (isMobile ? 46 : 50) : isMobile ? 24 : 28;
+  const H = pad.top + probH + tierGap + wxH + pad.bottom;
   const plotW = W - pad.left - pad.right;
   const probTop = pad.top;
   const probBot = probTop + probH;

@@ -509,13 +509,13 @@ function hvRenderChart() {
 
   const isMobile = hvIsMobileViewport();
   const W = isMobile ? 420 : 960;
-  const H = isMobile ? 336 : 416;
   const pad = isMobile
     ? { top: 24, right: 12, bottom: 48, left: 38 }
     : { top: 28, right: 20, bottom: 54, left: 46 };
-  const probH = isMobile ? 148 : 192;
-  const tierGap = isMobile ? 18 : 22;
   const windH = isMobile ? 98 : 120;
+  const probH = windH;
+  const tierGap = isMobile ? 18 : 22;
+  const H = pad.top + probH + tierGap + windH + pad.bottom;
   const plotW = W - pad.left - pad.right;
   const probTop = pad.top;
   const probBot = probTop + probH;
