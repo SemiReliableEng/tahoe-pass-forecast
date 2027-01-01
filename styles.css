@@ -925,6 +925,14 @@ a.alert-tag:focus-visible {
   margin-bottom: 10px;
 }
 
+.chart-legend-bottom {
+  margin-top: 2px;
+  margin-bottom: 0;
+  justify-content: center;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
 .legend-item {
   display: inline-flex;
   align-items: center;

@@ -678,8 +678,6 @@ function renderOutlookDetail() {
     }
     <span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-snow-swatch); border:1px solid var(--accent-snow-stroke);"></span>6h Snow</span>
     <span class="legend-item"><span class="legend-swatch" style="background:none;border-top:2px dashed var(--accent-temp);height:0;"></span>Temp (°F)</span>
-    <span class="legend-item"><span class="legend-swatch band" style="background:var(--chart-day-swatch)"></span>Day (6a–6p)</span>
-    <span class="legend-item"><span class="legend-swatch band" style="background:var(--chart-night-swatch)"></span>Night</span>
     <span class="legend-group">
       <span class="legend-group-label">Actual:</span>
       <span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-clear)"></span>Open</span>
@@ -691,6 +689,13 @@ function renderOutlookDetail() {
           : `<span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-closure)"></span>Closed</span>`
       }
     </span>
+  `
+  );
+  setHtml(
+    "outlook-chart-legend-bottom",
+    `
+    <span class="legend-item"><span class="legend-swatch band" style="background:var(--chart-day-swatch)"></span>Day (6a–6p)</span>
+    <span class="legend-item"><span class="legend-swatch band" style="background:var(--chart-night-swatch)"></span>Night</span>
   `
   );
 
@@ -740,26 +745,24 @@ function formatOutlookReadoutHtml(h, isSr88, snow6hIn = null, isPast = false, sr
     ? `<span class="readout-item" style="color:${actualStatusColor(obsBadge, isSr88 ? sr88Seg : null)?.solid || "var(--ink-primary)"}; font-weight:700;">${obsPrefix}${escapeHtml(shortActualLabel(obsBadge))}</span>`
     : isPast
       ? `<span class="readout-item readout-muted">No obs</span>`
-      : `<span class="readout-item readout-muted">Fcst</span>`;
+      : "";
   const clsPart = isSr88
     ? `<span class="readout-item" style="${sr88Seg === "spur" ? "" : "opacity:0.55;"}">Spur <strong style="color:var(--accent-closure)">${fmtPct(h.p_spur)}</strong></span><span class="readout-item" style="${sr88Seg === "pass" ? "" : "opacity:0.55;"}">Pass <strong style="color:var(--accent-pass)">${fmtPct(h.p_pass)}</strong></span>`
     : `<span class="readout-item">Closure <strong style="color:var(--accent-closure)">${fmtPct(h.p_wx)}</strong></span>`;
-  const wxPart = [snIn, tempF, gustMph].filter(Boolean).join(isSr88 ? "·" : " · ");
+  const wxPart = [snIn, tempF, gustMph].filter(Boolean).join(" · ");
   const timeLabel = isSr88 ? formatPstCompact(h.t) : `${formatPstCompact(h.t)} PST`;
 
   return `
     <div class="readout-row">
       <span class="readout-group">
         <span class="readout-item"><span class="readout-time-badge">${escapeHtml(timeLabel)}</span></span>
-        ${statusTag}
-      </span>
-      <span class="readout-item">${escapeHtml(wxPart)}</span>
-    </div>
-    <div class="readout-row">
-      <span class="readout-group">
         <span class="readout-item">Chain <strong style="color:var(--accent-r2)">${fmtPct(h.p_r2)}</strong></span>
         ${clsPart}
       </span>
+    </div>
+    <div class="readout-row">
+      <span class="readout-item">${escapeHtml(wxPart)}</span>
+      ${statusTag}
     </div>
   `;
 }
