@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=cc3e2f65">
+  <link rel="stylesheet" href="./styles.css?v=f15fe59f">
 </head>
 <body>
   <header class="site-header">
@@ -66,6 +66,10 @@
               <div class="alert-strip detail-alerts" id="detail-alerts"></div>
             </div>
             <div class="panel-actions">
+              <div class="segmented sr88-segment-picker" id="outlook-segment-picker" role="group" aria-label="Select SR-88 pass segment" hidden>
+                <button type="button" class="seg-btn active" data-segment="spur" aria-pressed="true">Spur</button>
+                <button type="button" class="seg-btn" data-segment="pass" aria-pressed="false">Pass</button>
+              </div>
               <div class="segmented" id="outlook-zoom-picker" aria-label="Chart time range">
                 <button class="seg-btn" data-zoom="48h">48h</button>
                 <button class="seg-btn active" data-zoom="7d">7-Day</button>
@@ -144,6 +148,10 @@
             <p class="panel-subtitle">Background bands show actual Caltrans status; lines show what was predicted ahead of time.</p>
           </div>
           <div class="panel-actions">
+            <div class="segmented sr88-segment-picker" id="replay-segment-picker" role="group" aria-label="Select SR-88 pass segment" hidden>
+              <button type="button" class="seg-btn active" data-segment="spur" aria-pressed="true">Carson Spur</button>
+              <button type="button" class="seg-btn" data-segment="pass" aria-pressed="false">Carson Pass</button>
+            </div>
             <div class="segmented" id="replay-target-picker">
               <button class="seg-btn active" data-target="r2">R-2+ Chains</button>
               <button class="seg-btn" data-target="wx">Wx/Avy Cls</button>
@@ -220,6 +228,6 @@
     </div>
   </footer>
 
-  <script type="module" src="./app.js?v=7e4dbfa7"></script>
+  <script type="module" src="./app.js?v=13501d21"></script>
 </body>
 </html>

@@ -50,6 +50,7 @@
   --chart-wash-r1: rgba(217, 119, 6, 0.10);
   --chart-wash-r2: rgba(22, 104, 168, 0.11);
   --chart-wash-closed: rgba(197, 59, 39, 0.13);
+  --chart-wash-pass: rgba(158, 42, 91, 0.13);
   --chart-wash-acc: rgba(107, 114, 128, 0.14);
   --chart-dot-stroke: #ffffff;
   --chart-diagonal: #94a3b8;
@@ -120,6 +121,7 @@
     --chart-wash-r1: rgba(232, 162, 62, 0.13);
     --chart-wash-r2: rgba(88, 166, 232, 0.14);
     --chart-wash-closed: rgba(239, 107, 87, 0.16);
+    --chart-wash-pass: rgba(223, 114, 163, 0.16);
     --chart-wash-acc: rgba(148, 163, 184, 0.15);
     --chart-dot-stroke: #121e2b;
     --chart-diagonal: #4a637d;
@@ -180,6 +182,7 @@
   --chart-wash-r1: rgba(232, 162, 62, 0.13);
   --chart-wash-r2: rgba(88, 166, 232, 0.14);
   --chart-wash-closed: rgba(239, 107, 87, 0.16);
+  --chart-wash-pass: rgba(223, 114, 163, 0.16);
   --chart-wash-acc: rgba(148, 163, 184, 0.15);
   --chart-dot-stroke: #121e2b;
   --chart-diagonal: #4a637d;
@@ -759,6 +762,21 @@ a.status-badge:focus-visible {
   color: var(--accent-warn);
 }
 
+.alert-tag.pass-closed {
+  background: var(--accent-pass-soft);
+  color: var(--accent-pass);
+}
+
+.alert-tag.r2 {
+  background: var(--accent-r2-soft);
+  color: var(--accent-r2);
+}
+
+.alert-tag.open {
+  background: var(--accent-clear-soft);
+  color: var(--accent-clear);
+}
+
 /* Panels */
 .panel {
   min-width: 0;
@@ -998,6 +1016,39 @@ a.status-badge:focus-visible {
   box-shadow: var(--shadow-sm);
 }
 
+.sr88-segment-picker[hidden] {
+  display: none !important;
+}
+
+.sr88-segment-picker .seg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.sr88-segment-picker .seg-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.sr88-segment-picker .seg-status {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.sr88-segment-picker .seg-btn.active[data-segment="spur"] {
+  box-shadow: var(--shadow-sm), inset 0 -2px 0 var(--accent-closure);
+}
+
+.sr88-segment-picker .seg-btn.active[data-segment="pass"] {
+  box-shadow: var(--shadow-sm), inset 0 -2px 0 var(--accent-pass);
+}
+
 /* Desktop Data Tables */
 .table-scroll {
   width: 100%;
@@ -1124,6 +1175,11 @@ a.status-badge:focus-visible {
   color: var(--accent-closure);
 }
 
+.obs-chip-pass-closed {
+  background: var(--accent-pass-soft);
+  color: var(--accent-pass);
+}
+
 .obs-chip-acc {
   background: var(--accent-accident-soft);
   color: var(--accent-accident);
@@ -1133,6 +1189,19 @@ a.status-badge:focus-visible {
   background: var(--bg-inset);
   color: var(--ink-muted);
   font-weight: 600;
+}
+
+.data-table th.col-focused-spur {
+  color: var(--accent-closure);
+}
+
+.data-table th.col-focused-pass {
+  color: var(--accent-pass);
+}
+
+.data-table th.col-dimmed,
+.data-table td.col-dimmed {
+  opacity: 0.42;
 }
 
 .prob-cell {
@@ -1276,6 +1345,10 @@ a.status-badge:focus-visible {
 .prob-pill.pass {
   background: var(--accent-pass-soft);
   color: var(--accent-pass);
+}
+
+.prob-pill.dimmed {
+  opacity: 0.4;
 }
 
 /* Details / Bulletin */
@@ -1606,6 +1679,21 @@ a.status-badge:focus-visible {
   .panel-header {
     margin-bottom: 10px;
     gap: 8px;
+  }
+
+  .panel-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .sr88-segment-picker .seg-btn {
+    padding: 5px 8px;
+    font-size: 0.74rem;
+    gap: 5px;
+  }
+
+  .sr88-segment-picker .seg-status {
+    font-size: 0.66rem;
   }
 
   .panel-title {

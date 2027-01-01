@@ -48,11 +48,17 @@ function readUrlState() {
   const params = new URLSearchParams(window.location.search);
   const hashClean = (window.location.hash || "").replace(/^#/, "").trim();
 
+  const rawPass = params.get("pass") || params.get("route") || hashClean || "";
   const route =
     parseRouteParam(params.get("pass")) ||
     parseRouteParam(params.get("route")) ||
     parseRouteParam(hashClean) ||
     "I-80";
+
+  const segParam = (params.get("segment") || "").trim().toLowerCase();
+  const rawClean = rawPass.trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+  const sr88Segment =
+    segParam === "pass" || (!segParam && rawClean === "carsonpass") ? "pass" : "spur";
 
   const viewParam = (params.get("view") || "").trim().toLowerCase();
   const activeTab =
@@ -63,7 +69,7 @@ function readUrlState() {
   const themeParam = (params.get("theme") || "").trim().toLowerCase();
   const themeOverride = themeParam === "dark" || themeParam === "light" ? themeParam : null;
 
-  return { route, activeTab, themeOverride };
+  return { route, sr88Segment, activeTab, themeOverride };
 }
 
 function applyThemeOverride(themeOverride) {
@@ -83,6 +89,7 @@ const state = {
   activeTab: initialUrlState.activeTab,
   selectedRoute: initialUrlState.route,
   verifRoute: initialUrlState.route,
+  sr88Segment: initialUrlState.sr88Segment,
   themeOverride: initialUrlState.themeOverride,
   outlookZoom: isMobileViewport() ? "48h" : "7d",
   userPickedZoom: false,
@@ -179,42 +186,86 @@ function badgeMeta(badge) {
     case "OPEN":
       return { label: "OPEN", cls: "status-open" };
     case "R-1":
-      return { label: "R-1 CHAINS", cls: "status-r1" };
     case "R-2":
-      return { label: "R-2 CHAINS", cls: "status-r2" };
     case "R-3":
-      return { label: "R-3 CHAINS", cls: "status-closed" };
+      return { label: "CHAIN", cls: "status-r2" };
     case "AVY_CLOSED":
-      return { label: "AVY CLOSED", cls: "status-closed" };
     case "WX_CLOSED":
-      return { label: "WX CLOSED", cls: "status-closed" };
     case "CLOSED":
-      return { label: "CLOSED", cls: "status-closed" };
     case "ACCIDENT_CLOSED":
-      return { label: "ACCIDENT CLS", cls: "status-accident" };
+      return { label: "CLOSED", cls: "status-closed" };
     default:
       return { label: badge || "UNKNOWN", cls: "status-accident" };
   }
 }
 
-function actualStatusColor(badge) {
+function isClosedBadge(badge) {
+  return badge === "AVY_CLOSED" || badge === "WX_CLOSED" || badge === "CLOSED" || badge === "ACCIDENT_CLOSED";
+}
+
+function actualStatusColor(badge, segment = null) {
   switch (badge) {
     case "OPEN":
       return { solid: "var(--accent-clear)", wash: null };
     case "R-1":
-      return { solid: "var(--accent-warn)", wash: "var(--chart-wash-r1)" };
     case "R-2":
     case "R-3":
       return { solid: "var(--accent-r2)", wash: "var(--chart-wash-r2)" };
     case "AVY_CLOSED":
     case "WX_CLOSED":
     case "CLOSED":
-      return { solid: "var(--accent-closure)", wash: "var(--chart-wash-closed)" };
     case "ACCIDENT_CLOSED":
-      return { solid: "var(--accent-accident)", wash: "var(--chart-wash-acc)" };
+      if (segment === "pass") {
+        return { solid: "var(--accent-pass)", wash: "var(--chart-wash-pass)" };
+      }
+      return { solid: "var(--accent-closure)", wash: "var(--chart-wash-closed)" };
     default:
       return null;
   }
+}
+
+function sr88LiveSegmentBadge(liveStatus, segment) {
+  if (!liveStatus) return "UNKNOWN";
+  const explicit = segment === "spur" ? liveStatus.spur_badge : liveStatus.pass_badge;
+  if (explicit) return explicit;
+  const segClosed = segment === "spur" ? Boolean(liveStatus.carson_spur_closed) : Boolean(liveStatus.carson_pass_closed);
+  if (segClosed) {
+    if (liveStatus.has_avalanche_closure && (segment === "spur" || !liveStatus.carson_spur_closed)) {
+      return "AVY_CLOSED";
+    }
+    if (liveStatus.has_weather_closure) return "WX_CLOSED";
+    return "CLOSED";
+  }
+  const cl = liveStatus.chain_level;
+  if (cl === "R-1" || cl === "R-2" || cl === "R-3") return cl;
+  if (liveStatus.badge === "OPEN" || liveStatus.badge === "R-1" || liveStatus.badge === "R-2" || liveStatus.badge === "R-3") {
+    return liveStatus.badge;
+  }
+  return liveStatus.badge === "UNKNOWN" ? "UNKNOWN" : "OPEN";
+}
+
+function sr88HourlySegmentBadge(h, segment) {
+  if (!h) return null;
+  const explicit = segment === "spur" ? h.actual_spur_badge : h.actual_pass_badge;
+  if (explicit) return explicit;
+  if (!h.actual_badge) return null;
+  const flag = segment === "spur" ? h.actual_spur : h.actual_pass;
+  if (flag === 1) {
+    if (segment === "pass" && h.actual_badge === "AVY_CLOSED" && h.actual_spur === 1) {
+      return "WX_CLOSED";
+    }
+    return isClosedBadge(h.actual_badge) ? h.actual_badge : "WX_CLOSED";
+  }
+  if (flag === 0 && isClosedBadge(h.actual_badge)) {
+    return h.actual_r2 ? "R-2" : "OPEN";
+  }
+  return h.actual_badge;
+}
+
+function sr88BlockObservedBadge(b, segment) {
+  if (!b || b.period === "forecast") return null;
+  const explicit = segment === "spur" ? b.observed_spur_status : b.observed_pass_status;
+  return explicit ?? b.observed_status ?? null;
 }
 
 function escapeHtml(s) {
@@ -243,6 +294,9 @@ function syncUrlAndTitle() {
   const slug = ROUTE_TO_SLUG[route] || "i80";
   const params = new URLSearchParams();
   params.set("pass", slug);
+  if (route === "SR-88" && state.sr88Segment === "pass") {
+    params.set("segment", "pass");
+  }
   if (state.activeTab === "verification") {
     params.set("view", "verification");
   }
@@ -277,11 +331,60 @@ function syncZoomButtons() {
   });
 }
 
+function syncSr88SegmentPickers() {
+  const sr88 = state.latest?.corridors?.["SR-88"];
+  const spurBadge = sr88LiveSegmentBadge(sr88?.live_status, "spur");
+  const passBadge = sr88LiveSegmentBadge(sr88?.live_status, "pass");
+  const spurDot = actualStatusColor(spurBadge, "spur")?.solid || "var(--accent-accident)";
+  const passDot = actualStatusColor(passBadge, "pass")?.solid || "var(--accent-accident)";
+  const spurShort = shortActualLabel(spurBadge);
+  const passShort = shortActualLabel(passBadge);
+
+  const configs = [
+    { id: "outlook-segment-picker", visible: state.selectedRoute === "SR-88", fullNames: false },
+    { id: "replay-segment-picker", visible: state.verifRoute === "SR-88", fullNames: true },
+  ];
+
+  configs.forEach(({ id, visible, fullNames }) => {
+    const picker = document.getElementById(id);
+    if (!picker) return;
+    picker.hidden = !visible;
+    picker.querySelectorAll(".seg-btn").forEach((btn) => {
+      const seg = btn.dataset.segment === "pass" ? "pass" : "spur";
+      const isActive = state.sr88Segment === seg;
+      btn.classList.toggle("active", isActive);
+      btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+      const dot = seg === "spur" ? spurDot : passDot;
+      const label = seg === "spur" ? (fullNames ? "Carson Spur" : "Spur") : fullNames ? "Carson Pass" : "Pass";
+      const statusTxt = seg === "spur" ? spurShort : passShort;
+      const statusHtml = statusTxt && statusTxt !== "—" && statusTxt !== "UNKNOWN" ? `<span class="seg-status">${escapeHtml(statusTxt)}</span>` : "";
+      btn.innerHTML = `<span class="seg-dot" style="background:${dot}" aria-hidden="true"></span><span>${label}</span>${statusHtml}`;
+    });
+  });
+}
+
+function selectSr88Segment(segment, { updateUrl = true } = {}) {
+  const next = segment === "pass" ? "pass" : "spur";
+  if (state.sr88Segment === next) return;
+  state.sr88Segment = next;
+  if (updateUrl) {
+    syncUrlAndTitle();
+  }
+  syncSr88SegmentPickers();
+  if (state.latest && state.selectedRoute === "SR-88") {
+    renderOutlookDetail();
+  }
+  if (state.activeTab === "verification" && state.verification && state.verifRoute === "SR-88") {
+    renderVerificationView();
+  }
+}
+
 function selectCorridor(route, { updateUrl = true } = {}) {
   if (!ROUTES.includes(route)) return;
   state.selectedRoute = route;
   state.verifRoute = route;
   syncVerifCorridorButtons();
+  syncSr88SegmentPickers();
   if (updateUrl) {
     syncUrlAndTitle();
   }
@@ -320,10 +423,18 @@ function setTab(tab, { updateUrl = true } = {}) {
   }
   if (state.activeTab === "verification") {
     syncVerifCorridorButtons();
+    syncSr88SegmentPickers();
     renderVerificationView();
   } else if (state.latest) {
     renderOutlookDetail();
   }
+}
+
+function alertTagClassForBadge(badge, segment = null) {
+  if (isClosedBadge(badge)) return segment === "pass" ? "pass-closed" : "";
+  if (badge === "R-1" || badge === "R-2" || badge === "R-3") return "r2";
+  if (badge === "OPEN") return "open";
+  return "";
 }
 
 function corridorSummaryMetrics(route, c) {
@@ -344,10 +455,13 @@ function corridorSummaryMetrics(route, c) {
 
   let sr88Note = "";
   if (route === "SR-88" && (c.live_status?.carson_spur_closed || c.live_status?.carson_pass_closed)) {
-    const parts = [];
-    if (c.live_status.carson_spur_closed) parts.push("Spur Closed");
-    if (c.live_status.carson_pass_closed) parts.push("Pass Closed");
-    sr88Note = `<span class="alert-tag">${parts.join(" · ")}</span>`;
+    const spurBadge = sr88LiveSegmentBadge(c.live_status, "spur");
+    const passBadge = sr88LiveSegmentBadge(c.live_status, "pass");
+    const spurCls = alertTagClassForBadge(spurBadge, "spur");
+    const passCls = alertTagClassForBadge(passBadge, "pass");
+    sr88Note =
+      `<span class="alert-tag ${spurCls}">Spur: ${escapeHtml(shortActualLabel(spurBadge))}</span>` +
+      `<span class="alert-tag ${passCls}">Pass: ${escapeHtml(shortActualLabel(passBadge))}</span>`;
   }
 
   return { peakR2, peakWx, totalSnowIn, alertsHtml, sr88Note };
@@ -530,17 +644,19 @@ function renderOutlookDetail() {
   );
   setHtml("detail-alerts", `${sr88Note}${alertsHtml}`);
   syncZoomButtons();
+  syncSr88SegmentPickers();
 
   // Legend (predictions + past-24h actual status ribbon, CSS-variable-driven for dark mode)
   const isSr88 = route === "SR-88";
+  const seg = state.sr88Segment;
   setHtml(
     "outlook-chart-legend",
     `
     <span class="legend-item"><span class="legend-swatch" style="background:var(--accent-r2)"></span>R-2+ Pred</span>
     ${
       isSr88
-        ? `<span class="legend-item"><span class="legend-swatch" style="background:var(--accent-closure)"></span>Spur Cls</span>
-           <span class="legend-item"><span class="legend-swatch" style="background:var(--accent-pass)"></span>Pass Cls</span>`
+        ? `<span class="legend-item" style="${seg === "spur" ? "font-weight:700;color:var(--ink-primary);" : "opacity:0.55;"}"><span class="legend-swatch" style="background:var(--accent-closure)"></span>Spur Cls</span>
+           <span class="legend-item" style="${seg === "pass" ? "font-weight:700;color:var(--ink-primary);" : "opacity:0.55;"}"><span class="legend-swatch" style="background:none;border-top:2px dashed var(--accent-pass);height:0;"></span>Pass Cls</span>`
         : `<span class="legend-item"><span class="legend-swatch" style="background:var(--accent-closure)"></span>Wx Closure</span>`
     }
     <span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-snow-swatch); border:1px solid var(--accent-snow-stroke);"></span>6h Snow</span>
@@ -548,9 +664,13 @@ function renderOutlookDetail() {
     <span class="legend-item"><span class="legend-swatch band" style="background:var(--chart-day-swatch)"></span>Day (6a–6p)</span>
     <span class="legend-item"><span class="legend-swatch band" style="background:var(--chart-night-swatch)"></span>Night</span>
     <span class="legend-item" style="margin-left:2px; padding-left:8px; border-left:1px solid var(--border-hairline);"><span class="legend-swatch bar" style="background:var(--accent-clear)"></span>Actual Open</span>
-    <span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-warn)"></span>R-1</span>
-    <span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-r2)"></span>R-2+</span>
-    <span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-closure)"></span>Closed</span>
+    <span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-r2)"></span>Chain</span>
+    ${
+      isSr88
+        ? `<span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-closure)"></span>Spur Closed</span>
+           <span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-pass)"></span>Pass Closed</span>`
+        : `<span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-closure)"></span>Closed</span>`
+    }
   `
   );
 
@@ -565,19 +685,14 @@ function shortActualLabel(badge) {
     case "OPEN":
       return "OPEN";
     case "R-1":
-      return "R-1";
     case "R-2":
-      return "R-2";
     case "R-3":
-      return "R-3";
+      return "CHAIN";
     case "AVY_CLOSED":
-      return "AVY CLS";
     case "WX_CLOSED":
-      return "WX CLS";
     case "CLOSED":
-      return "CLOSED";
     case "ACCIDENT_CLOSED":
-      return "ACC CLS";
+      return "CLOSED";
     default:
       return badge || "—";
   }
@@ -589,7 +704,7 @@ function pst6hBlockStartMs(iso) {
   return ms - (hrPst % 6) * 3600_000;
 }
 
-function formatOutlookReadoutHtml(h, isSr88, snow6hIn = null, isPast = false) {
+function formatOutlookReadoutHtml(h, isSr88, snow6hIn = null, isPast = false, sr88Seg = "spur") {
   if (!h) {
     return `
       <div class="readout-row"><span class="readout-item">Tap or drag chart to inspect hours</span></div>
@@ -599,20 +714,23 @@ function formatOutlookReadoutHtml(h, isSr88, snow6hIn = null, isPast = false) {
   const tempF = h.tc != null ? `${Math.round((h.tc * 9) / 5 + 32)}°F` : "—";
   const gustMph = h.g_kmh != null ? `${Math.round(h.g_kmh / 1.60934)}mph` : "—";
   const snIn = snow6hIn != null && snow6hIn >= 0.05 ? `${snow6hIn.toFixed(1)}"/6h` : null;
-  const statusTag = h.actual_badge
-    ? `<span class="readout-item" style="color:${actualStatusColor(h.actual_badge)?.solid || "var(--ink-primary)"}; font-weight:700;">${escapeHtml(shortActualLabel(h.actual_badge))}</span>`
+  const obsBadge = isSr88 ? sr88HourlySegmentBadge(h, sr88Seg) : h.actual_badge;
+  const obsPrefix = isSr88 && obsBadge ? (sr88Seg === "spur" ? "Spur " : "Pass ") : "";
+  const statusTag = obsBadge
+    ? `<span class="readout-item" style="color:${actualStatusColor(obsBadge, isSr88 ? sr88Seg : null)?.solid || "var(--ink-primary)"}; font-weight:700;">${obsPrefix}${escapeHtml(shortActualLabel(obsBadge))}</span>`
     : isPast
       ? `<span class="readout-item readout-muted">No obs</span>`
       : `<span class="readout-item readout-muted">Fcst</span>`;
   const clsPart = isSr88
-    ? `<span class="readout-item">Spur <strong style="color:var(--accent-closure)">${fmtPct(h.p_spur)}</strong></span><span class="readout-item">Pass <strong style="color:var(--accent-pass)">${fmtPct(h.p_pass)}</strong></span>`
+    ? `<span class="readout-item" style="${sr88Seg === "spur" ? "" : "opacity:0.55;"}">Spur <strong style="color:var(--accent-closure)">${fmtPct(h.p_spur)}</strong></span><span class="readout-item" style="${sr88Seg === "pass" ? "" : "opacity:0.55;"}">Pass <strong style="color:var(--accent-pass)">${fmtPct(h.p_pass)}</strong></span>`
     : `<span class="readout-item">Wx Cls <strong style="color:var(--accent-closure)">${fmtPct(h.p_wx)}</strong></span>`;
-  const wxPart = [snIn, tempF, gustMph].filter(Boolean).join(" · ");
+  const wxPart = [snIn, tempF, gustMph].filter(Boolean).join(isSr88 ? "·" : " · ");
+  const timeLabel = isSr88 ? formatPstCompact(h.t) : `${formatPstCompact(h.t)} PST`;
 
   return `
     <div class="readout-row">
       <span class="readout-group">
-        <span class="readout-item"><strong>${escapeHtml(formatPstCompact(h.t))} PST</strong></span>
+        <span class="readout-item"><strong>${escapeHtml(timeLabel)}</strong></span>
         ${statusTag}
       </span>
       <span class="readout-item">${escapeHtml(wxPart)}</span>
@@ -659,14 +777,16 @@ function renderOutlookChart(route, corridor) {
     : allHours;
   const activeHours = hours.length >= 2 ? hours : allHours;
 
+  const isSr88 = route === "SR-88";
+  const sr88Seg = state.sr88Segment;
   const isMobile = isMobileViewport();
   const W = isMobile ? 420 : 960;
-  const H = isMobile ? 350 : 430;
+  const H = isSr88 ? (isMobile ? 372 : 452) : isMobile ? 350 : 430;
   const pad = isMobile
     ? { top: 24, right: 34, bottom: 48, left: 38 }
     : { top: 28, right: 44, bottom: 54, left: 46 };
   const probH = isMobile ? 152 : 200;
-  const tierGap = isMobile ? 24 : 28;
+  const tierGap = isSr88 ? (isMobile ? 46 : 50) : isMobile ? 24 : 28;
   const wxH = isMobile ? 102 : 120;
   const plotW = W - pad.left - pad.right;
   const probTop = pad.top;
@@ -728,7 +848,6 @@ function renderOutlookChart(route, corridor) {
   const showFreezeLine = validTempsF.length > 0 && 32 > tempMinF + 1 && 32 < tempMaxF - 1;
   const yFreeze = yTemp(32);
 
-  const isSr88 = route === "SR-88";
   const isPastPt = (i) => times[i] <= nowMs;
   const isFutPt = (i) => times[i] > nowMs;
   const pathOf = (getter, yMapper = yProb, filterFn = null) => {
@@ -836,20 +955,31 @@ function renderOutlookChart(route, corridor) {
 
   const xNow = Math.max(pad.left, Math.min(pad.left + plotW, xOf(nowMs)));
 
-  // Group contiguous observed actual-status hours into clean segments (Option B: soft vertical wash + thick ribbon on top tier)
-  const actualSegs = [];
-  activeHours.forEach((h, i) => {
-    if (!h.actual_badge) return;
-    const x1 = xOf(times[i]);
-    const rawX2 = Math.min(pad.left + plotW, x1 + hrW);
-    const x2 = xNow > pad.left ? Math.min(rawX2, Math.max(x1 + 2, xNow)) : rawX2;
-    const prev = actualSegs[actualSegs.length - 1];
-    if (prev && prev.badge === h.actual_badge && Math.abs(x1 - prev.x2) <= hrW * 0.6) {
-      prev.x2 = x2;
-    } else {
-      actualSegs.push({ badge: h.actual_badge, x1, x2 });
-    }
-  });
+  // Group contiguous observed actual-status hours into clean segments
+  const buildActualSegs = (badgeFn) => {
+    const segs = [];
+    activeHours.forEach((h, i) => {
+      const badge = badgeFn(h);
+      if (!badge) return;
+      const key = shortActualLabel(badge);
+      const x1 = xOf(times[i]);
+      const rawX2 = Math.min(pad.left + plotW, x1 + hrW);
+      const x2 = xNow > pad.left ? Math.min(rawX2, Math.max(x1 + 2, xNow)) : rawX2;
+      const prev = segs[segs.length - 1];
+      if (prev && prev.key === key && Math.abs(x1 - prev.x2) <= hrW * 0.6) {
+        prev.x2 = x2;
+      } else {
+        segs.push({ key, badge, x1, x2 });
+      }
+    });
+    return segs;
+  };
+
+  const actualSegs = isSr88
+    ? buildActualSegs((h) => sr88HourlySegmentBadge(h, sr88Seg))
+    : buildActualSegs((h) => h.actual_badge);
+  const spurActualSegs = isSr88 ? buildActualSegs((h) => sr88HourlySegmentBadge(h, "spur")) : [];
+  const passActualSegs = isSr88 ? buildActualSegs((h) => sr88HourlySegmentBadge(h, "pass")) : [];
 
   const xDay3 = xOf(nowMs + 72 * 3600_000);
   const probTicks = [0, 0.25, 0.5, 0.75, 1.0];
@@ -869,32 +999,70 @@ function renderOutlookChart(route, corridor) {
     })
     .join("");
 
-  // Option B: soft vertical wash behind probability curves + thick status ribbon along probability tier x-axis
+  // Soft vertical wash behind probability curves (segment-aware on SR-88)
   const washLayer = actualSegs
     .map((s) => {
-      const col = actualStatusColor(s.badge);
+      const col = actualStatusColor(s.badge, isSr88 ? sr88Seg : null);
       if (!col || !col.wash) return "";
       return `<rect x="${s.x1.toFixed(1)}" y="${probTop}" width="${Math.max(2, s.x2 - s.x1).toFixed(1)}" height="${probH}" fill="${col.wash}"/>`;
     })
     .join("");
 
-  const ribbonH = isMobile ? 8 : 9;
-  const ribbonY = probBot - ribbonH / 2;
   const pastTrackW = Math.max(0, xNow - pad.left);
-  const ribbonLayer = `
-    ${
-      pastTrackW > 2
-        ? `<rect x="${pad.left}" y="${ribbonY}" width="${pastTrackW.toFixed(1)}" height="${ribbonH}" fill="var(--chart-ribbon-track)" fill-opacity="0.45" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="3 3" rx="3"/>`
-        : ""
-    }
-    ${actualSegs
-      .map((s) => {
-        const col = actualStatusColor(s.badge);
-        if (!col) return "";
-        return `<rect x="${s.x1.toFixed(1)}" y="${ribbonY}" width="${Math.max(3, s.x2 - s.x1).toFixed(1)}" height="${ribbonH}" fill="${col.solid}" rx="2"/>`;
-      })
-      .join("")}
-  `;
+  let ribbonLayer = "";
+  if (isSr88) {
+    const spurActive = sr88Seg === "spur";
+    const passActive = sr88Seg === "pass";
+    const trackH = 6;
+    const spurY = probBot + 8;
+    const passY = probBot + 17;
+    const labelSize = isMobile ? 8.5 : 9.2;
+    const renderDualTrack = (segs, segName, y, isFocused) => {
+      const op = isFocused ? "1" : "0.32";
+      const lblFill = isFocused ? "var(--ink-primary)" : "var(--ink-muted)";
+      const lblWeight = isFocused ? "700" : "500";
+      const lblText = segName === "spur" ? "Spur" : "Pass";
+      return `
+        <text x="${pad.left - 7}" y="${(y + trackH - 0.5).toFixed(1)}" text-anchor="end" fill="${lblFill}" font-size="${labelSize}" font-weight="${lblWeight}" font-family="JetBrains Mono, monospace">${lblText}</text>
+        ${
+          pastTrackW > 2
+            ? `<rect x="${pad.left}" y="${y}" width="${pastTrackW.toFixed(1)}" height="${trackH}" fill="var(--chart-ribbon-track)" fill-opacity="${isFocused ? "0.5" : "0.25"}" stroke="var(--border-strong)" stroke-opacity="${isFocused ? "0.8" : "0.35"}" stroke-width="0.9" stroke-dasharray="3 3" rx="2"/>`
+            : ""
+        }
+        ${segs
+          .map((s) => {
+            const col = actualStatusColor(s.badge, segName);
+            if (!col) return "";
+            return `<rect x="${s.x1.toFixed(1)}" y="${y}" width="${Math.max(3, s.x2 - s.x1).toFixed(1)}" height="${trackH}" fill="${col.solid}" fill-opacity="${op}" rx="1.8"/>`;
+          })
+          .join("")}
+      `;
+    };
+    ribbonLayer =
+      renderDualTrack(spurActualSegs, "spur", spurY, spurActive) +
+      renderDualTrack(passActualSegs, "pass", passY, passActive);
+  } else {
+    const ribbonH = isMobile ? 8 : 9;
+    const ribbonY = probBot - ribbonH / 2;
+    ribbonLayer = `
+      ${
+        pastTrackW > 2
+          ? `<rect x="${pad.left}" y="${ribbonY}" width="${pastTrackW.toFixed(1)}" height="${ribbonH}" fill="var(--chart-ribbon-track)" fill-opacity="0.45" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="3 3" rx="3"/>`
+          : ""
+      }
+      ${actualSegs
+        .map((s) => {
+          const col = actualStatusColor(s.badge);
+          if (!col) return "";
+          return `<rect x="${s.x1.toFixed(1)}" y="${ribbonY}" width="${Math.max(3, s.x2 - s.x1).toFixed(1)}" height="${ribbonH}" fill="${col.solid}" rx="2"/>`;
+        })
+        .join("")}
+    `;
+  }
+
+  const spurFocused = !isSr88 || sr88Seg === "spur";
+  const passFocused = isSr88 && sr88Seg === "pass";
+  const dotWxFill = isSr88 && sr88Seg === "pass" ? "var(--accent-pass)" : "var(--accent-closure)";
 
   const dayLabelY = wxBot + (showMicroTimeTicks ? (isMobile ? 33 : 37) : 25);
 
@@ -930,7 +1098,7 @@ function renderOutlookChart(route, corridor) {
         : ""
     }
 
-    <!-- Option B: Soft vertical wash for actual past R-2+ / closures (top tier) -->
+    <!-- Soft vertical wash for actual past R-2+ / closures (top tier) -->
     ${washLayer}
 
     <!-- Top Tier: Restriction Probability gridlines & left axis -->
@@ -1003,17 +1171,17 @@ function renderOutlookChart(route, corridor) {
       )
       .join("")}
 
-    <!-- Top Tier series: Probability curves (past prior-fcst dashed vs future forecast solid) + Option B status ribbon -->
+    <!-- Top Tier series: Probability curves (past prior-fcst dashed vs future forecast solid) + status ribbon -->
     ${areaR2Past ? `<path d="${areaR2Past}" fill="url(#r2Fill)" fill-opacity="0.45"/>` : ""}
     ${areaR2Fut ? `<path d="${areaR2Fut}" fill="url(#r2Fill)"/>` : ""}
     ${pathR2Past ? `<path d="${pathR2Past}" fill="none" stroke="var(--accent-r2)" stroke-width="1.8" stroke-opacity="0.58" stroke-dasharray="4 3" stroke-linejoin="round"/>` : ""}
     ${pathR2Fut ? `<path d="${pathR2Fut}" fill="none" stroke="var(--accent-r2)" stroke-width="2.4" stroke-linejoin="round"/>` : ""}
     ${
       isSr88
-        ? `${pathWxPast ? `<path d="${pathWxPast}" fill="none" stroke="var(--accent-closure)" stroke-width="1.7" stroke-opacity="0.58" stroke-dasharray="4 3" stroke-linejoin="round"/>` : ""}
-           ${pathWxFut ? `<path d="${pathWxFut}" fill="none" stroke="var(--accent-closure)" stroke-width="2.1" stroke-linejoin="round"/>` : ""}
-           ${pathPassPast ? `<path d="${pathPassPast}" fill="none" stroke="var(--accent-pass)" stroke-width="1.5" stroke-opacity="0.5" stroke-dasharray="3 3" stroke-linejoin="round"/>` : ""}
-           ${pathPassFut ? `<path d="${pathPassFut}" fill="none" stroke="var(--accent-pass)" stroke-width="1.9" stroke-dasharray="5 3" stroke-linejoin="round"/>` : ""}`
+        ? `${pathWxPast ? `<path d="${pathWxPast}" fill="none" stroke="var(--accent-closure)" stroke-width="${spurFocused ? "1.8" : "1.2"}" stroke-opacity="${spurFocused ? "0.62" : "0.24"}" stroke-dasharray="4 3" stroke-linejoin="round"/>` : ""}
+           ${pathWxFut ? `<path d="${pathWxFut}" fill="none" stroke="var(--accent-closure)" stroke-width="${spurFocused ? "2.4" : "1.35"}" stroke-opacity="${spurFocused ? "1" : "0.28"}" stroke-linejoin="round"/>` : ""}
+           ${pathPassPast ? `<path d="${pathPassPast}" fill="none" stroke="var(--accent-pass)" stroke-width="${passFocused ? "1.8" : "1.2"}" stroke-opacity="${passFocused ? "0.62" : "0.24"}" stroke-dasharray="3 3" stroke-linejoin="round"/>` : ""}
+           ${pathPassFut ? `<path d="${pathPassFut}" fill="none" stroke="var(--accent-pass)" stroke-width="${passFocused ? "2.4" : "1.35"}" stroke-opacity="${passFocused ? "1" : "0.28"}" stroke-dasharray="5 3" stroke-linejoin="round"/>` : ""}`
         : `${pathWxPast ? `<path d="${pathWxPast}" fill="none" stroke="var(--accent-closure)" stroke-width="1.7" stroke-opacity="0.58" stroke-dasharray="4 3" stroke-linejoin="round"/>` : ""}
            ${pathWxFut ? `<path d="${pathWxFut}" fill="none" stroke="var(--accent-closure)" stroke-width="2.2" stroke-linejoin="round"/>` : ""}`
     }
@@ -1039,7 +1207,7 @@ function renderOutlookChart(route, corridor) {
     <!-- Synchronized crosshair & highlight dots across both tiers -->
     <line id="outlook-crosshair" x1="0" y1="${probTop}" x2="0" y2="${wxBot}" stroke="var(--ink-primary)" stroke-opacity="0.38" stroke-width="1" visibility="hidden"/>
     <circle id="outlook-dot-r2" r="4.5" fill="var(--accent-r2)" stroke="var(--chart-dot-stroke)" stroke-width="1.5" visibility="hidden"/>
-    <circle id="outlook-dot-wx" r="4.5" fill="var(--accent-closure)" stroke="var(--chart-dot-stroke)" stroke-width="1.5" visibility="hidden"/>
+    <circle id="outlook-dot-wx" r="4.5" fill="${dotWxFill}" stroke="var(--chart-dot-stroke)" stroke-width="1.5" visibility="hidden"/>
     <circle id="outlook-dot-temp" r="4.0" fill="var(--accent-temp)" stroke="var(--chart-dot-stroke)" stroke-width="1.5" visibility="hidden"/>
     <rect id="outlook-hit" x="${pad.left}" y="${probTop}" width="${plotW}" height="${wxBot - probTop + 8}" fill="transparent" style="cursor:crosshair;"/>
   `;
@@ -1058,7 +1226,7 @@ function renderOutlookChart(route, corridor) {
   }
   setHtml(
     "outlook-readout",
-    formatOutlookReadoutHtml(activeHours[defaultIdx], isSr88, getSnow6h(activeHours[defaultIdx]), times[defaultIdx] <= nowMs)
+    formatOutlookReadoutHtml(activeHours[defaultIdx], isSr88, getSnow6h(activeHours[defaultIdx]), times[defaultIdx] <= nowMs, sr88Seg)
   );
 
   const hit = document.getElementById("outlook-hit");
@@ -1105,7 +1273,7 @@ function renderOutlookChart(route, corridor) {
       dotR2.setAttribute("visibility", "hidden");
     }
 
-    const wxVal = isSr88 ? h.p_spur : h.p_wx;
+    const wxVal = isSr88 ? (sr88Seg === "pass" ? h.p_pass : h.p_spur) : h.p_wx;
     if (wxVal != null) {
       dotWx.setAttribute("cx", cx.toFixed(1));
       dotWx.setAttribute("cy", yProb(wxVal).toFixed(1));
@@ -1116,17 +1284,29 @@ function renderOutlookChart(route, corridor) {
 
     const isPast = times[bestIdx] <= nowMs;
     const sn6 = getSnow6h(h);
-    setHtml("outlook-readout", formatOutlookReadoutHtml(h, isSr88, sn6, isPast));
+    setHtml("outlook-readout", formatOutlookReadoutHtml(h, isSr88, sn6, isPast, sr88Seg));
 
     if (showHoverTooltip && tooltip) {
       const sn6Str = sn6 != null ? `${sn6.toFixed(1)}"` : "—";
       const tempF = h.tc != null ? `${Math.round((h.tc * 9) / 5 + 32)}°F` : "—";
       const gustMph = h.g_kmh != null ? `${Math.round(h.g_kmh / 1.60934)} mph` : "—";
-      const actualRow = h.actual_badge
-        ? `<div class="tooltip-row" style="margin-bottom:4px; padding-bottom:4px; border-bottom:1px solid var(--tooltip-divider);"><span>Actual Caltrans</span><strong style="color:#93c5fd;">${escapeHtml(badgeMeta(h.actual_badge).label)}</strong></div>`
-        : isPast
-          ? `<div class="tooltip-row" style="margin-bottom:4px; padding-bottom:4px; border-bottom:1px solid var(--tooltip-divider);"><span>Actual Caltrans</span><strong style="color:var(--tooltip-muted);">No obs archived</strong></div>`
-          : "";
+      let actualRow = "";
+      if (isSr88) {
+        const spurObs = sr88HourlySegmentBadge(h, "spur");
+        const passObs = sr88HourlySegmentBadge(h, "pass");
+        if (spurObs || passObs) {
+          actualRow = `<div style="margin-bottom:4px; padding-bottom:4px; border-bottom:1px solid var(--tooltip-divider);">
+            <div class="tooltip-row" style="${sr88Seg === "spur" ? "" : "opacity:0.65;"}"><span>Actual Spur</span><strong style="color:${isClosedBadge(spurObs) ? "#fca5a5" : "#93c5fd"};">${escapeHtml(badgeMeta(spurObs).label)}</strong></div>
+            <div class="tooltip-row" style="${sr88Seg === "pass" ? "" : "opacity:0.65;"}"><span>Actual Pass</span><strong style="color:${isClosedBadge(passObs) ? "#f9a8d4" : "#93c5fd"};">${escapeHtml(badgeMeta(passObs).label)}</strong></div>
+          </div>`;
+        } else if (isPast) {
+          actualRow = `<div class="tooltip-row" style="margin-bottom:4px; padding-bottom:4px; border-bottom:1px solid var(--tooltip-divider);"><span>Actual Caltrans</span><strong style="color:var(--tooltip-muted);">No obs archived</strong></div>`;
+        }
+      } else if (h.actual_badge) {
+        actualRow = `<div class="tooltip-row" style="margin-bottom:4px; padding-bottom:4px; border-bottom:1px solid var(--tooltip-divider);"><span>Actual Caltrans</span><strong style="color:#93c5fd;">${escapeHtml(badgeMeta(h.actual_badge).label)}</strong></div>`;
+      } else if (isPast) {
+        actualRow = `<div class="tooltip-row" style="margin-bottom:4px; padding-bottom:4px; border-bottom:1px solid var(--tooltip-divider);"><span>Actual Caltrans</span><strong style="color:var(--tooltip-muted);">No obs archived</strong></div>`;
+      }
 
       tooltip.innerHTML = `
         <div class="tooltip-time">${escapeHtml(formatPstShort(h.t))}${isPast ? " · Prior fcst" : ""}</div>
@@ -1134,8 +1314,8 @@ function renderOutlookChart(route, corridor) {
         <div class="tooltip-row"><span>R-2+ Chain Control</span><strong>${fmtPct1(h.p_r2)}</strong></div>
         ${
           isSr88
-            ? `<div class="tooltip-row"><span>Carson Spur Closure</span><strong>${fmtPct1(h.p_spur)}</strong></div>
-               <div class="tooltip-row"><span>Carson Pass Closure</span><strong>${fmtPct1(h.p_pass)}</strong></div>`
+            ? `<div class="tooltip-row" style="${sr88Seg === "spur" ? "" : "opacity:0.65;"}"><span>Carson Spur Closure</span><strong>${fmtPct1(h.p_spur)}</strong></div>
+               <div class="tooltip-row" style="${sr88Seg === "pass" ? "" : "opacity:0.65;"}"><span>Carson Pass Closure</span><strong>${fmtPct1(h.p_pass)}</strong></div>`
             : `<div class="tooltip-row"><span>Wx/Avy Closure</span><strong>${fmtPct1(h.p_wx)}</strong></div>`
         }
         <div class="tooltip-row"><span>6h Snow / Temp / Gust</span><strong>${sn6Str} · ${tempF} · ${gustMph}</strong></div>
@@ -1192,20 +1372,28 @@ function renderProbCell(p, cls) {
   `;
 }
 
-function obsStatusChipHtml(b) {
+function obsStatusChipHtml(b, route = null, segment = null) {
   if (b.period === "forecast") {
     return `<span style="color:var(--ink-muted);">—</span>`;
   }
-  const badge = b.observed_status;
+  const isSr88 = route === "SR-88";
+  const badge = isSr88 ? sr88BlockObservedBadge(b, segment || state.sr88Segment) : b.observed_status;
   if (!badge) {
     return `<span class="obs-chip obs-chip-muted" title="No Caltrans bulletin archived for this window">No obs</span>`;
   }
   let cls = "obs-chip-acc";
   if (badge === "OPEN") cls = "obs-chip-open";
-  else if (badge === "R-1") cls = "obs-chip-r1";
-  else if (badge === "R-2") cls = "obs-chip-r2";
-  else if (badge === "R-3" || badge === "AVY_CLOSED" || badge === "WX_CLOSED" || badge === "CLOSED") cls = "obs-chip-closed";
-  return `<span class="obs-chip ${cls}" title="${escapeHtml(badgeMeta(badge).label)}">${escapeHtml(shortActualLabel(badge))}</span>`;
+  else if (badge === "R-1" || badge === "R-2" || badge === "R-3") cls = "obs-chip-r2";
+  else if (isClosedBadge(badge)) {
+    cls = isSr88 && (segment || state.sr88Segment) === "pass" ? "obs-chip-pass-closed" : "obs-chip-closed";
+  }
+  let title = badgeMeta(badge).label;
+  if (isSr88 && (b.observed_spur_status || b.observed_pass_status)) {
+    const sLbl = badgeMeta(b.observed_spur_status || b.observed_status).label;
+    const pLbl = badgeMeta(b.observed_pass_status || b.observed_status).label;
+    title = `Spur: ${sLbl} · Pass: ${pLbl}`;
+  }
+  return `<span class="obs-chip ${cls}" title="${escapeHtml(title)}">${escapeHtml(shortActualLabel(badge))}</span>`;
 }
 
 function getFilteredBlocks(corridor) {
@@ -1229,9 +1417,16 @@ function syncBlocksRangeButtons() {
 
 function renderBlocksTable(route, corridor) {
   const isSr88 = route === "SR-88";
+  const seg = state.sr88Segment;
   const passName = corridor?.pass_name || ROUTE_DEFAULT_NAMES[route] || route;
   setText("blocks-title", `${route} ${passName} — Recent Observed & 7-Day Breakdown (6h PST)`);
   syncBlocksRangeButtons();
+
+  const spurThCls = seg === "spur" ? "num col-focused-spur" : "num col-dimmed";
+  const passThCls = seg === "pass" ? "num col-focused-pass" : "num col-dimmed";
+  const spurTdCls = seg === "spur" ? "num" : "num col-dimmed";
+  const passTdCls = seg === "pass" ? "num" : "num col-dimmed";
+  const statusColLabel = isSr88 ? (seg === "spur" ? "Spur Status" : "Pass Status") : "Status";
 
   const blocks = getFilteredBlocks(corridor);
   setHtml(
@@ -1240,12 +1435,12 @@ function renderBlocksTable(route, corridor) {
     <tr>
       <th>Day</th>
       <th>Window (PST)</th>
-      <th>Status</th>
+      <th>${statusColLabel}</th>
       <th class="num">Snow</th>
       <th class="num">Temp</th>
       <th class="num">Peak Gust</th>
       <th class="num">R-2+ Chains</th>
-      ${isSr88 ? `<th class="num">Carson Spur</th><th class="num">Carson Pass</th>` : `<th class="num">Wx Closure</th>`}
+      ${isSr88 ? `<th class="${spurThCls}">Carson Spur</th><th class="${passThCls}">Carson Pass</th>` : `<th class="num">Wx Closure</th>`}
     </tr>
   `
   );
@@ -1268,14 +1463,14 @@ function renderBlocksTable(route, corridor) {
         <tr class="${rowClasses.join(" ")}">
           <td><strong>${newDay ? escapeHtml(b.day_label) : ""}</strong>${dayBadge}</td>
           <td class="mono">${escapeHtml(b.window_pst)}${nowBadge}</td>
-          <td>${obsStatusChipHtml(b)}</td>
+          <td>${obsStatusChipHtml(b, route, seg)}</td>
           <td class="num mono">${b.snow_in > 0 ? `${Number(b.snow_in).toFixed(1)}"` : "—"}</td>
           <td class="num mono">${b.temp_f != null ? `${Number(b.temp_f)}°F` : "—"}</td>
           <td class="num mono">${b.gust_mph != null ? `${Number(b.gust_mph)} mph` : "—"}</td>
           <td class="num">${renderProbCell(b.p_r2, "r2")}</td>
           ${
             isSr88
-              ? `<td class="num">${renderProbCell(b.p_spur, "cls")}</td><td class="num">${renderProbCell(b.p_pass, "pass")}</td>`
+              ? `<td class="${spurTdCls}">${renderProbCell(b.p_spur, "cls")}</td><td class="${passTdCls}">${renderProbCell(b.p_pass, "pass")}</td>`
               : `<td class="num">${renderProbCell(b.p_wx, "cls")}</td>`
           }
         </tr>
@@ -1287,6 +1482,7 @@ function renderBlocksTable(route, corridor) {
 
 function renderMobileBlocksList(route, corridor) {
   const isSr88 = route === "SR-88";
+  const seg = state.sr88Segment;
   const blocks = getFilteredBlocks(corridor);
   const groups = [];
   blocks.forEach((b) => {
@@ -1320,7 +1516,7 @@ function renderMobileBlocksList(route, corridor) {
             const snowStr = b.snow_in > 0 ? `${Number(b.snow_in).toFixed(1)}" snow` : "Dry";
             const tempStr = b.temp_f != null ? `${Number(b.temp_f)}°F` : "—";
             const gustStr = b.gust_mph != null ? `${Number(b.gust_mph)} mph` : "—";
-            const statusInline = b.period !== "forecast" ? obsStatusChipHtml(b) : "";
+            const statusInline = b.period !== "forecast" ? obsStatusChipHtml(b, route, seg) : "";
             const nowInline = b.period === "current" ? `<span class="day-pill day-pill-now">Now</span>` : "";
             return `
             <div class="day-card-row ${b.period === "current" ? "day-card-row-current" : ""}">
@@ -1332,7 +1528,7 @@ function renderMobileBlocksList(route, corridor) {
                 <span class="prob-pill r2">${fmtPct(b.p_r2)}</span>
                 ${
                   isSr88
-                    ? `<span class="prob-pill cls">${fmtPct(b.p_spur)}</span><span class="prob-pill pass">${fmtPct(b.p_pass)}</span>`
+                    ? `<span class="prob-pill cls ${seg === "spur" ? "" : "dimmed"}">${fmtPct(b.p_spur)}</span><span class="prob-pill pass ${seg === "pass" ? "" : "dimmed"}">${fmtPct(b.p_pass)}</span>`
                     : `<span class="prob-pill cls">${fmtPct(b.p_wx)}</span>`
                 }
               </div>
@@ -1413,9 +1609,21 @@ function renderVerificationView() {
   const vc = v.corridors[route];
   if (!vc) return;
 
+  const isSr88 = route === "SR-88";
+  const seg = state.sr88Segment;
+  syncSr88SegmentPickers();
+
+  // Keep closure target button label aligned with active SR-88 segment
+  const wxTargetBtn = document.querySelector('#replay-target-picker .seg-btn[data-target="wx"]');
+  if (wxTargetBtn) {
+    wxTargetBtn.textContent = isSr88 ? (seg === "pass" ? "Pass Cls" : "Spur Cls") : "Wx/Avy Cls";
+  }
+
   const overallR2 = vc.live_scorecard?.overall?.r2 || { hours: 0 };
   const lowoR2 = vc.historical_lowo_benchmark?.y_r2 || {};
-  const lowoWx = vc.historical_lowo_benchmark?.[route === "SR-88" ? "y_spur_closed" : "y_wx_closed"] || {};
+  const lowoWxKey = isSr88 ? (seg === "pass" ? "y_pass_closed" : "y_spur_closed") : "y_wx_closed";
+  const lowoWx = vc.historical_lowo_benchmark?.[lowoWxKey] || {};
+  const lowoWxLabel = isSr88 ? (seg === "pass" ? "Pass Cls" : "Spur Cls") : "Cls";
 
   const snaps = Number(vc.snapshots_archived) || 0;
   const verifHours = Number(overallR2.hours) || 0;
@@ -1457,31 +1665,62 @@ function renderVerificationView() {
     <div class="kpi-box">
       <div class="kpi-label">15-Winter LOWO ROC-AUC</div>
       <div class="kpi-value">${lowoR2.roc_auc != null ? fmtNum(lowoR2.roc_auc, 3) : "—"}</div>
-      <div class="kpi-note">R-2+ BSS ${lowoR2.bss != null ? `+${Number(lowoR2.bss).toFixed(2)}` : "—"} · Cls ROC ${lowoWx.roc_auc != null ? fmtNum(lowoWx.roc_auc, 3) : "—"}</div>
+      <div class="kpi-note">R-2+ BSS ${lowoR2.bss != null ? `+${Number(lowoR2.bss).toFixed(2)}` : "—"} · ${lowoWxLabel} ROC ${lowoWx.roc_auc != null ? fmtNum(lowoWx.roc_auc, 3) : "—"}</div>
     </div>
   `
   );
 
   renderReplayChart(route, vc);
   renderLeadScoreTable(vc);
-  renderCalibrationChart(route, lowoR2, lowoWx);
+  renderCalibrationChart(route, lowoR2, lowoWx, lowoWxLabel);
 }
 
-function formatReplayReadoutHtml(row, target, lead) {
+function replayRowBadge(row, route, seg) {
+  if (!row) return null;
+  if (route !== "SR-88") return row.badge;
+  const segClosed = seg === "pass" ? row.pass === 1 : row.spur === 1;
+  if (segClosed) {
+    if (seg === "pass" && row.badge === "AVY_CLOSED" && row.spur === 1) return "WX_CLOSED";
+    return isClosedBadge(row.badge) ? row.badge : "WX_CLOSED";
+  }
+  if (isClosedBadge(row.badge)) {
+    return row.r2 ? "R-2" : "OPEN";
+  }
+  return row.badge;
+}
+
+function replayRowPred(row, target, lead, route, seg) {
+  const pObj = row?.preds?.[lead];
+  if (!pObj) return null;
+  if (target === "r2") return pObj.p_r2;
+  if (route === "SR-88") {
+    return seg === "pass" ? pObj.p_pass : pObj.p_spur;
+  }
+  return pObj.p_wx;
+}
+
+function formatReplayReadoutHtml(row, target, lead, route = "I-80", seg = "spur") {
   if (!row) {
     return `
       <div class="readout-row"><span class="readout-item">Tap or drag replay chart to inspect hours</span></div>
       <div class="readout-row"><span class="readout-item readout-muted">—</span></div>
     `;
   }
-  const pObj = row.preds?.[lead];
-  const pVal = pObj ? (target === "r2" ? pObj.p_r2 : pObj.p_wx) : null;
-  const col = actualStatusColor(row.badge)?.solid || "var(--ink-primary)";
-  const lineCol = target === "r2" ? "var(--accent-r2)" : "var(--accent-closure)";
+  const isSr88 = route === "SR-88";
+  const pVal = replayRowPred(row, target, lead, route, seg);
+  const effBadge = replayRowBadge(row, route, seg);
+  const col = actualStatusColor(effBadge, isSr88 ? seg : null)?.solid || "var(--ink-primary)";
+  const lineCol =
+    target === "r2"
+      ? "var(--accent-r2)"
+      : isSr88 && seg === "pass"
+        ? "var(--accent-pass)"
+        : "var(--accent-closure)";
+  const actualPrefix = isSr88 ? (seg === "pass" ? "Pass " : "Spur ") : "Actual ";
   return `
     <div class="readout-row">
       <span class="readout-item"><strong>${escapeHtml(formatPstCompact(row.t))} PST</strong></span>
-      <span class="readout-item">Actual <strong style="color:${col}">${escapeHtml(shortActualLabel(row.badge))}</strong></span>
+      <span class="readout-item">${actualPrefix}<strong style="color:${col}">${escapeHtml(shortActualLabel(effBadge))}</strong></span>
     </div>
     <div class="readout-row">
       <span class="readout-item">Pred (${escapeHtml(lead)}): <strong style="color:${lineCol}">${pVal != null ? fmtPct1(pVal) : "No snapshot"}</strong></span>
@@ -1496,18 +1735,33 @@ function renderReplayChart(route, vc) {
   const series = vc.replay_hourly || [];
   const target = state.replayTarget;
   const lead = state.replayLead;
+  const isSr88 = route === "SR-88";
+  const seg = state.sr88Segment;
+  const segName = seg === "pass" ? "Carson Pass" : "Carson Spur";
 
-  setText(
-    "replay-title",
-    `${route} ${vc.pass_name} — ${target === "r2" ? "R-2+ Chain Control" : "Storm Closure (Wx/Avy/Spinout)"} (${lead} lead)`
-  );
+  const targetTitle =
+    target === "r2"
+      ? "R-2+ Chain Control"
+      : isSr88
+        ? `${segName} Closure`
+        : "Storm Closure (Wx/Avy/Spinout)";
+  const lineColor =
+    target === "r2"
+      ? "var(--accent-r2)"
+      : isSr88 && seg === "pass"
+        ? "var(--accent-pass)"
+        : "var(--accent-closure)";
+  const clsSwatch = isSr88 && seg === "pass" ? "var(--accent-pass-soft)" : "var(--accent-closure-soft)";
+  const clsLegendLabel = isSr88 ? `Actual ${segName} Closure` : "Actual Storm Closure";
+
+  setText("replay-title", `${route} ${vc.pass_name} — ${targetTitle} (${lead} lead)`);
 
   setHtml(
     "replay-legend",
     `
-    <span class="legend-item"><span class="legend-swatch" style="background:${target === "r2" ? "var(--accent-r2)" : "var(--accent-closure)"}"></span>Predicted (${escapeHtml(lead)})</span>
+    <span class="legend-item"><span class="legend-swatch" style="background:${lineColor}"></span>Predicted (${escapeHtml(lead)})</span>
     <span class="legend-item"><span class="legend-swatch band" style="background:var(--accent-r2-soft)"></span>Actual R-2+</span>
-    <span class="legend-item"><span class="legend-swatch band" style="background:var(--accent-closure-soft)"></span>Actual Storm Closure</span>
+    <span class="legend-item"><span class="legend-swatch band" style="background:${clsSwatch}"></span>${clsLegendLabel}</span>
     <span class="legend-item"><span class="legend-swatch band" style="background:var(--accent-accident-soft)"></span>Accident (excluded)</span>
   `
   );
@@ -1540,7 +1794,8 @@ function renderReplayChart(route, vc) {
   const bands = series
     .map((r, i) => {
       let fill = null;
-      if (r.wx) fill = "var(--chart-wash-closed)";
+      const isClosed = isSr88 ? (seg === "pass" ? r.pass === 1 : r.spur === 1) : Boolean(r.wx);
+      if (isClosed) fill = isSr88 && seg === "pass" ? "var(--chart-wash-pass)" : "var(--chart-wash-closed)";
       else if (r.acc) fill = "var(--chart-wash-acc)";
       else if (r.r2) fill = "var(--chart-wash-r2)";
       if (!fill) return "";
@@ -1550,14 +1805,11 @@ function renderReplayChart(route, vc) {
 
   const pts = [];
   series.forEach((r, i) => {
-    const pObj = r.preds?.[lead];
-    if (!pObj) return;
-    const pVal = target === "r2" ? pObj.p_r2 : pObj.p_wx;
+    const pVal = replayRowPred(r, target, lead, route, seg);
     if (pVal == null) return;
     pts.push({ idx: i, x: xOf(times[i]) + hrW / 2, y: yOf(pVal), p: pVal, r });
   });
 
-  const lineColor = target === "r2" ? "var(--accent-r2)" : "var(--accent-closure)";
   const linePath = pts.map((pt, k) => `${k === 0 ? "M" : "L"}${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(" ");
   const dotsHtml =
     pts.length <= 72
@@ -1624,7 +1876,7 @@ function renderReplayChart(route, vc) {
     <rect id="replay-hit" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor:crosshair;"/>
   `;
 
-  setHtml("replay-readout", formatReplayReadoutHtml(series[series.length - 1], target, lead));
+  setHtml("replay-readout", formatReplayReadoutHtml(series[series.length - 1], target, lead, route, seg));
 
   const hit = document.getElementById("replay-hit");
   const crosshair = document.getElementById("replay-crosshair");
@@ -1656,14 +1908,14 @@ function renderReplayChart(route, vc) {
       crosshair.setAttribute("visibility", "visible");
     }
 
-    setHtml("replay-readout", formatReplayReadoutHtml(best, target, lead));
+    setHtml("replay-readout", formatReplayReadoutHtml(best, target, lead, route, seg));
 
     if (showHoverTooltip && tooltip) {
-      const pObj = best.preds?.[lead];
-      const pVal = pObj ? (target === "r2" ? pObj.p_r2 : pObj.p_wx) : null;
+      const pVal = replayRowPred(best, target, lead, route, seg);
+      const effBadge = replayRowBadge(best, route, seg);
       tooltip.innerHTML = `
         <div class="tooltip-time">${escapeHtml(formatPstShort(best.t))}</div>
-        <div class="tooltip-row"><span>Actual Status</span><strong>${escapeHtml(badgeMeta(best.badge).label)}</strong></div>
+        <div class="tooltip-row"><span>${isSr88 ? `Actual ${segName}` : "Actual Status"}</span><strong>${escapeHtml(badgeMeta(effBadge).label)}</strong></div>
         <div class="tooltip-row"><span>Predicted (${escapeHtml(lead)})</span><strong>${pVal != null ? fmtPct1(pVal) : "No snapshot"}</strong></div>
       `;
       const px = (cx / W) * rect.width;
@@ -1721,7 +1973,7 @@ function renderLeadScoreTable(vc) {
   );
 }
 
-function renderCalibrationChart(route, lowoR2, lowoWx) {
+function renderCalibrationChart(route, lowoR2, lowoWx, lowoWxLabel = "Closure") {
   const svg = document.getElementById("calibration-chart");
   if (!svg) return;
   const cal = lowoR2.calibration || [];
@@ -1772,7 +2024,7 @@ function renderCalibrationChart(route, lowoR2, lowoWx) {
     <strong>${route} 15-Winter Benchmark:</strong>
     R-2+ ROC-AUC <span class="mono">${fmtNum(lowoR2.roc_auc, 3)}</span> · PR-AUC <span class="mono">${fmtNum(lowoR2.pr_auc, 3)}</span> · BSS <span class="mono">${lowoR2.bss != null ? `+${Number(lowoR2.bss).toFixed(2)}` : "—"}</span>
     &nbsp;|&nbsp;
-    Closure ROC-AUC <span class="mono">${fmtNum(lowoWx.roc_auc, 3)}</span> · PR-AUC <span class="mono">${fmtNum(lowoWx.pr_auc, 3)}</span>
+    ${escapeHtml(lowoWxLabel)} ROC-AUC <span class="mono">${fmtNum(lowoWx.roc_auc, 3)}</span> · PR-AUC <span class="mono">${fmtNum(lowoWx.pr_auc, 3)}</span>
   `
   );
 }
@@ -1788,6 +2040,12 @@ function bindEvents() {
   document.getElementById("brand-home")?.addEventListener("click", (e) => {
     e.preventDefault();
     setTab("outlook");
+  });
+
+  document.querySelectorAll("#outlook-segment-picker .seg-btn, #replay-segment-picker .seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      selectSr88Segment(btn.dataset.segment);
+    });
   });
 
   document.querySelectorAll("#outlook-zoom-picker .seg-btn").forEach((btn) => {
@@ -1841,7 +2099,9 @@ function bindEvents() {
     const next = readUrlState();
     state.selectedRoute = next.route;
     state.verifRoute = next.route;
+    state.sr88Segment = next.sr88Segment;
     syncVerifCorridorButtons();
+    syncSr88SegmentPickers();
     if (state.latest) {
       renderCorridorTabs();
       renderMobilePassTabs();
@@ -1908,6 +2168,7 @@ async function init() {
     renderCorridorTabs();
     renderMobilePassTabs();
     renderMobileHeroCard();
+    syncSr88SegmentPickers();
     syncUrlAndTitle();
     setTab(state.activeTab, { updateUrl: false });
   } catch (err) {
