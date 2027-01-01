@@ -27,6 +27,13 @@ const hvState = {
   chartZoom: "7d",
 };
 
+(function hvApplyThemeOverride() {
+  const t = (new URLSearchParams(window.location.search).get("theme") || "").trim().toLowerCase();
+  if (t === "dark" || t === "light") {
+    document.documentElement.setAttribute("data-theme", t);
+  }
+})();
+
 const HV_PT_HOUR_FMT = new Intl.DateTimeFormat("en-US", {
   timeZone: "America/Los_Angeles",
   hour: "numeric",
@@ -483,9 +490,9 @@ function hvRenderChart() {
     `
     <span class="legend-item"><span class="legend-swatch" style="background:var(--accent-r2)"></span>P(any hold)</span>
     <span class="legend-item"><span class="legend-swatch" style="background:var(--accent-closure)"></span>P(wind hold)</span>
-    <span class="legend-item" style="margin-left:2px; padding-left:8px; border-left:1px solid var(--border-hairline);"><span class="legend-swatch" style="background:var(--accent-warn)"></span>Gust (10m)</span>
-    <span class="legend-item"><span class="legend-swatch" style="background:var(--accent-clear)"></span>Sustained (10m)</span>
-    <span class="legend-item"><span class="legend-swatch band" style="background:rgba(148,163,184,0.18)"></span>After hrs</span>
+    <span class="legend-item" style="margin-left:2px; padding-left:8px; border-left:1px solid var(--border-hairline);"><span class="legend-swatch" style="background:var(--ink-primary)"></span>Gust (10m)</span>
+    <span class="legend-item"><span class="legend-swatch" style="background:none;border-top:2px dashed var(--ink-muted);height:0;"></span>Sustained (10m)</span>
+    <span class="legend-item"><span class="legend-swatch band" style="background:var(--chart-night-swatch)"></span>After hrs</span>
     `
   );
 
@@ -608,7 +615,7 @@ function hvRenderChart() {
     .map(([x1, x2]) => `<rect x="${x1.toFixed(1)}" y="${probTop - 2}" width="${Math.max(0, x2 - x1).toFixed(1)}" height="${windBot - probTop + 4}"/>`)
     .join("");
   const nightLayer = nightRects
-    .map(([x1, x2]) => `<rect x="${x1.toFixed(1)}" y="${probTop}" width="${Math.max(1.5, x2 - x1).toFixed(1)}" height="${windBot - probTop}" fill="rgba(148,163,184,0.085)"/>`)
+    .map(([x1, x2]) => `<rect x="${x1.toFixed(1)}" y="${probTop}" width="${Math.max(1.5, x2 - x1).toFixed(1)}" height="${windBot - probTop}" fill="var(--chart-night)"/>`)
     .join("");
 
   const pAnyPath = pathOf((h) => h.p_any, yProb);
@@ -642,8 +649,8 @@ function hvRenderChart() {
       <clipPath id="hv-clip-day">${clipDayMarkup}</clipPath>
       <clipPath id="hv-clip-night">${clipNightMarkup}</clipPath>
       <linearGradient id="hvAnyFill" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="var(--accent-r2)" stop-opacity="0.22"/>
-        <stop offset="100%" stop-color="var(--accent-r2)" stop-opacity="0.02"/>
+        <stop offset="0%" stop-color="var(--accent-r2)" stop-opacity="0.20"/>
+        <stop offset="100%" stop-color="var(--accent-r2)" stop-opacity="0.01"/>
       </linearGradient>
     </defs>
 
@@ -727,9 +734,9 @@ function hvRenderChart() {
       ${areaAny ? `<path d="${areaAny}" fill="var(--accent-r2)" fill-opacity="0.05"/>` : ""}
       <path d="${pAnyPath}" fill="none" stroke="var(--accent-r2)" stroke-width="1.2" stroke-opacity="0.34" stroke-linejoin="round"/>
       <path d="${pWindPath}" fill="none" stroke="var(--accent-closure)" stroke-width="1.2" stroke-opacity="0.34" stroke-linejoin="round"/>
-      ${windBand ? `<path d="${windBand}" fill="var(--accent-warn)" fill-opacity="0.06"/>` : ""}
-      <path d="${gustPath}" fill="none" stroke="var(--accent-warn)" stroke-width="1.2" stroke-opacity="0.34" stroke-linejoin="round"/>
-      <path d="${sustPath}" fill="none" stroke="var(--accent-clear)" stroke-width="1.2" stroke-opacity="0.34" stroke-linejoin="round"/>
+      ${windBand ? `<path d="${windBand}" fill="var(--accent-snow)" fill-opacity="0.45"/>` : ""}
+      <path d="${gustPath}" fill="none" stroke="var(--ink-primary)" stroke-width="1.2" stroke-opacity="0.34" stroke-linejoin="round"/>
+      <path d="${sustPath}" fill="none" stroke="var(--ink-muted)" stroke-width="1.1" stroke-opacity="0.38" stroke-dasharray="4 3" stroke-linejoin="round"/>
     </g>
 
     <!-- Ski-hours full-strength series (08:00-16:00 PT) -->
@@ -737,9 +744,9 @@ function hvRenderChart() {
       ${areaAny ? `<path d="${areaAny}" fill="url(#hvAnyFill)"/>` : ""}
       <path d="${pAnyPath}" fill="none" stroke="var(--accent-r2)" stroke-width="2.5" stroke-linejoin="round"/>
       <path d="${pWindPath}" fill="none" stroke="var(--accent-closure)" stroke-width="2.1" stroke-linejoin="round"/>
-      ${windBand ? `<path d="${windBand}" fill="var(--accent-warn-soft)"/>` : ""}
-      <path d="${gustPath}" fill="none" stroke="var(--accent-warn)" stroke-width="2.2" stroke-linejoin="round"/>
-      <path d="${sustPath}" fill="none" stroke="var(--accent-clear)" stroke-width="2.0" stroke-linejoin="round"/>
+      ${windBand ? `<path d="${windBand}" fill="var(--accent-snow)"/>` : ""}
+      <path d="${gustPath}" fill="none" stroke="var(--ink-primary)" stroke-width="2.0" stroke-linejoin="round"/>
+      <path d="${sustPath}" fill="none" stroke="var(--ink-muted)" stroke-width="1.7" stroke-dasharray="4 3" stroke-linejoin="round"/>
     </g>
 
     <!-- NOW marker -->
@@ -759,8 +766,8 @@ function hvRenderChart() {
     <line id="hv-crosshair" x1="0" y1="${probTop}" x2="0" y2="${windBot}" stroke="var(--ink-primary)" stroke-opacity="0.38" stroke-width="1" visibility="hidden"/>
     <circle id="hv-dot-any" r="4.3" fill="var(--accent-r2)" stroke="var(--chart-dot-stroke)" stroke-width="1.5" visibility="hidden"/>
     <circle id="hv-dot-wind" r="4.0" fill="var(--accent-closure)" stroke="var(--chart-dot-stroke)" stroke-width="1.5" visibility="hidden"/>
-    <circle id="hv-dot-gust" r="4.0" fill="var(--accent-warn)" stroke="var(--chart-dot-stroke)" stroke-width="1.5" visibility="hidden"/>
-    <circle id="hv-dot-sust" r="3.8" fill="var(--accent-clear)" stroke="var(--chart-dot-stroke)" stroke-width="1.5" visibility="hidden"/>
+    <circle id="hv-dot-gust" r="4.0" fill="var(--ink-primary)" stroke="var(--chart-dot-stroke)" stroke-width="1.5" visibility="hidden"/>
+    <circle id="hv-dot-sust" r="3.8" fill="var(--ink-muted)" stroke="var(--chart-dot-stroke)" stroke-width="1.5" visibility="hidden"/>
     <rect id="hv-hit" x="${pad.left}" y="${probTop}" width="${plotW}" height="${windBot - probTop + 8}" fill="transparent" style="cursor:crosshair;"/>
   `;
 

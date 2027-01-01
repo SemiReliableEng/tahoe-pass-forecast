@@ -8,15 +8,15 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Heavenly Lifts Outlook — Gondola &amp; Sky Express 7-Day Wind-Hold Forecasts</title>
   <meta name="description" content="Probabilistic 7-day wind-hold forecasts and 2018–2026 historical hold patterns for Heavenly Gondola (9,123 ft) and Sky Express (10,067 ft).">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f1e2e'/%3E%3Cpath d='M5 24l7-13 5 8 4-6 6 11H5z' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23232323'/%3E%3Cpath d='M5 24l7-13 5 8 4-6 6 11H5z' fill='none' stroke='%23f7f7f6' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=5836adc2">
+  <link rel="stylesheet" href="./styles.css?v=bb7f3141">
   <style>
     .hv-live-banner {
-      background: var(--bg-surface);
-      border: 1px solid var(--info-banner-border);
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--info-banner-border);
       border-radius: var(--radius-md);
       padding: 10px 14px;
       margin-bottom: 16px;
@@ -24,53 +24,59 @@
       color: var(--ink-secondary);
       line-height: 1.45;
     }
-    .hv-live-banner a { color: var(--accent-r2); font-weight: 600; text-decoration: none; }
-    .hv-live-banner a:hover { text-decoration: underline; }
+    .hv-live-banner a { color: var(--ink-primary); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+    .hv-live-banner a:hover { color: var(--ink-secondary); }
     .hv-lift-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .hv-mobile-lift-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .hv-risk-badge {
       display: inline-flex;
       align-items: center;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
       font-weight: 700;
       letter-spacing: 0.03em;
       text-transform: uppercase;
       white-space: nowrap;
     }
-    .hv-risk-low { background: var(--accent-clear-soft); color: var(--accent-clear); }
-    .hv-risk-moderate { background: var(--accent-warn-soft); color: var(--accent-warn); }
-    .hv-risk-high { background: var(--accent-r2-soft); color: var(--accent-r2); }
-    .hv-risk-very_high { background: var(--accent-closure-soft); color: var(--accent-closure); }
+    .hv-risk-low { background: var(--badge-open-bg); color: var(--badge-open-ink); border-color: var(--badge-open-border); }
+    .hv-risk-moderate { background: var(--accent-r2-soft); color: var(--accent-r2); border-color: var(--accent-r2); }
+    .hv-risk-high { background: var(--badge-r2-bg); color: var(--badge-r2-ink); border-color: var(--badge-r2-bg); }
+    .hv-risk-very_high { background: var(--badge-closure-bg); color: var(--badge-closure-ink); border-color: var(--badge-closure-bg); }
     .hv-hist-chip {
       display: inline-flex;
       align-items: center;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.69rem;
+      padding: 2px 7px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 0.68rem;
       font-family: var(--font-mono);
       font-weight: 700;
       letter-spacing: 0.03em;
       white-space: nowrap;
     }
-    .hv-live-open { background: var(--accent-clear-soft); color: var(--accent-clear); }
-    .hv-live-hold { background: var(--accent-closure-soft); color: var(--accent-closure); }
-    .hv-live-closed { background: var(--accent-closure-soft); color: var(--accent-closure); }
-    .hv-live-delay { background: var(--accent-warn-soft); color: var(--accent-warn); }
-    .hv-live-muted { background: var(--bg-inset); color: var(--ink-muted); }
+    .hv-live-open { background: var(--badge-open-bg); color: var(--badge-open-ink); border-color: var(--badge-open-border); }
+    .hv-live-hold { background: var(--badge-closure-bg); color: var(--badge-closure-ink); border-color: var(--badge-closure-bg); }
+    .hv-live-closed { background: var(--badge-closure-bg); color: var(--badge-closure-ink); border-color: var(--badge-closure-bg); }
+    .hv-live-delay { background: var(--badge-r2-bg); color: var(--badge-r2-ink); border-color: var(--badge-r2-bg); }
+    .hv-live-muted { background: var(--bg-inset); color: var(--ink-muted); border-color: var(--border-hairline); }
     .hv-src-pill {
       display: inline-block;
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-family: var(--font-mono);
-      padding: 2px 6px;
-      border-radius: 4px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: var(--radius-sm);
       background: var(--bg-inset);
       color: var(--ink-secondary);
+      border: 1px solid var(--border-hairline);
     }
     .hv-src-hrrr {
-      background: var(--accent-r2-soft);
-      color: var(--accent-r2);
+      background: var(--control-active-bg);
+      color: var(--control-active-ink);
+      border-color: var(--control-active-bg);
     }
     .hv-chart-box { width: 100%; overflow: hidden; }
     .hv-chart-box svg { width: 100%; height: auto; display: block; }
@@ -87,7 +93,7 @@
       display: inline-block;
       width: 12px;
       height: 3px;
-      border-radius: 2px;
+      border-radius: 1px;
       margin-right: 6px;
       vertical-align: middle;
     }
@@ -102,7 +108,7 @@
     }
     .hv-bench-card {
       background: var(--bg-subtle);
-      border: 1px solid var(--border-hairline);
+      border: 1.5px solid var(--border-hairline);
       border-radius: var(--radius-md);
       padding: 14px 16px;
     }
@@ -132,13 +138,13 @@
       color: var(--ink-muted);
       font-weight: 600;
       padding-bottom: 4px;
-      border-bottom: 1px solid var(--border-hairline);
+      border-bottom: 1.5px solid var(--border-strong);
       margin-bottom: 8px;
     }
     .hv-cal-track {
       position: relative;
-      height: 8px;
-      border-radius: 999px;
+      height: 7px;
+      border-radius: 1px;
       background: var(--bg-inset);
       overflow: hidden;
     }
@@ -146,7 +152,7 @@
       position: absolute;
       inset: 0 auto 0 0;
       background: var(--accent-r2);
-      border-radius: 999px;
+      border-radius: 1px;
     }
     .hv-month-strip {
       display: grid;
@@ -184,30 +190,25 @@
     .hv-prob-high { color: var(--accent-r2); font-weight: 700; }
     .hv-prob-vhigh { color: var(--accent-closure); font-weight: 700; }
     tr.hv-row-past { background: var(--chart-past-tint); }
-    tr.hv-row-today { background: var(--accent-r2-soft); }
-    tr.hv-row-today td:first-child { box-shadow: inset 3px 0 0 var(--accent-r2); }
+    tr.hv-row-today { background: var(--row-highlight-bg); }
+    tr.hv-row-today td:first-child { box-shadow: inset 3px 0 0 var(--row-highlight-bar); }
     .hv-status-stack { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .hv-open-time { font-size: 0.7rem; font-family: var(--font-mono); color: var(--ink-muted); }
-    .hv-gust-low { color: var(--accent-clear); font-weight: 600; }
-    .hv-gust-mod { color: #a16207; font-weight: 600; }
-    .hv-gust-high { color: #c2410c; font-weight: 700; }
-    .hv-gust-vhigh { color: var(--accent-closure); font-weight: 700; }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) .hv-gust-mod { color: #facc15; }
-      :root:not([data-theme="light"]) .hv-gust-high { color: #fb923c; }
-    }
+    .hv-gust-low { color: var(--ink-muted); font-weight: 500; }
+    .hv-gust-mod { color: var(--ink-secondary); font-weight: 600; }
+    .hv-gust-high { color: var(--ink-primary); font-weight: 700; }
+    .hv-gust-vhigh { color: var(--ink-primary); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
   </style>
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="./index.html" id="hv-brand-home" aria-label="Sierra Pass Outlook">
+      <a class="brand" href="./index.html" id="hv-brand-home" aria-label="Sierra Pass Outlook" title="Sierra Pass Outlook">
         <div class="brand-mark" aria-hidden="true">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 19l6-11 4 7 3-5 5 9H3z"/>
           </svg>
         </div>
-        <span class="brand-title">Sierra Pass</span>
       </a>
 
       <h1 class="header-page-title">
@@ -334,6 +335,6 @@
     </section>
   </main>
 
-  <script src="./heavenly.js?v=fe66ba98"></script>
+  <script src="./heavenly.js?v=3a70a85e"></script>
 </body>
 </html>

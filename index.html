@@ -8,22 +8,21 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Sierra Pass Outlook — I-80, US-50 &amp; SR-88 Winter Chain Control &amp; Closure Forecasts</title>
   <meta name="description" content="Probabilistic 7-day winter chain control and closure forecasts for Donner Pass (I-80), Echo Summit (US-50), and Carson Spur &amp; Pass (SR-88), with live going-forward verification against Caltrans road conditions.">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f1e2e'/%3E%3Cpath d='M5 24l7-13 5 8 4-6 6 11H5z' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23232323'/%3E%3Cpath d='M5 24l7-13 5 8 4-6 6 11H5z' fill='none' stroke='%23f7f7f6' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=5836adc2">
+  <link rel="stylesheet" href="./styles.css?v=bb7f3141">
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="?pass=i80" id="brand-home" aria-label="Sierra Pass Outlook">
+      <a class="brand" href="?pass=i80" id="brand-home" aria-label="Sierra Pass Outlook" title="Sierra Pass Outlook">
         <div class="brand-mark" aria-hidden="true">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 19l6-11 4 7 3-5 5 9H3z"/>
           </svg>
         </div>
-        <span class="brand-title">Sierra Pass</span>
       </a>
 
       <h1 class="header-page-title">
@@ -88,13 +87,28 @@
           <svg id="outlook-chart" class="chart-svg" viewBox="0 0 960 430" role="img" aria-label="Hourly pass restriction probability, 6-hour snowfall, and temperature chart"></svg>
           <div id="outlook-tooltip" class="chart-tooltip"></div>
         </div>
-
-        <details class="bulletin-details" id="live-bulletin-details">
-          <summary>Current Caltrans Checkpoints, CHIN Bulletin &amp; Active NWS Alerts</summary>
-          <div class="bulletin-grid" id="live-bulletin-body"></div>
-        </details>
         </div>
       </div>
+
+      <details class="panel bulletin-panel" id="live-bulletin-details">
+        <summary class="bulletin-summary">
+          <div class="bulletin-summary-left">
+            <span class="bulletin-chevron" aria-hidden="true">▸</span>
+            <div>
+              <h2 class="panel-title bulletin-title" id="bulletin-title">Live Caltrans Checkpoints, CHIN Bulletin &amp; NWS Alerts</h2>
+              <p class="panel-subtitle" id="bulletin-subtitle">Official Caltrans checkpoints, CHIN road report, and active NWS alerts.</p>
+            </div>
+          </div>
+          <div class="bulletin-summary-right">
+            <div class="bulletin-counts" id="bulletin-counts"></div>
+            <span class="bulletin-toggle-btn" aria-hidden="true">
+              <span class="toggle-show">Show ▾</span>
+              <span class="toggle-hide">Hide ▴</span>
+            </span>
+          </div>
+        </summary>
+        <div class="bulletin-grid" id="live-bulletin-body"></div>
+      </details>
 
       <div class="panel">
         <div class="panel-header">
@@ -228,6 +242,6 @@
     </div>
   </footer>
 
-  <script type="module" src="./app.js?v=50f2feff"></script>
+  <script type="module" src="./app.js?v=aa63508c"></script>
 </body>
 </html>

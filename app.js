@@ -94,6 +94,7 @@ const state = {
   outlookZoom: isMobileViewport() ? "48h" : "7d",
   userPickedZoom: false,
   blocksRange: "all",
+  ckptFilter: "active",
   replayTarget: "r2",
   replayLead: "0-24h",
 };
@@ -622,7 +623,7 @@ function renderOutlookDetail() {
   setText("detail-title", `${route} — ${c.pass_name} (${Number(c.elevation_ft).toLocaleString()} ft)`);
   setText(
     "detail-subtitle",
-    `NWS forecast issued ${formatPstShort(c.forecast_issued_at_utc)} · Warm-started with ${c.lookback_hours || 0}h recent SNOTEL & wind`
+    `NWS forecast issued ${formatPstShort(c.forecast_issued_at_utc)}`
   );
   setHtml("detail-alerts", alertsHtml);
   syncZoomButtons();
@@ -642,17 +643,20 @@ function renderOutlookDetail() {
         : `<span class="legend-item"><span class="legend-swatch" style="background:var(--accent-closure)"></span>Closure</span>`
     }
     <span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-snow-swatch); border:1px solid var(--accent-snow-stroke);"></span>6h Snow</span>
-    <span class="legend-item"><span class="legend-swatch" style="background:var(--accent-temp)"></span>Temp (°F)</span>
+    <span class="legend-item"><span class="legend-swatch" style="background:none;border-top:2px dashed var(--accent-temp);height:0;"></span>Temp (°F)</span>
     <span class="legend-item"><span class="legend-swatch band" style="background:var(--chart-day-swatch)"></span>Day (6a–6p)</span>
     <span class="legend-item"><span class="legend-swatch band" style="background:var(--chart-night-swatch)"></span>Night</span>
-    <span class="legend-item" style="margin-left:2px; padding-left:8px; border-left:1px solid var(--border-hairline);"><span class="legend-swatch bar" style="background:var(--accent-clear)"></span>Actual Open</span>
-    <span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-r2)"></span>Chain</span>
-    ${
-      isSr88
-        ? `<span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-closure)"></span>Spur Closed</span>
-           <span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-pass)"></span>Pass Closed</span>`
-        : `<span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-closure)"></span>Closed</span>`
-    }
+    <span class="legend-group">
+      <span class="legend-group-label">Actual:</span>
+      <span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-clear)"></span>Open</span>
+      <span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-r2)"></span>Chain</span>
+      ${
+        isSr88
+          ? `<span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-closure)"></span>Spur Closed</span>
+             <span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-pass)"></span>Pass Closed</span>`
+          : `<span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-closure)"></span>Closed</span>`
+      }
+    </span>
   `
   );
 
@@ -1171,7 +1175,7 @@ function renderOutlookChart(route, corridor) {
 
     <!-- Bottom Tier series: 6-hour snow bars + summit temperature curve -->
     ${snowBars}
-    ${tempPath ? `<path d="${tempPath}" fill="none" stroke="var(--accent-temp)" stroke-width="1.9" stroke-linejoin="round"/>` : ""}
+    ${tempPath ? `<path d="${tempPath}" fill="none" stroke="var(--accent-temp)" stroke-width="1.8" stroke-dasharray="4 3" stroke-linejoin="round"/>` : ""}
 
     <!-- Publish timestamp vertical marker across both tiers -->
     ${
@@ -1272,20 +1276,26 @@ function renderOutlookChart(route, corridor) {
       const sn6Str = sn6 != null ? `${sn6.toFixed(1)}"` : "—";
       const tempF = h.tc != null ? `${Math.round((h.tc * 9) / 5 + 32)}°F` : "—";
       const gustMph = h.g_kmh != null ? `${Math.round(h.g_kmh / 1.60934)} mph` : "—";
+      const tooltipBadgeColor = (b, segName = null) => {
+        if (isClosedBadge(b)) return segName === "pass" ? "#f472b6" : "#f87171";
+        if (b === "R-1" || b === "R-2" || b === "R-3") return "#facc15";
+        if (b === "OPEN") return "#4ade80";
+        return "var(--tooltip-ink)";
+      };
       let actualRow = "";
       if (isSr88) {
         const spurObs = sr88HourlySegmentBadge(h, "spur");
         const passObs = sr88HourlySegmentBadge(h, "pass");
         if (spurObs || passObs) {
           actualRow = `<div style="margin-bottom:4px; padding-bottom:4px; border-bottom:1px solid var(--tooltip-divider);">
-            <div class="tooltip-row" style="${sr88Seg === "spur" ? "" : "opacity:0.65;"}"><span>Actual Spur</span><strong style="color:${isClosedBadge(spurObs) ? "#fca5a5" : "#93c5fd"};">${escapeHtml(badgeMeta(spurObs).label)}</strong></div>
-            <div class="tooltip-row" style="${sr88Seg === "pass" ? "" : "opacity:0.65;"}"><span>Actual Pass</span><strong style="color:${isClosedBadge(passObs) ? "#f9a8d4" : "#93c5fd"};">${escapeHtml(badgeMeta(passObs).label)}</strong></div>
+            <div class="tooltip-row" style="${sr88Seg === "spur" ? "" : "opacity:0.65;"}"><span>Actual Spur</span><strong style="color:${tooltipBadgeColor(spurObs, "spur")};">${escapeHtml(badgeMeta(spurObs).label)}</strong></div>
+            <div class="tooltip-row" style="${sr88Seg === "pass" ? "" : "opacity:0.65;"}"><span>Actual Pass</span><strong style="color:${tooltipBadgeColor(passObs, "pass")};">${escapeHtml(badgeMeta(passObs).label)}</strong></div>
           </div>`;
         } else if (isPast) {
           actualRow = `<div class="tooltip-row" style="margin-bottom:4px; padding-bottom:4px; border-bottom:1px solid var(--tooltip-divider);"><span>Actual Caltrans</span><strong style="color:var(--tooltip-muted);">No obs archived</strong></div>`;
         }
       } else if (h.actual_badge) {
-        actualRow = `<div class="tooltip-row" style="margin-bottom:4px; padding-bottom:4px; border-bottom:1px solid var(--tooltip-divider);"><span>Actual Caltrans</span><strong style="color:#93c5fd;">${escapeHtml(badgeMeta(h.actual_badge).label)}</strong></div>`;
+        actualRow = `<div class="tooltip-row" style="margin-bottom:4px; padding-bottom:4px; border-bottom:1px solid var(--tooltip-divider);"><span>Actual Caltrans</span><strong style="color:${tooltipBadgeColor(h.actual_badge)};">${escapeHtml(badgeMeta(h.actual_badge).label)}</strong></div>`;
       } else if (isPast) {
         actualRow = `<div class="tooltip-row" style="margin-bottom:4px; padding-bottom:4px; border-bottom:1px solid var(--tooltip-divider);"><span>Actual Caltrans</span><strong style="color:var(--tooltip-muted);">No obs archived</strong></div>`;
       }
@@ -1530,8 +1540,56 @@ function renderLiveBulletin(route, c) {
   if (!body) return;
   const caltransUrl = CALTRANS_ROAD_URLS[route] || "https://roads.dot.ca.gov/";
   const ckpts = c.live_status?.checkpoints || [];
-  const ckptHtml = ckpts.length
-    ? ckpts
+  const activeCkpts = ckpts.filter((ck) => ck.status && ck.status !== "R-0");
+  const alerts = c.active_alerts || [];
+
+  setText("bulletin-title", `${route} Live Caltrans Checkpoints, CHIN Bulletin & NWS Alerts`);
+  setText(
+    "bulletin-subtitle",
+    c.live_status?.observed_at_utc
+      ? `Latest Caltrans report ${formatPstShort(c.live_status.observed_at_utc)}`
+      : "Official Caltrans checkpoints, CHIN road report, and active NWS alerts."
+  );
+
+  const ckptChipLabel =
+    activeCkpts.length > 0
+      ? `${activeCkpts.length} active checkpoint${activeCkpts.length === 1 ? "" : "s"}`
+      : ckpts.length > 0
+        ? `${ckpts.length} checkpoint${ckpts.length === 1 ? "" : "s"} (all R-0)`
+        : "0 checkpoints";
+  const alertChipLabel =
+    alerts.length > 0
+      ? `${alerts.length} NWS alert${alerts.length === 1 ? "" : "s"}`
+      : "No alerts";
+
+  setHtml(
+    "bulletin-counts",
+    `
+      <span class="bulletin-count-chip ${activeCkpts.length > 0 ? "is-active" : ""}">${escapeHtml(ckptChipLabel)}</span>
+      <span class="bulletin-count-chip ${alerts.length > 0 ? "is-active" : ""}">${escapeHtml(alertChipLabel)}</span>
+    `
+  );
+
+  const hasMixed = activeCkpts.length > 0 && activeCkpts.length < ckpts.length;
+  const effectiveFilter = hasMixed ? state.ckptFilter : "all";
+  const visibleCkpts = effectiveFilter === "active" ? activeCkpts : ckpts;
+
+  const ckptHeaderHtml = ckpts.length
+    ? `<div class="ckpt-header">
+         <span class="ckpt-sub">Caltrans Checkpoints (${visibleCkpts.length}${hasMixed ? ` of ${ckpts.length}` : ""})</span>
+         ${
+           hasMixed
+             ? `<div class="segmented" id="ckpt-filter-picker" aria-label="Filter Caltrans checkpoints">
+                  <button type="button" class="seg-btn ${effectiveFilter === "active" ? "active" : ""}" data-ckpt-filter="active">Active (${activeCkpts.length})</button>
+                  <button type="button" class="seg-btn ${effectiveFilter === "all" ? "active" : ""}" data-ckpt-filter="all">All (${ckpts.length})</button>
+                </div>`
+             : ""
+         }
+       </div>`
+    : "";
+
+  const ckptHtml = visibleCkpts.length
+    ? visibleCkpts
         .map((ck) => {
           const bm = badgeMeta(ck.status === "R-0" ? "OPEN" : ck.status.includes("CLOSED") ? "CLOSED" : ck.status);
           return `
@@ -1549,13 +1607,13 @@ function renderLiveBulletin(route, c) {
         .join("")
     : `<div class="ckpt-sub">No active passenger checkpoints currently reported.</div>`;
 
-  const alertsHtml = (c.active_alerts || []).length
+  const alertsHtml = alerts.length
     ? `<div style="margin-bottom:10px; display:flex; flex-direction:column; gap:6px;">
-         ${c.active_alerts
+         ${alerts
            .map(
-             (a) => `<div class="ckpt-row" style="background:var(--accent-closure-soft);">
+             (a) => `<div class="ckpt-row" style="background:var(--alert-bg); border:1px solid var(--alert-border);">
                <div>
-                 <div class="ckpt-loc" style="color:var(--accent-closure);">${escapeHtml(a.event)}</div>
+                 <div class="ckpt-loc" style="color:var(--ink-primary);">${escapeHtml(a.event)}</div>
                  <div class="ckpt-sub" style="color:var(--ink-secondary);">${escapeHtml(a.headline || "")}</div>
                </div>
              </div>`
@@ -1567,6 +1625,7 @@ function renderLiveBulletin(route, c) {
   body.innerHTML = `
     <div>
       ${alertsHtml}
+      ${ckptHeaderHtml}
       <div class="ckpt-list">${ckptHtml}</div>
     </div>
     <div>
@@ -1580,6 +1639,13 @@ function renderLiveBulletin(route, c) {
       <pre class="chin-pre">${escapeHtml(c.live_status?.chin_text || "No CHIN bulletin archived yet.")}</pre>
     </div>
   `;
+
+  body.querySelectorAll("#ckpt-filter-picker .seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.ckptFilter = btn.dataset.ckptFilter === "all" ? "all" : "active";
+      renderLiveBulletin(route, c);
+    });
+  });
 }
 
 /* ---------- VIEW 2: PREDICTIONS VS. ACTUALS ---------- */
