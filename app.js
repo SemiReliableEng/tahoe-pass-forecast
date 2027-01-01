@@ -728,10 +728,16 @@ function renderOutlookChart(route, corridor) {
   const yFreeze = yTemp(32);
 
   const isSr88 = route === "SR-88";
-  const pathOf = (getter, yMapper = yProb) => {
+  const isPastPt = (i) => times[i] <= nowMs;
+  const isFutPt = (i) => times[i] > nowMs;
+  const pathOf = (getter, yMapper = yProb, filterFn = null) => {
     let d = "";
     let penDown = false;
     activeHours.forEach((h, i) => {
+      if (filterFn && !filterFn(i)) {
+        penDown = false;
+        return;
+      }
       const val = getter(h);
       if (val == null || Number.isNaN(val)) {
         penDown = false;
@@ -742,16 +748,39 @@ function renderOutlookChart(route, corridor) {
     });
     return d.trim();
   };
+  const areaOf = (getter, filterFn = null) => {
+    const segs = [];
+    let cur = [];
+    activeHours.forEach((h, i) => {
+      const val = getter(h);
+      const ok = (!filterFn || filterFn(i)) && val != null && !Number.isNaN(val);
+      if (ok) {
+        cur.push({ x: xOf(times[i]), y: yProb(val) });
+      } else if (cur.length) {
+        if (cur.length >= 2) segs.push(cur);
+        cur = [];
+      }
+    });
+    if (cur.length >= 2) segs.push(cur);
+    const y0 = yProb(0).toFixed(1);
+    return segs
+      .map(
+        (pts) =>
+          pts.map((pt, j) => `${j === 0 ? "M" : "L"}${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(" ") +
+          ` L${pts[pts.length - 1].x.toFixed(1)},${y0} L${pts[0].x.toFixed(1)},${y0} Z`
+      )
+      .join(" ");
+  };
   const tempPath = validTempsF.length >= 2 ? pathOf((h) => (h.tc != null ? (h.tc * 9) / 5 + 32 : null), yTemp) : "";
 
-  const validR2Pts = activeHours
-    .map((h, i) => (h.p_r2 != null ? { x: xOf(times[i]), y: yProb(h.p_r2) } : null))
-    .filter(Boolean);
-  const areaR2 =
-    validR2Pts.length >= 2
-      ? validR2Pts.map((pt, i) => `${i === 0 ? "M" : "L"}${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(" ") +
-        ` L${validR2Pts[validR2Pts.length - 1].x.toFixed(1)},${yProb(0).toFixed(1)} L${validR2Pts[0].x.toFixed(1)},${yProb(0).toFixed(1)} Z`
-      : "";
+  const areaR2Past = areaOf((h) => h.p_r2, isPastPt);
+  const areaR2Fut = areaOf((h) => h.p_r2, isFutPt);
+  const pathR2Past = pathOf((h) => h.p_r2, yProb, isPastPt);
+  const pathR2Fut = pathOf((h) => h.p_r2, yProb, isFutPt);
+  const pathWxPast = isSr88 ? pathOf((h) => h.p_spur, yProb, isPastPt) : pathOf((h) => h.p_wx, yProb, isPastPt);
+  const pathWxFut = isSr88 ? pathOf((h) => h.p_spur, yProb, isFutPt) : pathOf((h) => h.p_wx, yProb, isFutPt);
+  const pathPassPast = isSr88 ? pathOf((h) => h.p_pass, yProb, isPastPt) : "";
+  const pathPassFut = isSr88 ? pathOf((h) => h.p_pass, yProb, isFutPt) : "";
 
   // Exact PST midnight (day start) and noon (12p) shared vertical gridlines
   const midnightLines = [];
@@ -973,14 +1002,19 @@ function renderOutlookChart(route, corridor) {
       )
       .join("")}
 
-    <!-- Top Tier series: Probability curves + Option B status ribbon -->
-    ${areaR2 ? `<path d="${areaR2}" fill="url(#r2Fill)"/>` : ""}
-    <path d="${pathOf((h) => h.p_r2, yProb)}" fill="none" stroke="var(--accent-r2)" stroke-width="2.4" stroke-linejoin="round"/>
+    <!-- Top Tier series: Probability curves (past prior-fcst dashed vs future live-conditioned solid) + Option B status ribbon -->
+    ${areaR2Past ? `<path d="${areaR2Past}" fill="url(#r2Fill)" fill-opacity="0.45"/>` : ""}
+    ${areaR2Fut ? `<path d="${areaR2Fut}" fill="url(#r2Fill)"/>` : ""}
+    ${pathR2Past ? `<path d="${pathR2Past}" fill="none" stroke="var(--accent-r2)" stroke-width="1.8" stroke-opacity="0.58" stroke-dasharray="4 3" stroke-linejoin="round"/>` : ""}
+    ${pathR2Fut ? `<path d="${pathR2Fut}" fill="none" stroke="var(--accent-r2)" stroke-width="2.4" stroke-linejoin="round"/>` : ""}
     ${
       isSr88
-        ? `<path d="${pathOf((h) => h.p_spur, yProb)}" fill="none" stroke="var(--accent-closure)" stroke-width="2.1" stroke-linejoin="round"/>
-           <path d="${pathOf((h) => h.p_pass, yProb)}" fill="none" stroke="var(--accent-pass)" stroke-width="1.9" stroke-dasharray="5 3" stroke-linejoin="round"/>`
-        : `<path d="${pathOf((h) => h.p_wx, yProb)}" fill="none" stroke="var(--accent-closure)" stroke-width="2.2" stroke-linejoin="round"/>`
+        ? `${pathWxPast ? `<path d="${pathWxPast}" fill="none" stroke="var(--accent-closure)" stroke-width="1.7" stroke-opacity="0.58" stroke-dasharray="4 3" stroke-linejoin="round"/>` : ""}
+           ${pathWxFut ? `<path d="${pathWxFut}" fill="none" stroke="var(--accent-closure)" stroke-width="2.1" stroke-linejoin="round"/>` : ""}
+           ${pathPassPast ? `<path d="${pathPassPast}" fill="none" stroke="var(--accent-pass)" stroke-width="1.5" stroke-opacity="0.5" stroke-dasharray="3 3" stroke-linejoin="round"/>` : ""}
+           ${pathPassFut ? `<path d="${pathPassFut}" fill="none" stroke="var(--accent-pass)" stroke-width="1.9" stroke-dasharray="5 3" stroke-linejoin="round"/>` : ""}`
+        : `${pathWxPast ? `<path d="${pathWxPast}" fill="none" stroke="var(--accent-closure)" stroke-width="1.7" stroke-opacity="0.58" stroke-dasharray="4 3" stroke-linejoin="round"/>` : ""}
+           ${pathWxFut ? `<path d="${pathWxFut}" fill="none" stroke="var(--accent-closure)" stroke-width="2.2" stroke-linejoin="round"/>` : ""}`
     }
     ${ribbonLayer}
 
@@ -1094,7 +1128,7 @@ function renderOutlookChart(route, corridor) {
           : "";
 
       tooltip.innerHTML = `
-        <div class="tooltip-time">${escapeHtml(formatPstShort(h.t))}</div>
+        <div class="tooltip-time">${escapeHtml(formatPstShort(h.t))}${isPast ? " · Prior fcst" : ""}</div>
         ${actualRow}
         <div class="tooltip-row"><span>R-2+ Chain Control</span><strong>${fmtPct1(h.p_r2)}</strong></div>
         ${
