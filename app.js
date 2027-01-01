@@ -1461,7 +1461,7 @@ function renderReplayChart(route, vc) {
 
   setText(
     "replay-title",
-    `${route} ${vc.pass_name} — ${target === "r2" ? "R-2+ Chain Control" : "Weather/Avy Closure"} (${lead} lead)`
+    `${route} ${vc.pass_name} — ${target === "r2" ? "R-2+ Chain Control" : "Storm Closure (Wx/Avy/Spinout)"} (${lead} lead)`
   );
 
   setHtml(
@@ -1469,7 +1469,7 @@ function renderReplayChart(route, vc) {
     `
     <span class="legend-item"><span class="legend-swatch" style="background:${target === "r2" ? "var(--accent-r2)" : "var(--accent-closure)"}"></span>Predicted (${lead})</span>
     <span class="legend-item"><span class="legend-swatch band" style="background:var(--accent-r2-soft)"></span>Actual R-2+</span>
-    <span class="legend-item"><span class="legend-swatch band" style="background:var(--accent-closure-soft)"></span>Actual Wx/Avy Closure</span>
+    <span class="legend-item"><span class="legend-swatch band" style="background:var(--accent-closure-soft)"></span>Actual Storm Closure</span>
     <span class="legend-item"><span class="legend-swatch band" style="background:var(--accent-accident-soft)"></span>Accident (excluded)</span>
   `
   );
