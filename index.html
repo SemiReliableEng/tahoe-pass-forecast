@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=998f91ed">
+  <link rel="stylesheet" href="./styles.css?v=1582850a">
 </head>
 <body>
   <header class="site-header">
@@ -122,28 +122,38 @@
         <div class="bulletin-grid" id="live-bulletin-body"></div>
       </details>
 
-      <div class="panel">
-        <div class="panel-header">
-          <div>
-            <h2 class="panel-title" id="blocks-title">Recent Observed &amp; 7-Day Breakdown (6h PST)</h2>
-            <p class="panel-subtitle" id="blocks-subtitle">Past 7 days (observed Caltrans status, SNOTEL/ASOS weather &amp; model hindcast) flowing into Today and the 7-day forecast. Probabilities show calibrated risk during each 6-hour window.</p>
-          </div>
-          <div class="panel-actions">
-            <div class="segmented" id="blocks-range-picker" aria-label="Filter breakdown time range">
-              <button class="seg-btn active" data-range="all">All (14d)</button>
-              <button class="seg-btn" data-range="past">Past 7d</button>
-              <button class="seg-btn" data-range="future">Next 7d</button>
+      <details class="panel bulletin-panel" id="blocks-details">
+        <summary class="bulletin-summary">
+          <div class="bulletin-head">
+            <div class="bulletin-head-top">
+              <div>
+                <h2 class="panel-title bulletin-title" id="blocks-title">14-Day Breakdown</h2>
+                <p class="panel-subtitle" id="blocks-subtitle">Observed past 7 days &amp; 7-day forecast in 6-hour windows (PST).</p>
+              </div>
             </div>
           </div>
+          <div class="bulletin-expand-bar" aria-hidden="true">
+            <span class="bulletin-expand-label">
+              <span class="toggle-show">Expand 14-day breakdown (6h)</span>
+              <span class="toggle-hide">Collapse 14-day breakdown</span>
+            </span>
+            <span class="bulletin-expand-caret">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
+                <path d="M2.5 5.5L9 13L15.5 5.5H2.5Z"/>
+              </svg>
+            </span>
+          </div>
+        </summary>
+        <div class="blocks-body">
+          <div class="table-scroll" id="blocks-table-wrap">
+            <table class="data-table" id="blocks-table">
+              <thead id="blocks-thead"></thead>
+              <tbody id="blocks-tbody"></tbody>
+            </table>
+          </div>
+          <div class="mobile-blocks-list" id="mobile-blocks-list"></div>
         </div>
-        <div class="table-scroll" id="blocks-table-wrap">
-          <table class="data-table" id="blocks-table">
-            <thead id="blocks-thead"></thead>
-            <tbody id="blocks-tbody"></tbody>
-          </table>
-        </div>
-        <div class="mobile-blocks-list" id="mobile-blocks-list"></div>
-      </div>
+      </details>
     </section>
 
     <!-- VIEW 2: PREDICTIONS VS ACTUALS -->
@@ -254,6 +264,6 @@
     </div>
   </footer>
 
-  <script type="module" src="./app.js?v=149e47c9"></script>
+  <script type="module" src="./app.js?v=2a6edd6c"></script>
 </body>
 </html>

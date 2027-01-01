@@ -1071,7 +1071,7 @@ function hvRenderChart() {
 function hvRenderTable() {
   const info = hvState.payload.lifts[hvState.selectedLift];
   if (!info) return;
-  hvSetText("hv-table-title", `${info.name} — Recent Observed & 7-Day Breakdown`);
+  hvSetText("hv-table-title", "Daily Breakdown");
 
   const renderCells = (d) => `
         <td class="hv-num ${hvProbClass(d.p_wind_hold)}">${hvFmtPct(d.p_wind_hold)}</td>
@@ -1190,12 +1190,6 @@ function hvRenderHistory() {
   hvSetHtml("hv-seasons-body", seasonRows);
 }
 
-function hvSyncLiftPicker() {
-  document.querySelectorAll("#hv-lift-picker .seg-btn").forEach((btn) => {
-    btn.classList.toggle("active", btn.getAttribute("data-lift") === hvState.selectedLift);
-  });
-}
-
 function hvSyncZoomButtons() {
   document.querySelectorAll("#hv-zoom-picker .seg-btn").forEach((btn) => {
     btn.classList.toggle("active", btn.getAttribute("data-zoom") === hvState.chartZoom);
@@ -1205,7 +1199,6 @@ function hvSyncZoomButtons() {
 function hvSelectLift(lift) {
   if (!HV_LIFTS.includes(lift)) return;
   hvState.selectedLift = lift;
-  hvSyncLiftPicker();
   if (hvState.payload) {
     hvRenderLiftTabs();
     hvRenderMobileLiftTabs();
@@ -1216,11 +1209,6 @@ function hvSelectLift(lift) {
 }
 
 function hvBindEvents() {
-  document.querySelectorAll("#hv-lift-picker .seg-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      hvSelectLift(btn.getAttribute("data-lift") || "gondola");
-    });
-  });
   document.querySelectorAll("#hv-zoom-picker .seg-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       hvState.chartZoom = btn.getAttribute("data-zoom") === "48h" ? "48h" : "7d";

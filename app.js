@@ -137,7 +137,6 @@ const state = {
   themeOverride: initialUrlState.themeOverride,
   outlookZoom: isMobileViewport() ? "48h" : "7d",
   userPickedZoom: false,
-  blocksRange: "all",
   ckptFilter: "active",
   replayTarget: "r2",
   replayLead: "0-24h",
@@ -1464,28 +1463,13 @@ function obsStatusChipHtml(b, route = null, segment = null) {
 function getFilteredBlocks(corridor) {
   const past = corridor?.past_blocks_6h || [];
   const currAndFuture = corridor?.blocks_6h || [];
-  const all = [...past, ...currAndFuture];
-  if (state.blocksRange === "past") {
-    return all.filter((b) => b.period === "past" || b.period === "current");
-  }
-  if (state.blocksRange === "future") {
-    return currAndFuture.filter((b) => b.period !== "past");
-  }
-  return all;
-}
-
-function syncBlocksRangeButtons() {
-  document.querySelectorAll("#blocks-range-picker .seg-btn").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.range === state.blocksRange);
-  });
+  return [...past, ...currAndFuture];
 }
 
 function renderBlocksTable(route, corridor) {
   const isSr88 = route === "SR-88";
   const seg = state.sr88Segment;
-  const passName = corridor?.pass_name || ROUTE_DEFAULT_NAMES[route] || route;
-  setText("blocks-title", `${route} ${passName} — Recent Observed & 7-Day Breakdown (6h PST)`);
-  syncBlocksRangeButtons();
+  setText("blocks-title", "14-Day Breakdown");
 
   const spurThCls = seg === "spur" ? "num col-focused-spur" : "num col-dimmed";
   const passThCls = seg === "pass" ? "num col-focused-pass" : "num col-dimmed";
@@ -2222,21 +2206,6 @@ function bindEvents() {
       if (state.latest) {
         const c = state.latest.corridors[state.selectedRoute];
         if (c) renderOutlookChart(state.selectedRoute, c);
-      }
-    });
-  });
-
-  document.querySelectorAll("#blocks-range-picker .seg-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const next = btn.dataset.range;
-      state.blocksRange = next === "past" || next === "future" ? next : "all";
-      syncBlocksRangeButtons();
-      if (state.latest) {
-        const c = state.latest.corridors[state.selectedRoute];
-        if (c) {
-          renderBlocksTable(state.selectedRoute, c);
-          renderMobileBlocksList(state.selectedRoute, c);
-        }
       }
     });
   });

@@ -1773,6 +1773,11 @@ a.alert-tag:focus-visible {
   border-top: 1px solid var(--border-hairline);
 }
 
+.blocks-body {
+  padding: 14px 22px 18px;
+  border-top: 1px solid var(--border-hairline);
+}
+
 .chin-pre {
   margin: 0;
   padding: 12px 14px;
@@ -2163,7 +2168,8 @@ a.ckpt-row:focus-visible {
     font-size: 0.72rem;
   }
 
-  .bulletin-grid {
+  .bulletin-grid,
+  .blocks-body {
     padding: 12px 13px 14px;
   }
 

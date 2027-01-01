@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=998f91ed">
+  <link rel="stylesheet" href="./styles.css?v=1582850a">
   <style>
     .hv-live-banner {
       background: var(--bg-subtle);
@@ -274,40 +274,53 @@
         </div>
       </div>
 
-      <div class="panel">
-        <div class="panel-header">
-          <div>
-            <h2 class="panel-title" id="hv-table-title">Heavenly Gondola — Recent Observed &amp; 7-Day Breakdown</h2>
-            <p class="panel-subtitle" id="hv-table-subtitle">Past 6 days (@HVconditions observed status with model hindcast &amp; winds) flowing into Today and the 7-day forecast (08:00–16:00 PT, winds in mph).</p>
+      <details class="panel bulletin-panel" id="hv-table-details">
+        <summary class="bulletin-summary">
+          <div class="bulletin-head">
+            <div class="bulletin-head-top">
+              <div>
+                <h2 class="panel-title bulletin-title" id="hv-table-title">Daily Breakdown</h2>
+                <p class="panel-subtitle" id="hv-table-subtitle">Observed past 6 days (@HVconditions) &amp; 7-day forecast (08:00–16:00 PT, winds in mph).</p>
+              </div>
+            </div>
           </div>
-          <div class="segmented" id="hv-lift-picker" aria-label="Select lift">
-            <button class="seg-btn active" data-lift="gondola">Gondola</button>
-            <button class="seg-btn" data-lift="sky">Sky Express</button>
+          <div class="bulletin-expand-bar" aria-hidden="true">
+            <span class="bulletin-expand-label">
+              <span class="toggle-show">Expand daily breakdown</span>
+              <span class="toggle-hide">Collapse daily breakdown</span>
+            </span>
+            <span class="bulletin-expand-caret">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
+                <path d="M2.5 5.5L9 13L15.5 5.5H2.5Z"/>
+              </svg>
+            </span>
+          </div>
+        </summary>
+        <div class="blocks-body">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th style="text-align:right;">P(wind)</th>
+                  <th style="text-align:right;">P(any)</th>
+                  <th>Risk</th>
+                  <th style="text-align:right;" title="Peak daytime 10m sustained wind">Sust (10m)</th>
+                  <th style="text-align:right;" title="Peak daytime 10m wind gust">Gust (10m)</th>
+                  <th style="text-align:right;" title="Peak daytime 80m ridge-level wind (mph)">80m</th>
+                  <th style="text-align:right;" title="Peak daytime 80m crosswind perpendicular to lift line (mph)">Xwind</th>
+                  <th>Dir</th>
+                  <th style="text-align:right;">h≥35</th>
+                  <th style="text-align:right;">24h Snow</th>
+                  <th style="text-align:right;">Temp</th>
+                </tr>
+              </thead>
+              <tbody id="hv-table-body"></tbody>
+            </table>
           </div>
         </div>
-        <div class="table-scroll">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Status</th>
-                <th style="text-align:right;">P(wind)</th>
-                <th style="text-align:right;">P(any)</th>
-                <th>Risk</th>
-                <th style="text-align:right;" title="Peak daytime 10m sustained wind">Sust (10m)</th>
-                <th style="text-align:right;" title="Peak daytime 10m wind gust">Gust (10m)</th>
-                <th style="text-align:right;" title="Peak daytime 80m ridge-level wind (mph)">80m</th>
-                <th style="text-align:right;" title="Peak daytime 80m crosswind perpendicular to lift line (mph)">Xwind</th>
-                <th>Dir</th>
-                <th style="text-align:right;">h≥35</th>
-                <th style="text-align:right;">24h Snow</th>
-                <th style="text-align:right;">Temp</th>
-              </tr>
-            </thead>
-            <tbody id="hv-table-body"></tbody>
-          </table>
-        </div>
-      </div>
+      </details>
 
       <div class="panel" id="hv-history-panel" hidden>
         <div class="panel-header">
@@ -344,6 +357,6 @@
     </section>
   </main>
 
-  <script src="./heavenly.js?v=066e6423"></script>
+  <script src="./heavenly.js?v=4fa3e680"></script>
 </body>
 </html>
