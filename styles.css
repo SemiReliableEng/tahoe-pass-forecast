@@ -800,29 +800,6 @@ a.status-badge:focus-visible {
   color: var(--ink-muted);
 }
 
-.copy-link-btn {
-  appearance: none;
-  border: 1px solid var(--border-hairline);
-  background: var(--bg-subtle);
-  color: var(--ink-secondary);
-  font-family: var(--font-sans);
-  font-size: 0.78rem;
-  font-weight: 600;
-  padding: 6px 10px;
-  border-radius: 7px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  transition: border-color 120ms ease, color 120ms ease, background 120ms ease;
-}
-
-.copy-link-btn:hover {
-  border-color: var(--border-strong);
-  color: var(--ink-primary);
-  background: var(--bg-inset);
-}
-
 .bulletin-links {
   display: flex;
   align-items: center;

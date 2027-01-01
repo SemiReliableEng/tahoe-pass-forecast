@@ -1739,44 +1739,6 @@ function renderCalibrationChart(route, lowoR2, lowoWx) {
   );
 }
 
-/* ---------- SHARE / BOOKMARK LINK ---------- */
-
-let copyFeedbackTimer = null;
-
-async function copyCurrentPassLink() {
-  syncUrlAndTitle();
-  const url = window.location.href;
-  let ok = false;
-  try {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      await navigator.clipboard.writeText(url);
-      ok = true;
-    }
-  } catch {
-    ok = false;
-  }
-  if (!ok) {
-    try {
-      const ta = document.createElement("textarea");
-      ta.value = url;
-      ta.setAttribute("readonly", "");
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      ok = document.execCommand("copy");
-      document.body.removeChild(ta);
-    } catch {
-      ok = false;
-    }
-  }
-  setText("copy-pass-label", ok ? "Copied ✓" : "Link ready");
-  if (copyFeedbackTimer) clearTimeout(copyFeedbackTimer);
-  copyFeedbackTimer = setTimeout(() => {
-    setText("copy-pass-label", "Share Pass");
-  }, 2000);
-}
-
 /* ---------- BOOTSTRAP ---------- */
 
 function bindEvents() {
@@ -1789,8 +1751,6 @@ function bindEvents() {
     e.preventDefault();
     setTab("outlook");
   });
-
-  document.getElementById("copy-pass-link")?.addEventListener("click", copyCurrentPassLink);
 
   document.querySelectorAll("#outlook-zoom-picker .seg-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
