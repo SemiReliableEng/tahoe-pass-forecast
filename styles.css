@@ -762,21 +762,6 @@ a.status-badge:focus-visible {
   color: var(--accent-warn);
 }
 
-.alert-tag.pass-closed {
-  background: var(--accent-pass-soft);
-  color: var(--accent-pass);
-}
-
-.alert-tag.r2 {
-  background: var(--accent-r2-soft);
-  color: var(--accent-r2);
-}
-
-.alert-tag.open {
-  background: var(--accent-clear-soft);
-  color: var(--accent-clear);
-}
-
 /* Panels */
 .panel {
   min-width: 0;

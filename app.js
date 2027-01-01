@@ -430,13 +430,6 @@ function setTab(tab, { updateUrl = true } = {}) {
   }
 }
 
-function alertTagClassForBadge(badge, segment = null) {
-  if (isClosedBadge(badge)) return segment === "pass" ? "pass-closed" : "";
-  if (badge === "R-1" || badge === "R-2" || badge === "R-3") return "r2";
-  if (badge === "OPEN") return "open";
-  return "";
-}
-
 function corridorSummaryMetrics(route, c) {
   const nowIso = state.latest.generated_at_utc;
   const future24 = (c.hourly || []).filter((h) => h.t >= nowIso && (h.lh ?? 0) <= 36);
@@ -453,18 +446,7 @@ function corridorSummaryMetrics(route, c) {
     })
     .join("");
 
-  let sr88Note = "";
-  if (route === "SR-88" && (c.live_status?.carson_spur_closed || c.live_status?.carson_pass_closed)) {
-    const spurBadge = sr88LiveSegmentBadge(c.live_status, "spur");
-    const passBadge = sr88LiveSegmentBadge(c.live_status, "pass");
-    const spurCls = alertTagClassForBadge(spurBadge, "spur");
-    const passCls = alertTagClassForBadge(passBadge, "pass");
-    sr88Note =
-      `<span class="alert-tag ${spurCls}">Spur: ${escapeHtml(shortActualLabel(spurBadge))}</span>` +
-      `<span class="alert-tag ${passCls}">Pass: ${escapeHtml(shortActualLabel(passBadge))}</span>`;
-  }
-
-  return { peakR2, peakWx, totalSnowIn, alertsHtml, sr88Note };
+  return { peakR2, peakWx, totalSnowIn, alertsHtml };
 }
 
 /* ---------- VIEW 1: 7-DAY OUTLOOK ---------- */
@@ -536,7 +518,7 @@ function renderMobileHeroCard() {
 
   const bm = badgeMeta(c.live_status?.badge);
   const caltransUrl = CALTRANS_ROAD_URLS[route] || "https://roads.dot.ca.gov/";
-  const { peakR2, peakWx, totalSnowIn, alertsHtml, sr88Note } = corridorSummaryMetrics(route, c);
+  const { peakR2, peakWx, totalSnowIn, alertsHtml } = corridorSummaryMetrics(route, c);
 
   wrap.innerHTML = `
     <div class="card-top">
@@ -551,7 +533,7 @@ function renderMobileHeroCard() {
         ${escapeHtml(bm.label)}<span class="status-ext-arrow" aria-hidden="true">↗</span>
       </a>
     </div>
-    ${alertsHtml || sr88Note ? `<div class="alert-strip" style="margin-top:10px;">${sr88Note}${alertsHtml}</div>` : ""}
+    ${alertsHtml ? `<div class="alert-strip" style="margin-top:10px;">${alertsHtml}</div>` : ""}
     <div class="card-metrics" style="margin-top:10px;">
       <div class="metric-mini">
         <span class="metric-mini-label">Next 24h Chain</span>
@@ -636,13 +618,13 @@ function renderOutlookDetail() {
   const c = state.latest.corridors[route];
   if (!c) return;
 
-  const { alertsHtml, sr88Note } = corridorSummaryMetrics(route, c);
+  const { alertsHtml } = corridorSummaryMetrics(route, c);
   setText("detail-title", `${route} — ${c.pass_name} (${Number(c.elevation_ft).toLocaleString()} ft)`);
   setText(
     "detail-subtitle",
     `NWS forecast issued ${formatPstShort(c.forecast_issued_at_utc)} · Warm-started with ${c.lookback_hours || 0}h recent SNOTEL & wind`
   );
-  setHtml("detail-alerts", `${sr88Note}${alertsHtml}`);
+  setHtml("detail-alerts", alertsHtml);
   syncZoomButtons();
   syncSr88SegmentPickers();
 
