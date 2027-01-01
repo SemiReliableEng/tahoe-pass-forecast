@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=f58c7073">
+  <link rel="stylesheet" href="./styles.css?v=9729678d">
   <style>
     .hv-live-banner {
       background: var(--bg-surface);
@@ -194,25 +194,24 @@
       :root:not([data-theme="light"]) .hv-gust-mod { color: #facc15; }
       :root:not([data-theme="light"]) .hv-gust-high { color: #fb923c; }
     }
-    @media (max-width: 680px) {
-      #hv-content .page-intro { display: none; }
-    }
   </style>
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="./index.html" id="hv-brand-home">
+      <a class="brand" href="./index.html" id="hv-brand-home" aria-label="Sierra Pass Outlook">
         <div class="brand-mark" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 19l6-11 4 7 3-5 5 9H3z"/>
           </svg>
         </div>
-        <div>
-          <div class="brand-title">Sierra Pass Outlook</div>
-          <div class="brand-sub">I-80 · US-50 · SR-88</div>
-        </div>
+        <span class="brand-title">Sierra Pass</span>
       </a>
+
+      <h1 class="header-page-title">
+        <span class="title-full">Heavenly Wind-Hold Outlook</span>
+        <span class="title-short">Heavenly Wind-Hold</span>
+      </h1>
 
       <div class="header-meta" id="hv-header-meta">
         <span>Loading latest run…</span>
@@ -231,16 +230,6 @@
     <div id="hv-error" class="error-state" hidden></div>
 
     <section id="hv-content" hidden>
-      <div class="page-intro">
-        <div>
-          <h1>Heavenly 7-Day Wind-Hold Outlook</h1>
-          <p>
-            Daily probability of <strong>any wind/weather hold</strong> and <strong>explicit wind hold</strong> on
-            <strong>Heavenly Gondola</strong> (9,123 ft) and <strong>Sky Express</strong> (10,067 ft),
-            powered by NOAA HRRR 3 km &amp; GFS ridge forecasts and 8 winters of historical hold records.
-          </p>
-        </div>
-      </div>
 
       <div id="hv-live-banner" class="hv-live-banner" hidden></div>
 
@@ -337,7 +326,7 @@
 
       <p class="hv-footer-note">
         <strong>Unofficial planning tool.</strong> Always check official Heavenly Mountain lift status before heading up.
-        Live forecasting uses free Open-Meteo <code>gfs_seamless</code> forecasts (HRRR 3 km + GFS).
+        Wind-hold probabilities for <strong>Heavenly Gondola</strong> (9,123 ft) and <strong>Sky Express</strong> (10,067 ft) are trained on 8 winters of historical hold records and scored on free Open-Meteo <code>gfs_seamless</code> forecasts (HRRR 3 km + GFS).
         <span id="hv-model-meta"></span>
       </p>
     </section>

@@ -2509,18 +2509,6 @@
           "actual_badge": "WX_CLOSED",
           "actual_r2": 1,
           "actual_wx": 1,
-          "g_kmh": 59.4,
-          "p_r2": 0.8598,
-          "p_wx": 0.0217,
-          "sn_cm": 0.0,
-          "t": "2026-12-31T00:00:00+00:00",
-          "tc": -3.1
-        },
-        {
-          "actual_acc": 0,
-          "actual_badge": "WX_CLOSED",
-          "actual_r2": 1,
-          "actual_wx": 1,
           "g_kmh": 50.0,
           "p_r2": 0.834,
           "p_wx": 0.02,
@@ -2824,6 +2812,19 @@
           "p_wx": 0.1232,
           "sn_cm": 0.04,
           "t": "2027-01-01T00:00:00+00:00",
+          "tc": -3.3
+        },
+        {
+          "actual_acc": 0,
+          "actual_badge": "CLOSED",
+          "actual_r2": 1,
+          "actual_wx": 0,
+          "g_kmh": 31.5,
+          "lh": 2.1,
+          "p_r2": 0.6564,
+          "p_wx": 0.1107,
+          "sn_cm": 0.04,
+          "t": "2027-01-01T01:00:00+00:00",
           "tc": -3.3
         }
       ],
@@ -6189,22 +6190,6 @@
           "actual_r2": 1,
           "actual_spur": 1,
           "actual_wx": 1,
-          "g_kmh": 68.4,
-          "p_pass": 0.0347,
-          "p_r2": 0.9746,
-          "p_spur": 0.3572,
-          "p_wx": 0.3572,
-          "sn_cm": 3.07,
-          "t": "2026-12-31T00:00:00+00:00",
-          "tc": -4.9
-        },
-        {
-          "actual_acc": 0,
-          "actual_badge": "AVY_CLOSED",
-          "actual_pass": 1,
-          "actual_r2": 1,
-          "actual_spur": 1,
-          "actual_wx": 1,
           "g_kmh": 50.0,
           "p_pass": 0.0213,
           "p_r2": 0.9751,
@@ -6603,6 +6588,23 @@
           "sn_cm": 0.17,
           "t": "2027-01-01T00:00:00+00:00",
           "tc": -5.6
+        },
+        {
+          "actual_acc": 0,
+          "actual_badge": "AVY_CLOSED",
+          "actual_pass": 1,
+          "actual_r2": 1,
+          "actual_spur": 1,
+          "actual_wx": 1,
+          "g_kmh": 37.0,
+          "lh": 2.1,
+          "p_pass": 0.3632,
+          "p_r2": 0.9475,
+          "p_spur": 0.6841,
+          "p_wx": 0.6841,
+          "sn_cm": 0.17,
+          "t": "2027-01-01T01:00:00+00:00",
+          "tc": -6.1
         }
       ],
       "past_blocks_6h": [
@@ -9535,18 +9537,6 @@
           "actual_badge": "WX_CLOSED",
           "actual_r2": 1,
           "actual_wx": 1,
-          "g_kmh": 68.4,
-          "p_r2": 0.9285,
-          "p_wx": 0.0051,
-          "sn_cm": 2.9,
-          "t": "2026-12-31T00:00:00+00:00",
-          "tc": -4.1
-        },
-        {
-          "actual_acc": 0,
-          "actual_badge": "WX_CLOSED",
-          "actual_r2": 1,
-          "actual_wx": 1,
           "g_kmh": 50.0,
           "p_r2": 0.9595,
           "p_wx": 0.0027,
@@ -9851,6 +9841,19 @@
           "sn_cm": 0.08,
           "t": "2027-01-01T00:00:00+00:00",
           "tc": -1.1
+        },
+        {
+          "actual_acc": 0,
+          "actual_badge": "CLOSED",
+          "actual_r2": 1,
+          "actual_wx": 0,
+          "g_kmh": 24.1,
+          "lh": 2.1,
+          "p_r2": 0.1328,
+          "p_wx": 0.0055,
+          "sn_cm": 0.08,
+          "t": "2027-01-01T01:00:00+00:00",
+          "tc": -2.8
         }
       ],
       "past_blocks_6h": [
@@ -10339,7 +10342,7 @@
       ]
     }
   },
-  "generated_at_utc": "2027-01-01T00:58:53.900669+00:00",
+  "generated_at_utc": "2027-01-01T01:12:40.985192+00:00",
   "model_version": "v1-snotel-ghcnh-hybrid",
   "trained_at_utc": "2026-12-31T19:02:46.384845+00:00",
   "training_summary": {

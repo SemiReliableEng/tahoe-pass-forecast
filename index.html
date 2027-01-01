@@ -10,22 +10,24 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=f58c7073">
+  <link rel="stylesheet" href="./styles.css?v=9729678d">
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="?pass=i80" id="brand-home">
+      <a class="brand" href="?pass=i80" id="brand-home" aria-label="Sierra Pass Outlook">
         <div class="brand-mark" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 19l6-11 4 7 3-5 5 9H3z"/>
           </svg>
         </div>
-        <div>
-          <div class="brand-title">Sierra Pass Outlook</div>
-          <div class="brand-sub">I-80 · US-50 · SR-88</div>
-        </div>
+        <span class="brand-title">Sierra Pass</span>
       </a>
+
+      <h1 class="header-page-title">
+        <span class="title-full">7-Day Sierra Pass Risk Outlook</span>
+        <span class="title-short">7-Day Sierra Pass Risk</span>
+      </h1>
 
       <div class="header-meta" id="header-meta">
         <span>Loading latest run…</span>
@@ -45,15 +47,6 @@
 
     <!-- VIEW 1: 7-DAY OUTLOOK -->
     <section id="view-outlook" class="view-section" hidden>
-      <div class="page-intro">
-        <div>
-          <h1>7-Day Sierra Pass Risk Outlook</h1>
-          <p>
-            Probabilistic forecasts for <strong>R-2+ chain control</strong> and <strong>non-accident weather/avalanche closures</strong>
-            based on historical data from Caltrans road bulletins, NRCS SNOTEL snowpack, and NOAA GHCNh wind gusts, scored against live 7-day NWS grid forecasts.
-          </p>
-        </div>
-      </div>
 
       <!-- Mobile Option 2: Segmented Pass Switcher + Focused Hero Card -->
       <div id="mobile-pass-tabs" class="mobile-pass-tabs" role="tablist" aria-label="Select Sierra pass"></div>

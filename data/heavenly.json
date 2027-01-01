@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2027-01-01T00:59:07.964399+00:00",
+  "generated_at_utc": "2027-01-01T01:12:55.861115+00:00",
   "model_version": "heavenly-v1-hrrr",
   "trained_at_utc": "2026-12-31T22:45:20.533541+00:00",
   "training_summary": {
@@ -249,7 +249,7 @@
     }
   },
   "current_status": {
-    "last_tweet_id": "2138794841358147764",
+    "last_tweet_id": "2138802394259427631",
     "lifts": {
       "gondola": {
         "cause": "unspecified",
@@ -271,7 +271,7 @@
       }
     },
     "source": "hvconditions_x_v2",
-    "updated_at_utc": "2027-01-01T00:59:04.183262+00:00"
+    "updated_at_utc": "2027-01-01T01:12:51.979956+00:00"
   },
   "recent_observed": [
     {
@@ -1098,19 +1098,6 @@
       ],
       "hourly": [
         {
-          "t": "2026-12-31T12:00:00Z",
-          "src": "hrrr_3km",
-          "p_wind": 0.1649,
-          "p_any": 0.6682,
-          "ws10": 15.4,
-          "gust10": 40.5,
-          "ws80": 28.2,
-          "xw80": 28.2,
-          "dir": "SW",
-          "sn_in": 0.61,
-          "tf": 19.4
-        },
-        {
           "t": "2026-12-31T13:00:00Z",
           "src": "hrrr_3km",
           "p_wind": 0.2049,
@@ -1892,7 +1879,7 @@
         },
         {
           "t": "2027-01-03T01:00:00Z",
-          "src": "gfs_seamless",
+          "src": "hrrr_3km",
           "p_wind": 0.0014,
           "p_any": 0.0062,
           "ws10": 7.7,
@@ -3510,19 +3497,6 @@
       ],
       "hourly": [
         {
-          "t": "2026-12-31T12:00:00Z",
-          "src": "hrrr_3km",
-          "p_wind": 0.4171,
-          "p_any": 0.5032,
-          "ws10": 17.7,
-          "gust10": 40.7,
-          "ws80": 29.6,
-          "xw80": 23.3,
-          "dir": "SW",
-          "sn_in": 0.5,
-          "tf": 17.2
-        },
-        {
           "t": "2026-12-31T13:00:00Z",
           "src": "hrrr_3km",
           "p_wind": 0.3064,
@@ -4304,7 +4278,7 @@
         },
         {
           "t": "2027-01-03T01:00:00Z",
-          "src": "gfs_seamless",
+          "src": "hrrr_3km",
           "p_wind": 0.0016,
           "p_any": 0.006,
           "ws10": 7.7,
