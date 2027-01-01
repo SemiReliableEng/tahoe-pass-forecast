@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=5fbb1c29">
+  <link rel="stylesheet" href="./styles.css?v=58d644b1">
 </head>
 <body>
   <header class="site-header">
@@ -48,20 +48,20 @@
     <!-- VIEW 1: 7-DAY OUTLOOK -->
     <section id="view-outlook" class="view-section" hidden>
 
-      <!-- Mobile Option 2: Segmented Pass Switcher + Focused Hero Card -->
+      <!-- Mobile: Segmented Pass Switcher (hero card is fused at top of chart panel below) -->
       <div id="mobile-pass-tabs" class="mobile-pass-tabs" role="tablist" aria-label="Select Sierra pass"></div>
-      <div id="mobile-hero-card" class="mobile-hero-card"></div>
 
       <!-- Desktop: Attached Folder Tabs with California Highway Shields (fused directly onto chart panel) -->
       <div class="corridor-tabbed-panel">
         <div id="corridor-tabs" class="corridor-tabs" role="tablist" aria-label="Select Sierra pass corridor"></div>
 
         <div class="panel panel-attached" id="outlook-detail-panel" role="tabpanel">
+          <div id="mobile-hero-card" class="mobile-hero-card"></div>
+
           <div class="panel-header">
             <div>
               <h2 class="panel-title" id="detail-title">I-80 Donner Summit</h2>
               <p class="panel-subtitle" id="detail-subtitle"></p>
-              <div class="alert-strip detail-alerts" id="detail-alerts"></div>
             </div>
             <div class="panel-actions">
               <div class="segmented sr88-segment-picker" id="outlook-segment-picker" role="group" aria-label="Select SR-88 pass segment" hidden>
@@ -105,6 +105,7 @@
               <span class="toggle-hide">Hide ▴</span>
             </span>
           </div>
+          <div class="alert-strip bulletin-alerts" id="bulletin-alerts"></div>
         </summary>
         <div class="bulletin-grid" id="live-bulletin-body"></div>
       </details>
@@ -241,6 +242,6 @@
     </div>
   </footer>
 
-  <script type="module" src="./app.js?v=faf026ae"></script>
+  <script type="module" src="./app.js?v=427d9f9c"></script>
 </body>
 </html>

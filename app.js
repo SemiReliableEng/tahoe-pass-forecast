@@ -483,16 +483,7 @@ function corridorSummaryMetrics(route, c) {
   const peakWx = slice.length ? Math.max(...slice.map((h) => h.p_wx || 0)) : 0;
   const totalSnowIn = (c.hourly || []).reduce((acc, h) => acc + (h.sn_cm || 0), 0) / 2.54;
 
-  const alertsHtml = (c.active_alerts || [])
-    .slice(0, 3)
-    .map((a) => {
-      const isAdv = /advisory|watch/i.test(a.event);
-      const href = nwsAlertUrl(route, a);
-      return `<a class="alert-tag ${isAdv ? "advisory" : ""}" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(a.headline || a.event)}">${escapeHtml(a.event)}<span class="status-ext-arrow" aria-hidden="true">↗</span></a>`;
-    })
-    .join("");
-
-  return { peakR2, peakWx, totalSnowIn, alertsHtml };
+  return { peakR2, peakWx, totalSnowIn };
 }
 
 /* ---------- VIEW 1: 7-DAY OUTLOOK ---------- */
@@ -564,7 +555,7 @@ function renderMobileHeroCard() {
 
   const bm = badgeMeta(c.live_status?.badge);
   const caltransUrl = CALTRANS_ROAD_URLS[route] || "https://roads.dot.ca.gov/";
-  const { peakR2, peakWx, totalSnowIn, alertsHtml } = corridorSummaryMetrics(route, c);
+  const { peakR2, peakWx, totalSnowIn } = corridorSummaryMetrics(route, c);
 
   wrap.innerHTML = `
     <div class="card-top">
@@ -579,8 +570,7 @@ function renderMobileHeroCard() {
         ${escapeHtml(bm.label)}<span class="status-ext-arrow" aria-hidden="true">↗</span>
       </a>
     </div>
-    ${alertsHtml ? `<div class="alert-strip" style="margin-top:10px;">${alertsHtml}</div>` : ""}
-    <div class="card-metrics" style="margin-top:10px;">
+    <div class="card-metrics" style="margin-top:9px;">
       <div class="metric-mini">
         <span class="metric-mini-label">Next 24h Chain</span>
         <span class="metric-mini-value ${peakR2 >= 0.5 ? "high-r2" : ""}">${fmtPct(peakR2)}</span>
@@ -664,14 +654,12 @@ function renderOutlookDetail() {
   const c = state.latest.corridors[route];
   if (!c) return;
 
-  const { alertsHtml } = corridorSummaryMetrics(route, c);
   const nwsUrl = nwsForecastUrl(route);
   setText("detail-title", `${route} — ${c.pass_name} (${Number(c.elevation_ft).toLocaleString()} ft)`);
   setHtml(
     "detail-subtitle",
     `<a class="subtitle-link" href="${escapeHtml(nwsUrl)}" target="_blank" rel="noopener noreferrer" title="View official NWS 7-day point forecast for ${escapeHtml(route)} ${escapeHtml(c.pass_name)}">NWS forecast<span class="status-ext-arrow" aria-hidden="true">↗</span></a> issued ${escapeHtml(formatPstShort(c.forecast_issued_at_utc))}`
   );
-  setHtml("detail-alerts", alertsHtml);
   syncZoomButtons();
   syncSr88SegmentPickers();
 
@@ -1636,18 +1624,26 @@ function renderLiveBulletin(route, c) {
       : ckpts.length > 0
         ? `${ckpts.length} checkpoint${ckpts.length === 1 ? "" : "s"} (all R-0)`
         : "0 checkpoints";
-  const alertChipLabel =
-    alerts.length > 0
-      ? `${alerts.length} NWS alert${alerts.length === 1 ? "" : "s"}`
-      : "No alerts";
 
   setHtml(
     "bulletin-counts",
     `
       <span class="bulletin-count-chip ${activeCkpts.length > 0 ? "is-active" : ""}">${escapeHtml(ckptChipLabel)}</span>
-      <span class="bulletin-count-chip ${alerts.length > 0 ? "is-active" : ""}">${escapeHtml(alertChipLabel)}</span>
+      ${alerts.length === 0 ? `<span class="bulletin-count-chip">No NWS alerts</span>` : ""}
     `
   );
+
+  const alertPillsHtml = alerts
+    .map((a) => {
+      const isAdv = /advisory|watch/i.test(a.event);
+      const href = nwsAlertUrl(route, a);
+      return `<a class="alert-tag ${isAdv ? "advisory" : ""}" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(a.headline || a.event)}">${escapeHtml(a.event)}<span class="status-ext-arrow" aria-hidden="true">↗</span></a>`;
+    })
+    .join("");
+  const bulletinAlertsEl = setHtml("bulletin-alerts", alertPillsHtml);
+  bulletinAlertsEl?.querySelectorAll("a.alert-tag").forEach((a) => {
+    a.addEventListener("click", (ev) => ev.stopPropagation());
+  });
 
   const hasMixed = activeCkpts.length > 0 && activeCkpts.length < ckpts.length;
   const effectiveFilter = hasMixed ? state.ckptFilter : "all";

@@ -510,12 +510,9 @@ main.container {
 
 .mobile-hero-card {
   display: none;
-  background: var(--bg-surface);
-  border: 1.5px solid var(--border-strong);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  padding: 14px 15px;
+  padding-bottom: 12px;
   margin-bottom: 12px;
+  border-bottom: 1px solid var(--border-hairline);
 }
 
 /* Desktop: Attached Folder Tabs + Monochrome Highway Shields */
@@ -650,14 +647,6 @@ main.container {
   border-color: var(--border-strong);
   border-radius: 0 0 var(--radius-lg) var(--radius-lg);
   margin-bottom: 0;
-}
-
-.detail-alerts {
-  margin-top: 8px;
-}
-
-.detail-alerts:empty {
-  display: none;
 }
 
 .card-top {
@@ -1620,6 +1609,15 @@ a.alert-tag:focus-visible {
   display: inline;
 }
 
+.bulletin-alerts {
+  flex: 1 0 100%;
+  padding-left: 28px;
+}
+
+.bulletin-alerts:empty {
+  display: none;
+}
+
 .bulletin-grid {
   display: grid;
   grid-template-columns: 1fr 1.2fr;
@@ -1929,9 +1927,8 @@ a.ckpt-row:focus-visible {
     line-height: 1.45;
   }
 
-  /* Swap desktop attached tabs for Option 2 segmented pass bar + single focused hero */
-  .corridor-tabs,
-  .detail-alerts {
+  /* Swap desktop attached tabs for segmented pass bar + unified hero/chart card */
+  .corridor-tabs {
     display: none;
   }
 
@@ -1940,8 +1937,24 @@ a.ckpt-row:focus-visible {
   }
 
   .panel.panel-attached {
-    border-color: var(--border-hairline);
+    border-color: var(--border-strong);
     border-radius: var(--radius-lg);
+  }
+
+  .panel.panel-attached > .panel-header {
+    align-items: center;
+  }
+
+  .panel.panel-attached > .panel-header .panel-title {
+    display: none;
+  }
+
+  .panel.panel-attached > .panel-header .panel-subtitle {
+    margin-top: 0;
+  }
+
+  .panel.panel-attached > .panel-header .panel-actions {
+    width: auto;
   }
 
   .mobile-pass-tabs {
@@ -1971,6 +1984,10 @@ a.ckpt-row:focus-visible {
     width: 100%;
     justify-content: space-between;
     margin-left: 0;
+  }
+
+  .bulletin-alerts {
+    padding-left: 0;
   }
 
   .bulletin-grid {
