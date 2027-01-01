@@ -145,6 +145,7 @@ function hvFmtUpdated(isoUtc) {
   if (Number.isNaN(dt.getTime())) return isoUtc;
   return dt.toLocaleString("en-US", {
     timeZone: "America/Los_Angeles",
+    weekday: "short",
     month: "short",
     day: "numeric",
     hour: "numeric",
