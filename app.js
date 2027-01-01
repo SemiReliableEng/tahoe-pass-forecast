@@ -762,7 +762,7 @@ function formatOutlookReadoutHtml(h, isSr88, snow6hIn = null, isPast = false, sr
   return `
     <div class="readout-row">
       <span class="readout-group">
-        <span class="readout-item"><strong>${escapeHtml(timeLabel)}</strong></span>
+        <span class="readout-item"><span class="readout-time-badge">${escapeHtml(timeLabel)}</span></span>
         ${statusTag}
       </span>
       <span class="readout-item">${escapeHtml(wxPart)}</span>
@@ -1236,11 +1236,16 @@ function renderOutlookChart(route, corridor) {
         : ""
     }
 
-    <!-- Synchronized crosshair & highlight dots across both tiers -->
-    <line id="outlook-crosshair" x1="0" y1="${probTop}" x2="0" y2="${wxBot}" stroke="var(--ink-primary)" stroke-opacity="0.38" stroke-width="1" visibility="hidden"/>
+    <!-- Synchronized crosshair, moving top time tag & highlight dots across both tiers -->
+    <line id="outlook-crosshair" x1="0" y1="${probTop}" x2="0" y2="${wxBot}" stroke="var(--ink-primary)" stroke-opacity="0.85" stroke-width="1.5" visibility="hidden"/>
     <circle id="outlook-dot-r2" r="4.5" fill="var(--accent-r2)" stroke="var(--chart-dot-stroke)" stroke-width="1.5" visibility="hidden"/>
     <circle id="outlook-dot-wx" r="4.5" fill="${dotWxFill}" stroke="var(--chart-dot-stroke)" stroke-width="1.5" visibility="hidden"/>
     <circle id="outlook-dot-temp" r="4.0" fill="var(--accent-temp)" stroke="var(--chart-dot-stroke)" stroke-width="1.5" visibility="hidden"/>
+    <g id="outlook-tag" visibility="hidden" style="pointer-events:none;">
+      <rect id="outlook-tag-rect" x="0" y="${isMobile ? 2 : 3}" width="${isMobile ? 64 : 74}" height="${probTop - (isMobile ? 6 : 8)}" rx="2" fill="var(--control-active-bg)"/>
+      <polygon id="outlook-tag-tri" points="0,0 0,0 0,0" fill="var(--control-active-bg)"/>
+      <text id="outlook-tag-text" x="0" y="${isMobile ? 14.5 : 16.5}" text-anchor="middle" fill="var(--control-active-ink)" font-size="${isMobile ? 9.5 : 10.5}" font-weight="700" font-family="JetBrains Mono, monospace"></text>
+    </g>
     <rect id="outlook-hit" x="${pad.left}" y="${probTop}" width="${plotW}" height="${wxBot - probTop + 8}" fill="transparent" style="cursor:crosshair;"/>
   `;
 
@@ -1256,13 +1261,20 @@ function renderOutlookChart(route, corridor) {
       defaultIdx = i;
     }
   }
-  setHtml(
+  const readoutEl = setHtml(
     "outlook-readout",
     formatOutlookReadoutHtml(activeHours[defaultIdx], isSr88, getSnow6h(activeHours[defaultIdx]), times[defaultIdx] <= nowMs, sr88Seg)
   );
+  if (readoutEl) readoutEl.classList.remove("is-active");
 
   const hit = document.getElementById("outlook-hit");
   const crosshair = document.getElementById("outlook-crosshair");
+  const tagGroup = document.getElementById("outlook-tag");
+  const tagRect = document.getElementById("outlook-tag-rect");
+  const tagTri = document.getElementById("outlook-tag-tri");
+  const tagText = document.getElementById("outlook-tag-text");
+  const tagW = isMobile ? 64 : 74;
+  const tagBottomY = (isMobile ? 2 : 3) + (probTop - (isMobile ? 6 : 8));
   const dotTemp = document.getElementById("outlook-dot-temp");
   const dotR2 = document.getElementById("outlook-dot-r2");
   const dotWx = document.getElementById("outlook-dot-wx");
@@ -1288,6 +1300,19 @@ function renderOutlookChart(route, corridor) {
     crosshair.setAttribute("x1", cx.toFixed(1));
     crosshair.setAttribute("x2", cx.toFixed(1));
     crosshair.setAttribute("visibility", "visible");
+
+    if (tagGroup && tagRect && tagTri && tagText) {
+      const pillX = Math.max(pad.left, Math.min(pad.left + plotW - tagW, cx - tagW / 2));
+      const triCx = Math.max(pillX + 5, Math.min(pillX + tagW - 5, cx));
+      tagRect.setAttribute("x", pillX.toFixed(1));
+      tagTri.setAttribute(
+        "points",
+        `${(triCx - 4).toFixed(1)},${tagBottomY} ${(triCx + 4).toFixed(1)},${tagBottomY} ${triCx.toFixed(1)},${probTop}`
+      );
+      tagText.setAttribute("x", (pillX + tagW / 2).toFixed(1));
+      tagText.textContent = formatPstCompact(h.t);
+      tagGroup.setAttribute("visibility", "visible");
+    }
 
     if (h.tc != null && dotTemp) {
       dotTemp.setAttribute("cx", cx.toFixed(1));
@@ -1316,7 +1341,8 @@ function renderOutlookChart(route, corridor) {
 
     const isPast = times[bestIdx] <= nowMs;
     const sn6 = getSnow6h(h);
-    setHtml("outlook-readout", formatOutlookReadoutHtml(h, isSr88, sn6, isPast, sr88Seg));
+    const updatedReadout = setHtml("outlook-readout", formatOutlookReadoutHtml(h, isSr88, sn6, isPast, sr88Seg));
+    if (updatedReadout) updatedReadout.classList.add("is-active");
 
     if (showHoverTooltip && tooltip) {
       const sn6Str = sn6 != null ? `${sn6.toFixed(1)}"` : "—";
@@ -1362,20 +1388,23 @@ function renderOutlookChart(route, corridor) {
       const px = (cx / W) * rect.width;
       const placeLeft = px > rect.width * 0.65;
       tooltip.style.left = `${placeLeft ? px - 215 : px + 14}px`;
-      tooltip.style.top = `14px`;
+      tooltip.style.top = `${Math.max(32, Math.round((pad.top / H) * rect.height) + 6)}px`;
       tooltip.classList.add("visible");
     }
   };
 
   const onLeave = () => {
     crosshair.setAttribute("visibility", "hidden");
+    if (tagGroup) tagGroup.setAttribute("visibility", "hidden");
     if (dotTemp) dotTemp.setAttribute("visibility", "hidden");
     dotR2.setAttribute("visibility", "hidden");
     dotWx.setAttribute("visibility", "hidden");
     if (tooltip) tooltip.classList.remove("visible");
+    if (readoutEl) readoutEl.classList.remove("is-active");
   };
 
   hit.addEventListener("mousemove", (ev) => inspectClientX(ev.clientX, true));
+  hit.addEventListener("click", (ev) => inspectClientX(ev.clientX, !isMobileViewport()));
   hit.addEventListener("mouseleave", onLeave);
   hit.addEventListener(
     "touchstart",
@@ -1819,7 +1848,7 @@ function formatReplayReadoutHtml(row, target, lead, route = "I-80", seg = "spur"
   const actualPrefix = isSr88 ? (seg === "pass" ? "Pass " : "Spur ") : "Actual ";
   return `
     <div class="readout-row">
-      <span class="readout-item"><strong>${escapeHtml(formatPstCompact(row.t))} PST</strong></span>
+      <span class="readout-item"><span class="readout-time-badge">${escapeHtml(formatPstCompact(row.t))} PST</span></span>
       <span class="readout-item">${actualPrefix}<strong style="color:${col}">${escapeHtml(shortActualLabel(effBadge))}</strong></span>
     </div>
     <div class="readout-row">
@@ -1868,10 +1897,10 @@ function renderReplayChart(route, vc) {
 
   const isMobile = isMobileViewport();
   const W = isMobile ? 420 : 960;
-  const H = isMobile ? 236 : 280;
+  const H = isMobile ? 240 : 284;
   const pad = isMobile
-    ? { top: 18, right: 12, bottom: 34, left: 38 }
-    : { top: 20, right: 20, bottom: 38, left: 46 };
+    ? { top: 24, right: 12, bottom: 34, left: 38 }
+    : { top: 28, right: 20, bottom: 38, left: 46 };
   const plotW = W - pad.left - pad.right;
   const plotH = H - pad.top - pad.bottom;
 
@@ -1972,14 +2001,26 @@ function renderReplayChart(route, vc) {
         ? `<text x="${pad.left + plotW / 2}" y="${pad.top + plotH / 2}" text-anchor="middle" fill="var(--ink-muted)" font-size="${isMobile ? 11 : 13}">No matured ${escapeHtml(lead)} lead predictions yet — try 0–24h.</text>`
         : ""
     }
-    <line id="replay-crosshair" x1="0" y1="${pad.top}" x2="0" y2="${pad.top + plotH}" stroke="var(--ink-primary)" stroke-opacity="0.35" stroke-width="1" visibility="hidden"/>
+    <line id="replay-crosshair" x1="0" y1="${pad.top}" x2="0" y2="${pad.top + plotH}" stroke="var(--ink-primary)" stroke-opacity="0.85" stroke-width="1.5" visibility="hidden"/>
+    <g id="replay-tag" visibility="hidden" style="pointer-events:none;">
+      <rect id="replay-tag-rect" x="0" y="${isMobile ? 2 : 3}" width="${isMobile ? 64 : 74}" height="${pad.top - (isMobile ? 6 : 8)}" rx="2" fill="var(--control-active-bg)"/>
+      <polygon id="replay-tag-tri" points="0,0 0,0 0,0" fill="var(--control-active-bg)"/>
+      <text id="replay-tag-text" x="0" y="${isMobile ? 14.5 : 16.5}" text-anchor="middle" fill="var(--control-active-ink)" font-size="${isMobile ? 9.5 : 10.5}" font-weight="700" font-family="JetBrains Mono, monospace"></text>
+    </g>
     <rect id="replay-hit" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor:crosshair;"/>
   `;
 
-  setHtml("replay-readout", formatReplayReadoutHtml(series[series.length - 1], target, lead, route, seg));
+  const replayReadoutEl = setHtml("replay-readout", formatReplayReadoutHtml(series[series.length - 1], target, lead, route, seg));
+  if (replayReadoutEl) replayReadoutEl.classList.remove("is-active");
 
   const hit = document.getElementById("replay-hit");
   const crosshair = document.getElementById("replay-crosshair");
+  const tagGroup = document.getElementById("replay-tag");
+  const tagRect = document.getElementById("replay-tag-rect");
+  const tagTri = document.getElementById("replay-tag-tri");
+  const tagText = document.getElementById("replay-tag-text");
+  const tagW = isMobile ? 64 : 74;
+  const tagBottomY = (isMobile ? 2 : 3) + (pad.top - (isMobile ? 6 : 8));
 
   const inspectClientX = (clientX, showHoverTooltip) => {
     const rect = svg.getBoundingClientRect();
@@ -1998,6 +2039,8 @@ function renderReplayChart(route, vc) {
     if (!best || bestD > 3600_000 * 2) {
       if (tooltip) tooltip.classList.remove("visible");
       if (crosshair) crosshair.setAttribute("visibility", "hidden");
+      if (tagGroup) tagGroup.setAttribute("visibility", "hidden");
+      if (replayReadoutEl) replayReadoutEl.classList.remove("is-active");
       return;
     }
 
@@ -2007,8 +2050,21 @@ function renderReplayChart(route, vc) {
       crosshair.setAttribute("x2", cx.toFixed(1));
       crosshair.setAttribute("visibility", "visible");
     }
+    if (tagGroup && tagRect && tagTri && tagText) {
+      const pillX = Math.max(pad.left, Math.min(pad.left + plotW - tagW, cx - tagW / 2));
+      const triCx = Math.max(pillX + 5, Math.min(pillX + tagW - 5, cx));
+      tagRect.setAttribute("x", pillX.toFixed(1));
+      tagTri.setAttribute(
+        "points",
+        `${(triCx - 4).toFixed(1)},${tagBottomY} ${(triCx + 4).toFixed(1)},${tagBottomY} ${triCx.toFixed(1)},${pad.top}`
+      );
+      tagText.setAttribute("x", (pillX + tagW / 2).toFixed(1));
+      tagText.textContent = formatPstCompact(best.t);
+      tagGroup.setAttribute("visibility", "visible");
+    }
 
-    setHtml("replay-readout", formatReplayReadoutHtml(best, target, lead, route, seg));
+    const updatedReadout = setHtml("replay-readout", formatReplayReadoutHtml(best, target, lead, route, seg));
+    if (updatedReadout) updatedReadout.classList.add("is-active");
 
     if (showHoverTooltip && tooltip) {
       const pVal = replayRowPred(best, target, lead, route, seg);
@@ -2020,15 +2076,18 @@ function renderReplayChart(route, vc) {
       `;
       const px = (cx / W) * rect.width;
       tooltip.style.left = `${px > rect.width * 0.65 ? px - 210 : px + 14}px`;
-      tooltip.style.top = `14px`;
+      tooltip.style.top = `${Math.max(32, Math.round((pad.top / H) * rect.height) + 6)}px`;
       tooltip.classList.add("visible");
     }
   };
 
   hit.addEventListener("mousemove", (ev) => inspectClientX(ev.clientX, true));
+  hit.addEventListener("click", (ev) => inspectClientX(ev.clientX, !isMobileViewport()));
   hit.addEventListener("mouseleave", () => {
     if (tooltip) tooltip.classList.remove("visible");
     if (crosshair) crosshair.setAttribute("visibility", "hidden");
+    if (tagGroup) tagGroup.setAttribute("visibility", "hidden");
+    if (replayReadoutEl) replayReadoutEl.classList.remove("is-active");
   });
   hit.addEventListener(
     "touchstart",

@@ -461,7 +461,7 @@ function hvFormatReadoutHtml(h) {
   return `
     <div class="readout-row">
       <span class="readout-group">
-        <span class="readout-item"><strong>${hvEsc(hvFmtPtCompact(h.t))} PT</strong></span>
+        <span class="readout-item"><span class="readout-time-badge">${hvEsc(hvFmtPtCompact(h.t))} PT</span></span>
         <span class="readout-item readout-muted">${opsTag}</span>
       </span>
       <span class="readout-item">${snIn}${tempF} · ${sust}/${gust} mph${dir}</span>
@@ -762,12 +762,17 @@ function hvRenderChart() {
         : ""
     }
 
-    <!-- Interactive crosshair & highlight dots -->
-    <line id="hv-crosshair" x1="0" y1="${probTop}" x2="0" y2="${windBot}" stroke="var(--ink-primary)" stroke-opacity="0.38" stroke-width="1" visibility="hidden"/>
+    <!-- Interactive crosshair, moving top time tag & highlight dots -->
+    <line id="hv-crosshair" x1="0" y1="${probTop}" x2="0" y2="${windBot}" stroke="var(--ink-primary)" stroke-opacity="0.85" stroke-width="1.5" visibility="hidden"/>
     <circle id="hv-dot-any" r="4.3" fill="var(--accent-r2)" stroke="var(--chart-dot-stroke)" stroke-width="1.5" visibility="hidden"/>
     <circle id="hv-dot-wind" r="4.0" fill="var(--accent-closure)" stroke="var(--chart-dot-stroke)" stroke-width="1.5" visibility="hidden"/>
     <circle id="hv-dot-gust" r="4.0" fill="var(--ink-primary)" stroke="var(--chart-dot-stroke)" stroke-width="1.5" visibility="hidden"/>
     <circle id="hv-dot-sust" r="3.8" fill="var(--ink-muted)" stroke="var(--chart-dot-stroke)" stroke-width="1.5" visibility="hidden"/>
+    <g id="hv-tag" visibility="hidden" style="pointer-events:none;">
+      <rect id="hv-tag-rect" x="0" y="${isMobile ? 2 : 3}" width="${isMobile ? 66 : 76}" height="${probTop - (isMobile ? 6 : 8)}" rx="2" fill="var(--control-active-bg)"/>
+      <polygon id="hv-tag-tri" points="0,0 0,0 0,0" fill="var(--control-active-bg)"/>
+      <text id="hv-tag-text" x="0" y="${isMobile ? 14.5 : 16.5}" text-anchor="middle" fill="var(--control-active-ink)" font-size="${isMobile ? 9.5 : 10.5}" font-weight="700" font-family="JetBrains Mono, monospace"></text>
+    </g>
     <rect id="hv-hit" x="${pad.left}" y="${probTop}" width="${plotW}" height="${windBot - probTop + 8}" fill="transparent" style="cursor:crosshair;"/>
   `;
 
@@ -781,10 +786,18 @@ function hvRenderChart() {
       defaultIdx = i;
     }
   }
+  const hvReadoutEl = document.getElementById("hv-readout");
   hvSetHtml("hv-readout", hvFormatReadoutHtml(activeHours[defaultIdx]));
+  if (hvReadoutEl) hvReadoutEl.classList.remove("is-active");
 
   const hit = document.getElementById("hv-hit");
   const crosshair = document.getElementById("hv-crosshair");
+  const tagGroup = document.getElementById("hv-tag");
+  const tagRect = document.getElementById("hv-tag-rect");
+  const tagTri = document.getElementById("hv-tag-tri");
+  const tagText = document.getElementById("hv-tag-text");
+  const tagW = isMobile ? 66 : 76;
+  const tagBottomY = (isMobile ? 2 : 3) + (probTop - (isMobile ? 6 : 8));
   const dotAny = document.getElementById("hv-dot-any");
   const dotWind = document.getElementById("hv-dot-wind");
   const dotGust = document.getElementById("hv-dot-gust");
@@ -822,11 +835,25 @@ function hvRenderChart() {
     crosshair.setAttribute("x2", cx.toFixed(1));
     crosshair.setAttribute("visibility", "visible");
 
+    if (tagGroup && tagRect && tagTri && tagText) {
+      const pillX = Math.max(pad.left, Math.min(pad.left + plotW - tagW, cx - tagW / 2));
+      const triCx = Math.max(pillX + 5, Math.min(pillX + tagW - 5, cx));
+      tagRect.setAttribute("x", pillX.toFixed(1));
+      tagTri.setAttribute(
+        "points",
+        `${(triCx - 4).toFixed(1)},${tagBottomY} ${(triCx + 4).toFixed(1)},${tagBottomY} ${triCx.toFixed(1)},${probTop}`
+      );
+      tagText.setAttribute("x", (pillX + tagW / 2).toFixed(1));
+      tagText.textContent = hvFmtPtCompact(h.t).replace(",", "").replace(" AM", "a").replace(" PM", "p");
+      tagGroup.setAttribute("visibility", "visible");
+    }
+
     setDot(dotAny, cx, h.p_any, yProb);
     setDot(dotWind, cx, h.p_wind, yProb);
     setDot(dotGust, cx, h.gust10, yWind);
     setDot(dotSust, cx, h.ws10, yWind);
     hvSetHtml("hv-readout", hvFormatReadoutHtml(h));
+    if (hvReadoutEl) hvReadoutEl.classList.add("is-active");
 
     if (showHoverTooltip && tooltip) {
       const hrPt = hvGetPtHour(h.t);
@@ -850,18 +877,21 @@ function hvRenderChart() {
       const px = (cx / W) * rect.width;
       const placeLeft = px > rect.width * 0.65;
       tooltip.style.left = `${placeLeft ? px - 230 : px + 14}px`;
-      tooltip.style.top = `14px`;
+      tooltip.style.top = `${Math.max(32, Math.round((pad.top / H) * rect.height) + 6)}px`;
       tooltip.classList.add("visible");
     }
   };
 
   const onLeave = () => {
     crosshair.setAttribute("visibility", "hidden");
+    if (tagGroup) tagGroup.setAttribute("visibility", "hidden");
     [dotAny, dotWind, dotGust, dotSust].forEach((d) => d && d.setAttribute("visibility", "hidden"));
     if (tooltip) tooltip.classList.remove("visible");
+    if (hvReadoutEl) hvReadoutEl.classList.remove("is-active");
   };
 
   hit.addEventListener("mousemove", (ev) => inspectClientX(ev.clientX, true));
+  hit.addEventListener("click", (ev) => inspectClientX(ev.clientX, !hvIsMobileViewport()));
   hit.addEventListener("mouseleave", onLeave);
   hit.addEventListener(
     "touchstart",
