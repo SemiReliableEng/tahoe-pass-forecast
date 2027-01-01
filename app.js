@@ -658,7 +658,7 @@ function renderOutlookDetail() {
   setText("detail-title", `${route} — ${c.pass_name} (${Number(c.elevation_ft).toLocaleString()} ft)`);
   setHtml(
     "detail-subtitle",
-    `Hourly chain &amp; closure chance · <a class="subtitle-link" href="${escapeHtml(nwsUrl)}" target="_blank" rel="noopener noreferrer" title="View official NWS 7-day point forecast for ${escapeHtml(route)} ${escapeHtml(c.pass_name)}">NWS forecast<span class="status-ext-arrow" aria-hidden="true">↗</span></a> issued ${escapeHtml(formatPstShort(c.forecast_issued_at_utc))}`
+    `Hourly chain &amp; closure chance<br><a class="subtitle-link" href="${escapeHtml(nwsUrl)}" target="_blank" rel="noopener noreferrer" title="View official NWS 7-day point forecast for ${escapeHtml(route)} ${escapeHtml(c.pass_name)}">NWS forecast<span class="status-ext-arrow" aria-hidden="true">↗</span></a> issued ${escapeHtml(formatPstShort(c.forecast_issued_at_utc))}`
   );
   syncZoomButtons();
   syncSr88SegmentPickers();
