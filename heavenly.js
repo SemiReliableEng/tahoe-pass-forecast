@@ -11,9 +11,11 @@ const HV_RISK_LABELS = {
 
 const HV_LIVE_LABELS = {
   open: { text: "OPEN", cls: "hv-live-open" },
+  scheduled: { text: "SCHEDULED", cls: "hv-live-delay" },
   wind_hold: { text: "WIND HOLD", cls: "hv-live-hold" },
   hold_unspecified: { text: "ON HOLD", cls: "hv-live-hold" },
   closed_for_day: { text: "CLOSED", cls: "hv-live-closed" },
+  closed_after_hours: { text: "CLOSED", cls: "hv-live-muted" },
   closed_mechanical: { text: "MAINT / CLOSED", cls: "hv-live-closed" },
   closed_seasonal: { text: "SEASON CLOSED", cls: "hv-live-muted" },
   weather_delay: { text: "DELAYED", cls: "hv-live-delay" },
@@ -214,38 +216,50 @@ function hvLiftIconSvg(lift) {
   </svg>`;
 }
 
+const HV_OFFICIAL_STATUS_URL =
+  "https://www.skiheavenly.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx";
+
 function hvStatusBadgeMeta(lift) {
   const cs = hvState.payload.current_status;
   const ls = cs && cs.lifts ? cs.lifts[lift] : null;
-  if (ls && ls.state) {
+  const d0 = hvState.payload.lifts[lift]?.days?.[0];
+  const todayLocal = d0 ? String(d0.date_local || "") : "";
+  const lsDate = ls ? String(ls.service_date_local || ls.date_local || "") : "";
+  const isFresh = Boolean(ls && ls.state && (!todayLocal || !lsDate || lsDate >= todayLocal));
+  if (isFresh) {
     const info = HV_LIVE_LABELS[ls.state] || { text: String(ls.state).toUpperCase(), cls: "hv-live-muted" };
     let cls = "status-accident";
     let dot = "var(--accent-accident)";
     if (ls.state === "open") {
       cls = "status-open";
       dot = "var(--accent-clear)";
-    } else if (ls.state === "weather_delay") {
+    } else if (ls.state === "weather_delay" || ls.state === "scheduled") {
       cls = "status-r1";
       dot = "var(--accent-warn)";
+    } else if (ls.state === "closed_after_hours" || ls.state === "closed_seasonal") {
+      cls = "status-accident";
+      dot = "var(--ink-muted)";
     } else if (ls.state === "wind_hold" || ls.state === "hold_unspecified" || ls.state === "closed_for_day" || ls.state === "closed_mechanical") {
       cls = "status-closed";
       dot = "var(--accent-closure)";
     }
-    const stamp = [hvFmtDateCompact(ls.service_date_local || ""), ls.local_time_hhmm || ""].filter(Boolean).join(" ");
+    const stamp = [hvFmtDateCompact(lsDate), ls.local_time_hhmm || ""].filter(Boolean).join(" ");
+    const fromOfficial = ls.source === "skiheavenly";
+    const srcName = fromOfficial ? "Official Heavenly Lift Status" : "@HVconditions";
     return {
       label: info.text,
       cls,
       dot,
-      title: stamp ? `Latest @HVconditions update: ${stamp} PT` : "Latest @HVconditions status",
+      href: fromOfficial ? HV_OFFICIAL_STATUS_URL : "https://x.com/HVconditions",
+      title: stamp ? `${srcName}: ${stamp} PT` : srcName,
       stamp,
     };
   }
-  const d0 = hvState.payload.lifts[lift]?.days?.[0];
   const tier = d0 ? d0.risk_tier : "low";
-  if (tier === "very_high") return { label: "VERY HIGH", cls: "status-closed", dot: "var(--accent-closure)", title: "Forecast risk tier (no live feed)", stamp: "" };
-  if (tier === "high") return { label: "HIGH RISK", cls: "status-r2", dot: "var(--accent-r2)", title: "Forecast risk tier (no live feed)", stamp: "" };
-  if (tier === "moderate") return { label: "MOD RISK", cls: "status-r1", dot: "var(--accent-warn)", title: "Forecast risk tier (no live feed)", stamp: "" };
-  return { label: "LOW RISK", cls: "status-open", dot: "var(--accent-clear)", title: "Forecast risk tier (no live feed)", stamp: "" };
+  if (tier === "very_high") return { label: "VERY HIGH", cls: "status-closed", dot: "var(--accent-closure)", href: HV_OFFICIAL_STATUS_URL, title: "Forecast risk tier (no live update today)", stamp: "" };
+  if (tier === "high") return { label: "HIGH RISK", cls: "status-r2", dot: "var(--accent-r2)", href: HV_OFFICIAL_STATUS_URL, title: "Forecast risk tier (no live update today)", stamp: "" };
+  if (tier === "moderate") return { label: "MOD RISK", cls: "status-r1", dot: "var(--accent-warn)", href: HV_OFFICIAL_STATUS_URL, title: "Forecast risk tier (no live update today)", stamp: "" };
+  return { label: "LOW RISK", cls: "status-open", dot: "var(--accent-clear)", href: HV_OFFICIAL_STATUS_URL, title: "Forecast risk tier (no live update today)", stamp: "" };
 }
 
 function hvRenderHeader() {
@@ -322,7 +336,7 @@ function hvRenderMobileHeroCard() {
           <div class="pass-name">${hvEsc(info.name)}${bm.stamp ? ` · ${hvEsc(bm.stamp)} PT` : ""}</div>
         </div>
       </div>
-      <a class="status-badge ${bm.cls}" href="https://x.com/HVconditions" target="_blank" rel="noopener noreferrer" title="${hvEsc(bm.title)}">
+      <a class="status-badge ${bm.cls}" href="${hvEsc(bm.href)}" target="_blank" rel="noopener noreferrer" title="${hvEsc(bm.title)}">
         ${hvEsc(bm.label)}<span class="status-ext-arrow" aria-hidden="true">↗</span>
       </a>
     </div>
@@ -372,7 +386,7 @@ function hvRenderLiftTabs() {
         <div class="tab-body">
           <div class="tab-row-top">
             <span class="tab-pass-title">${hvEsc(info.name)} <span class="pass-elev">${Number(info.top_elevation_ft || 0).toLocaleString()} ft</span></span>
-            <a class="status-badge ${bm.cls}" href="https://x.com/HVconditions" target="_blank" rel="noopener noreferrer" title="${hvEsc(bm.title)}">
+            <a class="status-badge ${bm.cls}" href="${hvEsc(bm.href)}" target="_blank" rel="noopener noreferrer" title="${hvEsc(bm.title)}">
               ${hvEsc(bm.label)}${bm.stamp ? ` · ${hvEsc(bm.stamp)}` : ""}<span class="status-ext-arrow" aria-hidden="true">↗</span>
             </a>
           </div>
@@ -416,6 +430,7 @@ function hvObsChipHtml(obs) {
   else if (obs.had_any_hold) chip = `<span class="hv-hist-chip hv-live-closed">HOLD</span>`;
   else if (obs.had_delay) chip = `<span class="hv-hist-chip hv-live-delay">DELAY</span>`;
   else if (obs.state === "open") chip = `<span class="hv-hist-chip hv-live-open">OPEN</span>`;
+  else if (obs.state === "scheduled") chip = `<span class="hv-hist-chip hv-live-delay">SCHED</span>`;
   else chip = `<span class="hv-hist-chip hv-live-muted">${hvEsc(obs.state || "—")}</span>`;
   const openTime = obs.first_open_local ? `<span class="hv-open-time" title="First open (PT)">${hvEsc(obs.first_open_local)}</span>` : "";
   return `<span class="hv-status-stack">${chip}${openTime}</span>`;
