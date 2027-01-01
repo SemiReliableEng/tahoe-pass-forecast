@@ -137,7 +137,6 @@ const state = {
   themeOverride: initialUrlState.themeOverride,
   outlookZoom: isMobileViewport() ? "48h" : "7d",
   userPickedZoom: false,
-  ckptFilter: "active",
   replayTarget: "r2",
   replayLead: "0-24h",
 };
@@ -1601,64 +1600,43 @@ function renderLiveBulletin(route, c) {
   const activeCkpts = ckpts.filter((ck) => ck.status && ck.status !== "R-0");
   const alerts = c.active_alerts || [];
 
-  setText("bulletin-title", "Road & Weather Alerts");
-  const bulletinSub = setHtml(
+  // 1. Road Alerts card (Caltrans checkpoints + CHIN bulletin)
+  setText("bulletin-title", "Road Alerts");
+  setText(
     "bulletin-subtitle",
     c.live_status?.observed_at_utc
-      ? `Latest <a class="subtitle-link" href="${escapeHtml(caltransUrl)}" target="_blank" rel="noopener noreferrer" title="View official live Caltrans road report for ${escapeHtml(route)}">Caltrans report<span class="status-ext-arrow" aria-hidden="true">↗</span></a> ${escapeHtml(formatPstShort(c.live_status.observed_at_utc))}`
-      : `Official <a class="subtitle-link" href="${escapeHtml(caltransUrl)}" target="_blank" rel="noopener noreferrer" title="View official live Caltrans road report for ${escapeHtml(route)}">Caltrans report<span class="status-ext-arrow" aria-hidden="true">↗</span></a>, checkpoints, and active NWS alerts.`
+      ? `Latest Caltrans report ${formatPstShort(c.live_status.observed_at_utc)}`
+      : "Official Caltrans checkpoints and CHIN road report."
   );
-  bulletinSub?.querySelectorAll("a.subtitle-link").forEach((a) => {
-    a.addEventListener("click", (ev) => ev.stopPropagation());
-  });
 
   const expandShowLabel =
     activeCkpts.length > 0
       ? `Expand ${activeCkpts.length} active checkpoint${activeCkpts.length === 1 ? "" : "s"} & bulletin`
-      : ckpts.length > 0
-        ? `Expand ${ckpts.length} checkpoint${ckpts.length === 1 ? "" : "s"} & bulletin`
-        : "Expand road bulletin & alerts";
-  const expandHideLabel = ckpts.length > 0 ? "Collapse checkpoints & bulletin" : "Collapse road bulletin";
+      : "Expand road bulletin";
+  const expandHideLabel =
+    activeCkpts.length > 0 ? "Collapse checkpoints & bulletin" : "Collapse road bulletin";
   setText("bulletin-expand-show", expandShowLabel);
   setText("bulletin-expand-hide", expandHideLabel);
 
-  setHtml(
+  const bulletinCountsEl = setHtml(
     "bulletin-counts",
-    alerts.length === 0 ? `<span class="bulletin-count-chip">No NWS alerts</span>` : ""
+    `
+      <a class="bulletin-head-link" href="${escapeHtml(caltransUrl)}" target="_blank" rel="noopener noreferrer" title="View official live Caltrans road conditions for ${escapeHtml(route)}">Official ${escapeHtml(route)} Status<span class="status-ext-arrow" aria-hidden="true">↗</span></a>
+      <a class="bulletin-head-link" href="https://quickmap.dot.ca.gov/" target="_blank" rel="noopener noreferrer" title="Open Caltrans QuickMap">Caltrans QuickMap<span class="status-ext-arrow" aria-hidden="true">↗</span></a>
+    `
   );
-
-  const alertPillsHtml = alerts
-    .map((a) => {
-      const isAdv = /advisory|watch/i.test(a.event);
-      const href = nwsAlertUrl(route, a);
-      return `<a class="alert-tag ${isAdv ? "advisory" : ""}" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(a.headline || a.event)}">${escapeHtml(a.event)}<span class="status-ext-arrow" aria-hidden="true">↗</span></a>`;
-    })
-    .join("");
-  const bulletinAlertsEl = setHtml("bulletin-alerts", alertPillsHtml);
-  bulletinAlertsEl?.querySelectorAll("a.alert-tag").forEach((a) => {
+  bulletinCountsEl?.querySelectorAll("a.bulletin-head-link").forEach((a) => {
     a.addEventListener("click", (ev) => ev.stopPropagation());
   });
 
-  const hasMixed = activeCkpts.length > 0 && activeCkpts.length < ckpts.length;
-  const effectiveFilter = hasMixed ? state.ckptFilter : "all";
-  const visibleCkpts = effectiveFilter === "active" ? activeCkpts : ckpts;
-
-  const ckptHeaderHtml = ckpts.length
+  const ckptHeaderHtml = activeCkpts.length
     ? `<div class="ckpt-header">
-         <span class="ckpt-sub">Caltrans Checkpoints (${visibleCkpts.length}${hasMixed ? ` of ${ckpts.length}` : ""})</span>
-         ${
-           hasMixed
-             ? `<div class="segmented" id="ckpt-filter-picker" aria-label="Filter Caltrans checkpoints">
-                  <button type="button" class="seg-btn ${effectiveFilter === "active" ? "active" : ""}" data-ckpt-filter="active">Active (${activeCkpts.length})</button>
-                  <button type="button" class="seg-btn ${effectiveFilter === "all" ? "active" : ""}" data-ckpt-filter="all">All (${ckpts.length})</button>
-                </div>`
-             : ""
-         }
+         <span class="ckpt-sub">Active Caltrans Checkpoints (${activeCkpts.length})</span>
        </div>`
     : "";
 
-  const ckptHtml = visibleCkpts.length
-    ? visibleCkpts
+  const ckptHtml = activeCkpts.length
+    ? activeCkpts
         .map((ck) => {
           const bm = badgeMeta(ck.status === "R-0" ? "OPEN" : ck.status.includes("CLOSED") ? "CLOSED" : ck.status);
           return `
@@ -1676,47 +1654,76 @@ function renderLiveBulletin(route, c) {
         .join("")
     : `<div class="ckpt-sub">No active passenger checkpoints currently reported.</div>`;
 
-  const alertsHtml = alerts.length
-    ? `<div style="margin-bottom:10px; display:flex; flex-direction:column; gap:6px;">
-         ${alerts
-           .map((a) => {
-             const href = nwsAlertUrl(route, a);
-             return `<a class="ckpt-row" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" title="View official NWS ${escapeHtml(a.event)} details" style="background:var(--alert-bg); border:1px solid var(--alert-border);">
-               <div>
-                 <div class="ckpt-loc" style="color:var(--ink-primary);">${escapeHtml(a.event)} <span class="status-ext-arrow" aria-hidden="true">↗</span></div>
-                 <div class="ckpt-sub" style="color:var(--ink-secondary);">${escapeHtml(a.headline || "")}</div>
-               </div>
-             </a>`;
-           })
-           .join("")}
-       </div>`
-    : "";
-
   body.innerHTML = `
     <div>
-      ${alertsHtml}
       ${ckptHeaderHtml}
       <div class="ckpt-list">${ckptHtml}</div>
     </div>
     <div>
       <div class="bulletin-links">
         <span class="ckpt-sub">Latest Caltrans CHIN Bulletin (${escapeHtml(formatPstShort(c.live_status?.observed_at_utc))})</span>
-        <span style="display:flex; flex-wrap:wrap; gap:12px;">
-          <a href="${escapeHtml(caltransUrl)}" target="_blank" rel="noopener noreferrer">Official ${route} Status ↗</a>
-          <a href="https://quickmap.dot.ca.gov/" target="_blank" rel="noopener noreferrer">Caltrans QuickMap ↗</a>
-          <a href="${escapeHtml(nwsUrl)}" target="_blank" rel="noopener noreferrer">NWS Forecast ↗</a>
-        </span>
       </div>
       <pre class="chin-pre">${escapeHtml(c.live_status?.chin_text || "No CHIN bulletin archived yet.")}</pre>
     </div>
   `;
 
-  body.querySelectorAll("#ckpt-filter-picker .seg-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.ckptFilter = btn.dataset.ckptFilter === "all" ? "all" : "active";
-      renderLiveBulletin(route, c);
+  // 2. Weather Alerts card (active NWS watches, warnings, advisories)
+  const wxBody = document.getElementById("weather-alerts-body");
+  if (wxBody) {
+    setText("weather-alerts-title", "Weather Alerts");
+    setText(
+      "weather-alerts-subtitle",
+      alerts.length > 0
+        ? "Official NWS watches, warnings, and advisories."
+        : "No active NWS watches, warnings, or advisories."
+    );
+    setText(
+      "weather-alerts-expand-show",
+      alerts.length > 0
+        ? `Expand ${alerts.length} active weather alert${alerts.length === 1 ? "" : "s"}`
+        : "Expand weather alerts"
+    );
+    setText("weather-alerts-expand-hide", "Collapse weather alerts");
+
+    const wxCountsEl = setHtml(
+      "weather-alerts-counts",
+      `
+        <a class="bulletin-head-link" href="${escapeHtml(nwsUrl)}" target="_blank" rel="noopener noreferrer" title="View official NWS 7-day point forecast for ${escapeHtml(route)} ${escapeHtml(c.pass_name)}">NWS Forecast<span class="status-ext-arrow" aria-hidden="true">↗</span></a>
+        ${alerts.length === 0 ? `<span class="bulletin-count-chip">No active alerts</span>` : ""}
+      `
+    );
+    wxCountsEl?.querySelectorAll("a.bulletin-head-link").forEach((a) => {
+      a.addEventListener("click", (ev) => ev.stopPropagation());
     });
-  });
+
+    const alertPillsHtml = alerts
+      .map((a) => {
+        const isAdv = /advisory|watch/i.test(a.event);
+        const href = nwsAlertUrl(route, a);
+        return `<a class="alert-tag ${isAdv ? "advisory" : ""}" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(a.headline || a.event)}">${escapeHtml(a.event)}<span class="status-ext-arrow" aria-hidden="true">↗</span></a>`;
+      })
+      .join("");
+    const wxPillsEl = setHtml("weather-alerts-pills", alertPillsHtml);
+    wxPillsEl?.querySelectorAll("a.alert-tag").forEach((a) => {
+      a.addEventListener("click", (ev) => ev.stopPropagation());
+    });
+
+    wxBody.innerHTML = alerts.length
+      ? `<div class="ckpt-list">
+           ${alerts
+             .map((a) => {
+               const href = nwsAlertUrl(route, a);
+               return `<a class="ckpt-row" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" title="View official NWS ${escapeHtml(a.event)} details" style="background:var(--alert-bg); border:1px solid var(--alert-border);">
+                 <div>
+                   <div class="ckpt-loc" style="color:var(--ink-primary);">${escapeHtml(a.event)} <span class="status-ext-arrow" aria-hidden="true">↗</span></div>
+                   <div class="ckpt-sub" style="color:var(--ink-secondary);">${escapeHtml(a.headline || "")}</div>
+                 </div>
+               </a>`;
+             })
+             .join("")}
+         </div>`
+      : `<div class="ckpt-sub">No active NWS watches, warnings, or advisories currently in effect.</div>`;
+  }
 }
 
 /* ---------- VIEW 2: PREDICTIONS VS. ACTUALS ---------- */

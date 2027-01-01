@@ -1687,12 +1687,30 @@ a.alert-tag:focus-visible {
 .bulletin-counts {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 6px 12px;
   flex-wrap: wrap;
 }
 
 .bulletin-counts:empty {
   display: none;
+}
+
+.bulletin-head-link {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+
+.bulletin-head-link:hover {
+  color: var(--ink-secondary);
+}
+
+.bulletin-head-link:focus-visible {
+  outline: 2px solid var(--ink-primary);
+  outline-offset: 2px;
 }
 
 .bulletin-count-chip {
@@ -1717,25 +1735,30 @@ a.alert-tag:focus-visible {
   justify-content: space-between;
   gap: 12px;
   padding: 10px 22px;
-  background: var(--bg-subtle);
-  border-top: 1px solid var(--border-hairline);
+  background: var(--control-active-bg);
+  border-top: 1px solid var(--control-active-bg);
   font-family: var(--font-mono);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--ink-primary);
-  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+  color: var(--control-active-ink);
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease, opacity 120ms ease;
 }
 
 .bulletin-summary:hover .bulletin-expand-bar {
-  background: var(--bg-inset);
+  opacity: 0.88;
 }
 
 .bulletin-panel[open] .bulletin-expand-bar {
-  background: var(--control-active-bg);
-  color: var(--control-active-ink);
-  border-top-color: var(--control-active-bg);
+  background: var(--bg-subtle);
+  color: var(--ink-primary);
+  border-top-color: var(--border-hairline);
+}
+
+.bulletin-panel[open] .bulletin-summary:hover .bulletin-expand-bar {
+  background: var(--bg-inset);
+  opacity: 1;
 }
 
 .bulletin-expand-label {
@@ -1807,9 +1830,6 @@ a.alert-tag:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  max-height: 260px;
-  overflow-y: auto;
-  padding-right: 2px;
 }
 
 .ckpt-row {
