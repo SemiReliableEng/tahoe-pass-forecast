@@ -810,6 +810,9 @@ a.status-badge:focus-visible {
 }
 
 .alert-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: 0.72rem;
   font-weight: 600;
   padding: 2px 8px;
@@ -817,6 +820,24 @@ a.status-badge:focus-visible {
   background: var(--alert-bg);
   color: var(--alert-ink);
   border: 1px solid var(--alert-border);
+  text-decoration: none;
+}
+
+a.alert-tag {
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+a.alert-tag:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-inset);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+a.alert-tag:focus-visible {
+  outline: 2px solid var(--ink-primary);
+  outline-offset: 2px;
 }
 
 .alert-tag.advisory {
@@ -864,6 +885,25 @@ a.status-badge:focus-visible {
   margin: 3px 0 0;
   font-size: 0.83rem;
   color: var(--ink-muted);
+}
+
+.subtitle-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  color: var(--ink-primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.subtitle-link:hover {
+  color: var(--ink-secondary);
+}
+
+.subtitle-link:focus-visible {
+  outline: 2px solid var(--ink-primary);
+  outline-offset: 2px;
 }
 
 .bulletin-links {
@@ -1618,6 +1658,28 @@ a.status-badge:focus-visible {
   border-radius: var(--radius-sm);
   background: var(--bg-subtle);
   font-size: 0.8rem;
+}
+
+a.ckpt-row {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+a.ckpt-row:hover {
+  border-color: var(--border-strong) !important;
+  background: var(--bg-inset) !important;
+}
+
+a.ckpt-row:hover .ckpt-loc {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+a.ckpt-row:focus-visible {
+  outline: 2px solid var(--ink-primary);
+  outline-offset: 2px;
 }
 
 .ckpt-loc {

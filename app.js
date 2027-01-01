@@ -20,6 +20,50 @@ const CALTRANS_ROAD_URLS = {
   "SR-88": "https://roads.dot.ca.gov/roadscell.php?roadnumber=88",
 };
 
+const NWS_FORECAST_META = {
+  "I-80": {
+    lat: 39.318,
+    lon: -120.329,
+    stoZone: "CAZ133",
+    revZone: "CAZ072",
+    place: "Donner Summit CA",
+  },
+  "US-50": {
+    lat: 38.828,
+    lon: -120.045,
+    stoZone: "CAZ136",
+    revZone: "CAZ072",
+    place: "Echo Summit CA",
+  },
+  "SR-88": {
+    lat: 38.694,
+    lon: -119.988,
+    stoZone: "CAZ136",
+    revZone: "CAZ072",
+    place: "Carson Pass CA",
+  },
+};
+
+function nwsForecastUrl(route) {
+  const m = NWS_FORECAST_META[route];
+  if (!m) return "https://www.weather.gov/";
+  return `https://forecast.weather.gov/MapClick.php?lat=${m.lat}&lon=${m.lon}`;
+}
+
+function nwsAlertUrl(route, alert) {
+  const m = NWS_FORECAST_META[route];
+  if (!m) return "https://www.weather.gov/";
+  const warnzone = /Reno/i.test(alert?.headline || "") ? m.revZone : m.stoZone;
+  const params = new URLSearchParams({
+    warnzone,
+    local_place1: m.place,
+    product1: alert?.event || "Hazardous Weather Outlook",
+    lat: String(m.lat),
+    lon: String(m.lon),
+  });
+  return `https://forecast.weather.gov/showsigwx.php?${params.toString()}`;
+}
+
 const mobileMediaQuery =
   typeof window !== "undefined" && window.matchMedia
     ? window.matchMedia("(max-width: 680px)")
@@ -443,7 +487,8 @@ function corridorSummaryMetrics(route, c) {
     .slice(0, 3)
     .map((a) => {
       const isAdv = /advisory|watch/i.test(a.event);
-      return `<span class="alert-tag ${isAdv ? "advisory" : ""}">${escapeHtml(a.event)}</span>`;
+      const href = nwsAlertUrl(route, a);
+      return `<a class="alert-tag ${isAdv ? "advisory" : ""}" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(a.headline || a.event)}">${escapeHtml(a.event)}<span class="status-ext-arrow" aria-hidden="true">↗</span></a>`;
     })
     .join("");
 
@@ -620,10 +665,11 @@ function renderOutlookDetail() {
   if (!c) return;
 
   const { alertsHtml } = corridorSummaryMetrics(route, c);
+  const nwsUrl = nwsForecastUrl(route);
   setText("detail-title", `${route} — ${c.pass_name} (${Number(c.elevation_ft).toLocaleString()} ft)`);
-  setText(
+  setHtml(
     "detail-subtitle",
-    `NWS forecast issued ${formatPstShort(c.forecast_issued_at_utc)}`
+    `<a class="subtitle-link" href="${escapeHtml(nwsUrl)}" target="_blank" rel="noopener noreferrer" title="View official NWS 7-day point forecast for ${escapeHtml(route)} ${escapeHtml(c.pass_name)}">NWS forecast<span class="status-ext-arrow" aria-hidden="true">↗</span></a> issued ${escapeHtml(formatPstShort(c.forecast_issued_at_utc))}`
   );
   setHtml("detail-alerts", alertsHtml);
   syncZoomButtons();
@@ -1539,17 +1585,21 @@ function renderLiveBulletin(route, c) {
   const body = document.getElementById("live-bulletin-body");
   if (!body) return;
   const caltransUrl = CALTRANS_ROAD_URLS[route] || "https://roads.dot.ca.gov/";
+  const nwsUrl = nwsForecastUrl(route);
   const ckpts = c.live_status?.checkpoints || [];
   const activeCkpts = ckpts.filter((ck) => ck.status && ck.status !== "R-0");
   const alerts = c.active_alerts || [];
 
   setText("bulletin-title", `${route} Live Caltrans Checkpoints, CHIN Bulletin & NWS Alerts`);
-  setText(
+  const bulletinSub = setHtml(
     "bulletin-subtitle",
     c.live_status?.observed_at_utc
-      ? `Latest Caltrans report ${formatPstShort(c.live_status.observed_at_utc)}`
-      : "Official Caltrans checkpoints, CHIN road report, and active NWS alerts."
+      ? `Latest <a class="subtitle-link" href="${escapeHtml(caltransUrl)}" target="_blank" rel="noopener noreferrer" title="View official live Caltrans road report for ${escapeHtml(route)}">Caltrans report<span class="status-ext-arrow" aria-hidden="true">↗</span></a> ${escapeHtml(formatPstShort(c.live_status.observed_at_utc))}`
+      : `Official <a class="subtitle-link" href="${escapeHtml(caltransUrl)}" target="_blank" rel="noopener noreferrer" title="View official live Caltrans road report for ${escapeHtml(route)}">Caltrans report<span class="status-ext-arrow" aria-hidden="true">↗</span></a>, checkpoints, and active NWS alerts.`
   );
+  bulletinSub?.querySelectorAll("a.subtitle-link").forEach((a) => {
+    a.addEventListener("click", (ev) => ev.stopPropagation());
+  });
 
   const ckptChipLabel =
     activeCkpts.length > 0
@@ -1610,14 +1660,15 @@ function renderLiveBulletin(route, c) {
   const alertsHtml = alerts.length
     ? `<div style="margin-bottom:10px; display:flex; flex-direction:column; gap:6px;">
          ${alerts
-           .map(
-             (a) => `<div class="ckpt-row" style="background:var(--alert-bg); border:1px solid var(--alert-border);">
+           .map((a) => {
+             const href = nwsAlertUrl(route, a);
+             return `<a class="ckpt-row" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" title="View official NWS ${escapeHtml(a.event)} details" style="background:var(--alert-bg); border:1px solid var(--alert-border);">
                <div>
-                 <div class="ckpt-loc" style="color:var(--ink-primary);">${escapeHtml(a.event)}</div>
+                 <div class="ckpt-loc" style="color:var(--ink-primary);">${escapeHtml(a.event)} <span class="status-ext-arrow" aria-hidden="true">↗</span></div>
                  <div class="ckpt-sub" style="color:var(--ink-secondary);">${escapeHtml(a.headline || "")}</div>
                </div>
-             </div>`
-           )
+             </a>`;
+           })
            .join("")}
        </div>`
     : "";
@@ -1631,9 +1682,10 @@ function renderLiveBulletin(route, c) {
     <div>
       <div class="bulletin-links">
         <span class="ckpt-sub">Latest Caltrans CHIN Bulletin (${escapeHtml(formatPstShort(c.live_status?.observed_at_utc))})</span>
-        <span style="display:flex; gap:12px;">
-          <a href="${caltransUrl}" target="_blank" rel="noopener noreferrer">Official ${route} Status ↗</a>
+        <span style="display:flex; flex-wrap:wrap; gap:12px;">
+          <a href="${escapeHtml(caltransUrl)}" target="_blank" rel="noopener noreferrer">Official ${route} Status ↗</a>
           <a href="https://quickmap.dot.ca.gov/" target="_blank" rel="noopener noreferrer">Caltrans QuickMap ↗</a>
+          <a href="${escapeHtml(nwsUrl)}" target="_blank" rel="noopener noreferrer">NWS Forecast ↗</a>
         </span>
       </div>
       <pre class="chin-pre">${escapeHtml(c.live_status?.chin_text || "No CHIN bulletin archived yet.")}</pre>
