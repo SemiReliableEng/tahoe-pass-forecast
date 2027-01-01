@@ -467,9 +467,12 @@ main.container {
 
 .outlook-tagline {
   margin: 0 0 12px;
-  font-size: 0.84rem;
-  line-height: 1.35;
-  color: var(--ink-secondary);
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  color: var(--ink-primary);
   text-align: center;
 }
 
@@ -2088,7 +2091,7 @@ a.ckpt-row:focus-visible {
 
   .outlook-tagline {
     margin: 0 0 10px;
-    font-size: 0.78rem;
+    font-size: 0.88rem;
   }
 
   .outlook-tagline .tagline-full {
