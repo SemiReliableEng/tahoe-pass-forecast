@@ -1131,20 +1131,20 @@ a.alert-tag:focus-visible {
   border: 1px solid var(--border-hairline);
 }
 
-/* Touch-friendly fixed readout strip below chart (visible on mobile; fixed 3-row height prevents vertical jitter while scrubbing) */
+/* Touch-friendly fixed readout strip below chart (visible on mobile; fixed 2-row height prevents vertical jitter while scrubbing) */
 .chart-readout {
   display: none;
   flex-direction: column;
   justify-content: center;
   gap: 4px;
-  height: 76px;
-  padding: 7px 10px;
+  height: 56px;
+  padding: 6px 10px;
   margin-top: 4px;
   margin-bottom: 10px;
   border-radius: var(--radius-md);
   background: var(--bg-subtle);
   border: 1.5px solid var(--border-hairline);
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   line-height: 1.3;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -1175,7 +1175,7 @@ a.alert-tag:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
   white-space: nowrap;
   overflow: hidden;
@@ -1185,7 +1185,7 @@ a.alert-tag:focus-visible {
   display: inline-flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
   overflow: hidden;
 }

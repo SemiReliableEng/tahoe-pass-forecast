@@ -741,9 +741,9 @@ function formatOutlookReadoutHtml(h, isSr88, snow6hIn = null, isPast = false, sr
       <div class="readout-row"><span class="readout-item readout-muted">—</span></div>
     `;
   }
-  const tempF = h.tc != null ? `${Math.round((h.tc * 9) / 5 + 32)}°F` : "—";
+  const tempF = h.tc != null ? `${Math.round((h.tc * 9) / 5 + 32)}°` : "—";
   const gustMph = h.g_kmh != null ? `${Math.round(h.g_kmh / 1.60934)}mph` : "—";
-  const snIn = snow6hIn != null && snow6hIn >= 0.05 ? `${snow6hIn.toFixed(1)}"/6h` : null;
+  const snIn = snow6hIn != null && snow6hIn >= 0.05 ? `${snow6hIn.toFixed(1)}"` : null;
   const obsBadge = isSr88 ? sr88HourlySegmentBadge(h, sr88Seg) : h.actual_badge;
   const obsPrefix = isSr88 && obsBadge ? (sr88Seg === "spur" ? "Spur " : "Pass ") : "";
   const statusTag = obsBadge
@@ -754,7 +754,7 @@ function formatOutlookReadoutHtml(h, isSr88, snow6hIn = null, isPast = false, sr
   const clsPart = isSr88
     ? `<span class="readout-item" style="${sr88Seg === "spur" ? "" : "opacity:0.55;"}">Spur <strong style="color:var(--accent-closure)">${fmtPct(h.p_spur)}</strong></span><span class="readout-item" style="${sr88Seg === "pass" ? "" : "opacity:0.55;"}">Pass <strong style="color:var(--accent-pass)">${fmtPct(h.p_pass)}</strong></span>`
     : `<span class="readout-item">Closure <strong style="color:var(--accent-closure)">${fmtPct(h.p_wx)}</strong></span>`;
-  const wxPart = [snIn, tempF, gustMph].filter(Boolean).join(" · ");
+  const wxPart = [snIn, tempF, gustMph].filter(Boolean).join(" ");
   const timeLabel = `${formatPstCompact(h.t)} PST`;
 
   return `
@@ -767,8 +767,6 @@ function formatOutlookReadoutHtml(h, isSr88, snow6hIn = null, isPast = false, sr
         <span class="readout-item">Chain <strong style="color:var(--accent-r2)">${fmtPct(h.p_r2)}</strong></span>
         ${clsPart}
       </span>
-    </div>
-    <div class="readout-row">
       <span class="readout-item">${escapeHtml(wxPart)}</span>
     </div>
   `;

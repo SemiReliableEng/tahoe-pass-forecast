@@ -534,25 +534,25 @@ function hvFormatReadoutHtml(h, actualState = null) {
       <div class="readout-row"><span class="readout-item readout-muted">—</span></div>
     `;
   }
-  const hrPt = hvGetPtHour(h.t);
   const actualMeta = hvActualStatusMeta(actualState);
-  const rightTag = actualMeta
+  const statusTag = actualMeta
     ? `<span class="readout-item" style="color:${actualMeta.solid}; font-weight:700;">${hvEsc(actualMeta.label)}</span>`
-    : hrPt >= 8 && hrPt < 16
-      ? ""
-      : `<span class="readout-item readout-muted">After hrs</span>`;
+    : "";
   const sust = h.ws10 != null ? `${Math.round(Number(h.ws10))}` : "—";
   const gust = h.gust10 != null ? `${Math.round(Number(h.gust10))}` : "—";
   const dir = h.dir ? ` ${hvEsc(h.dir)}` : "";
   const snIn = h.sn_in != null && Number(h.sn_in) > 0.02 ? `${Number(h.sn_in).toFixed(1)}"` : null;
-  const tempF = h.tf != null ? `${Math.round(Number(h.tf))}°F` : "—";
-  const wxPart = [snIn, tempF, `${sust}/${gust} mph${dir}`].filter(Boolean).join(" · ");
+  const tempF = h.tf != null ? `${Math.round(Number(h.tf))}°` : "—";
+  const wxPart = [snIn, tempF, `${sust}/${gust}mph${dir}`].filter(Boolean).join(" ");
 
   const timeCompact = hvFmtPtCompact(h.t).replace(",", "").replace(" AM", "a").replace(" PM", "p");
 
   return `
     <div class="readout-row">
-      <span class="readout-item"><span class="readout-time-badge">${hvEsc(timeCompact)} PT</span></span>
+      <span class="readout-group">
+        <span class="readout-item"><span class="readout-time-badge">${hvEsc(timeCompact)} PT</span></span>
+        ${statusTag}
+      </span>
       <span class="readout-item readout-muted">${h.src === "hrrr_3km" ? "HRRR 3km" : "GFS"}</span>
     </div>
     <div class="readout-row">
@@ -560,10 +560,7 @@ function hvFormatReadoutHtml(h, actualState = null) {
         <span class="readout-item">Any <strong style="color:var(--accent-r2)">${hvFmtPctInt(h.p_any)}</strong></span>
         <span class="readout-item">Wind <strong style="color:var(--accent-closure)">${hvFmtPctInt(h.p_wind)}</strong></span>
       </span>
-    </div>
-    <div class="readout-row">
       <span class="readout-item">${wxPart}</span>
-      ${rightTag}
     </div>
   `;
 }
