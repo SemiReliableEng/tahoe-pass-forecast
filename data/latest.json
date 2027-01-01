@@ -117,7 +117,7 @@
           "date_pst": "2026-12-31",
           "day_label": "Thu Dec 31",
           "end_utc": "2027-01-01T08:00:00+00:00",
-          "gust_mph": 11,
+          "gust_mph": 10,
           "is_today": true,
           "lead_hours": 5.6,
           "observed_status": "WX_CLOSED",
@@ -2301,8 +2301,8 @@
             "direction": "West",
             "elevation_ft": 5905,
             "location": "Truckee",
-            "status": "RC",
-            "status_ts_local": "2026-12-31 13:31:21"
+            "status": "R-2",
+            "status_ts_local": "2026-12-31 21:21:53"
           },
           {
             "direction": "West",
@@ -2392,8 +2392,8 @@
             "direction": "West",
             "elevation_ft": 5019,
             "location": "CA / NV Stateline - Gold Ranch",
-            "status": "RC",
-            "status_ts_local": "2026-12-31 13:31:21"
+            "status": "R-2",
+            "status_ts_local": "2026-12-31 21:21:53"
           },
           {
             "direction": "East",
@@ -2501,29 +2501,17 @@
             "status_ts_local": "2026-02-27 10:05:07"
           }
         ],
-        "chin_text": "[IN THE NORTHERN CALIFORNIA AREA & SIERRA NEVADA]\nIs closed to all tractor-semitrailer combinations from Applegate\n(Placer Co) to the Nevada State Line - Due to traction concerns\nIs closed from Colfax (Placer Co) to the Nevada State line at 1332 hrs on\n12/31/26 - Due to spinouts - Motorists are advised to use an alternate route\n**For Eastbound Traffic:\nChains are required on all vehicles except 4-wheel-drive vehicles with snow\ntires on all 4 wheels from 3.4 mi east of Gold Run (Placer Co) to\nthe Nevada State Line\nEastbound trucks are being screened at Applegate (Placer Co) - Drivers must\nhave maximum chains in their possession in order to proceed - Permit loads are\nprohibited\n**For Westbound Traffic:\nChains are required on all vehicles except 4-wheel-drive vehicles with snow\ntires on all 4 wheels from the Nevada State line to 3.4 mi east of Gold Run\n(Placer Co)\nWestbound trucks are being screened 5 mi west of Reno /at Mogul/ (Washoe Co)\n- Drivers must have maximum chains in their possession in order to proceed\n- Permit loads are prohibited\nPlease research chain control locations as Caltrans is currently working to\nupdate chain control descriptions for consistency with quickmap.dot.ca.gov\nAll westbound trucks are required to stop at the brake check area\n0.5 mi west of Nyack (Placer Co) - To reduced the risk of brake fires",
+        "chin_text": "[IN THE NORTHERN CALIFORNIA AREA & SIERRA NEVADA]\nIs closed to all tractor-semitrailer combinations from Applegate\n(Placer Co) to the Nevada State Line - Due to traction concerns\nIs closed from Colfax (Placer Co) to the Nevada State line at 1332 hrs on\n12/31/26 - Due to spinouts - Motorists are advised to use an alternate route\n**For Eastbound Traffic:\nChains are required on all vehicles except 4-wheel-drive vehicles with snow\ntires on all 4 wheels from 3.4 mi east of Gold Run (Placer Co) to\nthe Nevada State Line\nEastbound trucks are being screened at Applegate (Placer Co) - Drivers must\nhave maximum chains in their possession in order to proceed - Permit loads are\nprohibited\n**For Westbound Traffic:\nIs closed westbound to all tractor-semitrailer combinations 5 mi west of\nReno /at Mogul/ (Washoe Co) - Due to snow - All tractor-semitrailer combinations\nare advised to use an alternate route\nChains are required on all vehicles except 4-wheel-drive vehicles with snow\ntires on all 4 wheels from the Nevada State line to 3.4 mi east of Gold Run\n(Placer Co)\nWestbound trucks are being screened 5 mi west of Reno /at Mogul/ (Washoe Co)\n- Drivers must have maximum chains in their possession in order to proceed\n- Permit loads are prohibited\nPlease research chain control locations as Caltrans is currently working to\nupdate chain control descriptions for consistency with quickmap.dot.ca.gov\nAll westbound trucks are required to stop at the brake check area\n0.5 mi west of Nyack (Placer Co) - To reduced the risk of brake fires",
         "has_avalanche_closure": false,
         "has_collision_closure": false,
-        "has_weather_closure": false,
+        "has_weather_closure": true,
         "is_closed": true,
-        "observed_at_utc": "2026-12-31T22:06:47+00:00"
+        "observed_at_utc": "2027-01-01T06:01:20+00:00"
       },
       "lookback_hours": 72,
       "name": "Interstate 80",
       "pass_name": "Donner Summit",
       "past_24h": [
-        {
-          "actual_acc": 0,
-          "actual_badge": "R-2",
-          "actual_r2": 1,
-          "actual_wx": 0,
-          "g_kmh": 40.7,
-          "p_r2": 0.9091,
-          "p_wx": 0.5229,
-          "sn_cm": 0.0,
-          "t": "2026-12-31T05:00:00+00:00",
-          "tc": -4.2
-        },
         {
           "actual_acc": 0,
           "actual_badge": "R-2",
@@ -2817,6 +2805,19 @@
           "p_wx": 0.1086,
           "sn_cm": 0.04,
           "t": "2027-01-01T05:00:00+00:00",
+          "tc": -5.0
+        },
+        {
+          "actual_acc": 0,
+          "actual_badge": "WX_CLOSED",
+          "actual_r2": 1,
+          "actual_wx": 1,
+          "g_kmh": 16.7,
+          "lh": 7.1,
+          "p_r2": 0.4357,
+          "p_wx": 0.1033,
+          "sn_cm": 0.04,
+          "t": "2027-01-01T06:00:00+00:00",
           "tc": -5.0
         }
       ],
@@ -6182,22 +6183,6 @@
           "actual_r2": 1,
           "actual_spur": 1,
           "actual_wx": 1,
-          "g_kmh": 40.7,
-          "p_pass": 0.836,
-          "p_r2": 0.9945,
-          "p_spur": 0.9189,
-          "p_wx": 0.9189,
-          "sn_cm": 3.3,
-          "t": "2026-12-31T05:00:00+00:00",
-          "tc": -6.4
-        },
-        {
-          "actual_acc": 0,
-          "actual_badge": "AVY_CLOSED",
-          "actual_pass": 1,
-          "actual_r2": 1,
-          "actual_spur": 1,
-          "actual_wx": 1,
           "g_kmh": 35.3,
           "p_pass": 0.8342,
           "p_r2": 0.995,
@@ -6580,6 +6565,23 @@
           "p_wx": 0.6948,
           "sn_cm": 0.17,
           "t": "2027-01-01T05:00:00+00:00",
+          "tc": -6.7
+        },
+        {
+          "actual_acc": 0,
+          "actual_badge": "AVY_CLOSED",
+          "actual_pass": 1,
+          "actual_r2": 1,
+          "actual_spur": 1,
+          "actual_wx": 1,
+          "g_kmh": 22.2,
+          "lh": 7.1,
+          "p_pass": 0.321,
+          "p_r2": 0.9827,
+          "p_spur": 0.6828,
+          "p_wx": 0.6828,
+          "sn_cm": 0.04,
+          "t": "2027-01-01T06:00:00+00:00",
           "tc": -6.7
         }
       ],
@@ -7231,7 +7233,7 @@
           "date_pst": "2026-12-31",
           "day_label": "Thu Dec 31",
           "end_utc": "2027-01-01T08:00:00+00:00",
-          "gust_mph": 9,
+          "gust_mph": 8,
           "is_today": true,
           "lead_hours": 5.6,
           "observed_status": "WX_CLOSED",
@@ -9505,18 +9507,6 @@
           "actual_badge": "WX_CLOSED",
           "actual_r2": 1,
           "actual_wx": 1,
-          "g_kmh": 40.7,
-          "p_r2": 0.9881,
-          "p_wx": 0.5334,
-          "sn_cm": 3.15,
-          "t": "2026-12-31T05:00:00+00:00",
-          "tc": -5.3
-        },
-        {
-          "actual_acc": 0,
-          "actual_badge": "WX_CLOSED",
-          "actual_r2": 1,
-          "actual_wx": 1,
           "g_kmh": 35.3,
           "p_r2": 0.9889,
           "p_wx": 0.4637,
@@ -9806,6 +9796,19 @@
           "sn_cm": 0.08,
           "t": "2027-01-01T05:00:00+00:00",
           "tc": -5.6
+        },
+        {
+          "actual_acc": 0,
+          "actual_badge": "R-2",
+          "actual_r2": 1,
+          "actual_wx": 0,
+          "g_kmh": 13.0,
+          "lh": 7.1,
+          "p_r2": 0.5937,
+          "p_wx": 0.0148,
+          "sn_cm": 0.04,
+          "t": "2027-01-01T06:00:00+00:00",
+          "tc": -6.1
         }
       ],
       "past_blocks_6h": [
@@ -10294,7 +10297,7 @@
       ]
     }
   },
-  "generated_at_utc": "2027-01-01T05:27:36.213817+00:00",
+  "generated_at_utc": "2027-01-01T06:01:28.723642+00:00",
   "model_version": "v4-mono-ens",
   "trained_at_utc": "2027-01-01T05:01:41.268817+00:00",
   "training_summary": {
