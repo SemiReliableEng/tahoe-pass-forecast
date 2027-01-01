@@ -222,7 +222,8 @@ function escapeHtml(s) {
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
 }
 
 function setHtml(id, html) {
@@ -433,7 +434,7 @@ function renderMobileHeroCard() {
         </div>
       </div>
       <a class="status-badge ${bm.cls}" href="${caltransUrl}" target="_blank" rel="noopener noreferrer" title="View official live Caltrans road conditions for ${route}">
-        ${bm.label}<span class="status-ext-arrow" aria-hidden="true">↗</span>
+        ${escapeHtml(bm.label)}<span class="status-ext-arrow" aria-hidden="true">↗</span>
       </a>
     </div>
     ${alertsHtml || sr88Note ? `<div class="alert-strip" style="margin-top:10px;">${sr88Note}${alertsHtml}</div>` : ""}
@@ -481,7 +482,7 @@ function renderCorridorTabs() {
           <div class="tab-row-top">
             <span class="tab-pass-title">${escapeHtml(ROUTE_DEFAULT_NAMES[route] || c.pass_name)}</span>
             <a class="status-badge ${bm.cls}" href="${caltransUrl}" target="_blank" rel="noopener noreferrer" title="View official live Caltrans road conditions for ${route}">
-              ${bm.label}<span class="status-ext-arrow" aria-hidden="true">↗</span>
+              ${escapeHtml(bm.label)}<span class="status-ext-arrow" aria-hidden="true">↗</span>
             </a>
           </div>
           <div class="tab-metrics">
@@ -984,7 +985,7 @@ function renderOutlookChart(route, corridor) {
             ? `<text x="${d.x.toFixed(1)}" y="${(wxBot + 16).toFixed(1)}" text-anchor="middle" fill="var(--ink-muted)" font-size="9.5" font-family="JetBrains Mono, monospace">12p</text>`
             : ""
         }
-        <text x="${d.x.toFixed(1)}" y="${dayLabelY.toFixed(1)}" text-anchor="middle" fill="var(--ink-secondary)" font-size="${isMobile ? 10.5 : 11}" font-family="Inter, sans-serif" font-weight="600">${d.dayLabel}</text>
+        <text x="${d.x.toFixed(1)}" y="${dayLabelY.toFixed(1)}" text-anchor="middle" fill="var(--ink-secondary)" font-size="${isMobile ? 10.5 : 11}" font-family="Inter, sans-serif" font-weight="600">${escapeHtml(d.dayLabel)}</text>
       `
       )
       .join("")}
@@ -1268,9 +1269,9 @@ function renderBlocksTable(route, corridor) {
           <td><strong>${newDay ? escapeHtml(b.day_label) : ""}</strong>${dayBadge}</td>
           <td class="mono">${escapeHtml(b.window_pst)}${nowBadge}</td>
           <td>${obsStatusChipHtml(b)}</td>
-          <td class="num mono">${b.snow_in > 0 ? `${b.snow_in.toFixed(1)}"` : "—"}</td>
-          <td class="num mono">${b.temp_f != null ? `${b.temp_f}°F` : "—"}</td>
-          <td class="num mono">${b.gust_mph != null ? `${b.gust_mph} mph` : "—"}</td>
+          <td class="num mono">${b.snow_in > 0 ? `${Number(b.snow_in).toFixed(1)}"` : "—"}</td>
+          <td class="num mono">${b.temp_f != null ? `${Number(b.temp_f)}°F` : "—"}</td>
+          <td class="num mono">${b.gust_mph != null ? `${Number(b.gust_mph)} mph` : "—"}</td>
           <td class="num">${renderProbCell(b.p_r2, "r2")}</td>
           ${
             isSr88
@@ -1316,9 +1317,9 @@ function renderMobileBlocksList(route, corridor) {
         </div>
         ${g.rows
           .map((b) => {
-            const snowStr = b.snow_in > 0 ? `${b.snow_in.toFixed(1)}" snow` : "Dry";
-            const tempStr = b.temp_f != null ? `${b.temp_f}°F` : "—";
-            const gustStr = b.gust_mph != null ? `${b.gust_mph} mph` : "—";
+            const snowStr = b.snow_in > 0 ? `${Number(b.snow_in).toFixed(1)}" snow` : "Dry";
+            const tempStr = b.temp_f != null ? `${Number(b.temp_f)}°F` : "—";
+            const gustStr = b.gust_mph != null ? `${Number(b.gust_mph)} mph` : "—";
             const statusInline = b.period !== "forecast" ? obsStatusChipHtml(b) : "";
             const nowInline = b.period === "current" ? `<span class="day-pill day-pill-now">Now</span>` : "";
             return `
@@ -1416,13 +1417,16 @@ function renderVerificationView() {
   const lowoR2 = vc.historical_lowo_benchmark?.y_r2 || {};
   const lowoWx = vc.historical_lowo_benchmark?.[route === "SR-88" ? "y_spur_closed" : "y_wx_closed"] || {};
 
+  const snaps = Number(vc.snapshots_archived) || 0;
+  const verifHours = Number(overallR2.hours) || 0;
+
   // Early accumulation transparency banner
   const banner = document.getElementById("verif-early-banner");
   if (banner) {
-    if ((overallR2.hours || 0) < 48) {
+    if (verifHours < 48) {
       banner.hidden = false;
       banner.innerHTML = `
-        <strong>Live tracking active (${vc.snapshots_archived} forecast snapshot${vc.snapshots_archived === 1 ? "" : "s"}, ${overallR2.hours || 0} verified hour${overallR2.hours === 1 ? "" : "s"} on ${route}):</strong>
+        <strong>Live tracking active (${snaps} forecast snapshot${snaps === 1 ? "" : "s"}, ${verifHours} verified hour${verifHours === 1 ? "" : "s"} on ${route}):</strong>
         Going-forward verification updates automatically every 2 hours as Caltrans reports arrive.
         Full lead-time ROC-AUC &amp; Brier Skill Score unlock once both open and chain-control hours accumulate; the 15-winter out-of-sample benchmark is shown alongside for reference.
       `;
@@ -1437,12 +1441,12 @@ function renderVerificationView() {
     `
     <div class="kpi-box">
       <div class="kpi-label">Forecast Snapshots</div>
-      <div class="kpi-value">${vc.snapshots_archived}</div>
+      <div class="kpi-value">${snaps}</div>
       <div class="kpi-note">Logged on each NWS refresh (${escapeHtml(v.model_version)})</div>
     </div>
     <div class="kpi-box">
       <div class="kpi-label">Verified Hours (${route})</div>
-      <div class="kpi-value">${overallR2.hours || 0}</div>
+      <div class="kpi-value">${verifHours}</div>
       <div class="kpi-note">Matched against live Caltrans CHIN</div>
     </div>
     <div class="kpi-box">
@@ -1453,7 +1457,7 @@ function renderVerificationView() {
     <div class="kpi-box">
       <div class="kpi-label">15-Winter LOWO ROC-AUC</div>
       <div class="kpi-value">${lowoR2.roc_auc != null ? fmtNum(lowoR2.roc_auc, 3) : "—"}</div>
-      <div class="kpi-note">R-2+ BSS ${lowoR2.bss != null ? `+${lowoR2.bss.toFixed(2)}` : "—"} · Cls ROC ${lowoWx.roc_auc != null ? fmtNum(lowoWx.roc_auc, 3) : "—"}</div>
+      <div class="kpi-note">R-2+ BSS ${lowoR2.bss != null ? `+${Number(lowoR2.bss).toFixed(2)}` : "—"} · Cls ROC ${lowoWx.roc_auc != null ? fmtNum(lowoWx.roc_auc, 3) : "—"}</div>
     </div>
   `
   );
@@ -1501,7 +1505,7 @@ function renderReplayChart(route, vc) {
   setHtml(
     "replay-legend",
     `
-    <span class="legend-item"><span class="legend-swatch" style="background:${target === "r2" ? "var(--accent-r2)" : "var(--accent-closure)"}"></span>Predicted (${lead})</span>
+    <span class="legend-item"><span class="legend-swatch" style="background:${target === "r2" ? "var(--accent-r2)" : "var(--accent-closure)"}"></span>Predicted (${escapeHtml(lead)})</span>
     <span class="legend-item"><span class="legend-swatch band" style="background:var(--accent-r2-soft)"></span>Actual R-2+</span>
     <span class="legend-item"><span class="legend-swatch band" style="background:var(--accent-closure-soft)"></span>Actual Storm Closure</span>
     <span class="legend-item"><span class="legend-swatch band" style="background:var(--accent-accident-soft)"></span>Accident (excluded)</span>
@@ -1605,7 +1609,7 @@ function renderReplayChart(route, vc) {
       .join("")}
     ${xTicks
       .map(
-        (d) => `<text x="${d.x.toFixed(1)}" y="${H - 11}" text-anchor="${d.anchor}" fill="var(--ink-secondary)" font-size="${isMobile ? 9.5 : 10.5}" font-family="Inter, sans-serif">${d.label}</text>`
+        (d) => `<text x="${d.x.toFixed(1)}" y="${H - 11}" text-anchor="${d.anchor}" fill="var(--ink-secondary)" font-size="${isMobile ? 9.5 : 10.5}" font-family="Inter, sans-serif">${escapeHtml(d.label)}</text>`
       )
       .join("")}
     ${bands}
@@ -1613,7 +1617,7 @@ function renderReplayChart(route, vc) {
     ${dotsHtml}
     ${
       !pts.length
-        ? `<text x="${pad.left + plotW / 2}" y="${pad.top + plotH / 2}" text-anchor="middle" fill="var(--ink-muted)" font-size="${isMobile ? 11 : 13}">No matured ${lead} lead predictions yet — try 0–24h.</text>`
+        ? `<text x="${pad.left + plotW / 2}" y="${pad.top + plotH / 2}" text-anchor="middle" fill="var(--ink-muted)" font-size="${isMobile ? 11 : 13}">No matured ${escapeHtml(lead)} lead predictions yet — try 0–24h.</text>`
         : ""
     }
     <line id="replay-crosshair" x1="0" y1="${pad.top}" x2="0" y2="${pad.top + plotH}" stroke="var(--ink-primary)" stroke-opacity="0.35" stroke-width="1" visibility="hidden"/>
@@ -1660,7 +1664,7 @@ function renderReplayChart(route, vc) {
       tooltip.innerHTML = `
         <div class="tooltip-time">${escapeHtml(formatPstShort(best.t))}</div>
         <div class="tooltip-row"><span>Actual Status</span><strong>${escapeHtml(badgeMeta(best.badge).label)}</strong></div>
-        <div class="tooltip-row"><span>Predicted (${lead})</span><strong>${pVal != null ? fmtPct1(pVal) : "No snapshot"}</strong></div>
+        <div class="tooltip-row"><span>Predicted (${escapeHtml(lead)})</span><strong>${pVal != null ? fmtPct1(pVal) : "No snapshot"}</strong></div>
       `;
       const px = (cx / W) * rect.width;
       tooltip.style.left = `${px > rect.width * 0.65 ? px - 210 : px + 14}px`;
@@ -1704,8 +1708,8 @@ function renderLeadScoreTable(vc) {
       .map(
         ({ label, m, bold }) => `
       <tr ${bold ? 'class="day-divider"' : ""}>
-        <td>${bold ? `<strong>${label}</strong>` : label}</td>
-        <td class="num mono">${m.hours || 0}</td>
+        <td>${bold ? `<strong>${escapeHtml(label)}</strong>` : escapeHtml(label)}</td>
+        <td class="num mono">${Number(m.hours) || 0}</td>
         <td class="num mono">${m.hours ? fmtPct1(m.base_rate) : "—"}</td>
         <td class="num mono">${m.hours ? fmtPct1(m.mean_pred) : "—"}</td>
         <td class="num mono">${m.brier != null ? fmtNum(m.brier, 4) : "—"}</td>
@@ -1755,7 +1759,7 @@ function renderCalibrationChart(route, lowoR2, lowoWx) {
       .map(
         (b) => `
         <circle cx="${xOf(b.mean_pred).toFixed(1)}" cy="${yOf(b.obs_rate).toFixed(1)}" r="4.8" fill="var(--accent-r2)" stroke="var(--chart-dot-stroke)" stroke-width="1.6">
-          <title>${b.label}: predicted ${fmtPct1(b.mean_pred)}, observed ${fmtPct1(b.obs_rate)} (${b.hours.toLocaleString()} hrs)</title>
+          <title>${escapeHtml(b.label)}: predicted ${fmtPct1(b.mean_pred)}, observed ${fmtPct1(b.obs_rate)} (${Number(b.hours || 0).toLocaleString()} hrs)</title>
         </circle>
       `
       )
@@ -1766,7 +1770,7 @@ function renderCalibrationChart(route, lowoR2, lowoWx) {
     "lowo-summary-strip",
     `
     <strong>${route} 15-Winter Benchmark:</strong>
-    R-2+ ROC-AUC <span class="mono">${fmtNum(lowoR2.roc_auc, 3)}</span> · PR-AUC <span class="mono">${fmtNum(lowoR2.pr_auc, 3)}</span> · BSS <span class="mono">${lowoR2.bss != null ? `+${lowoR2.bss.toFixed(2)}` : "—"}</span>
+    R-2+ ROC-AUC <span class="mono">${fmtNum(lowoR2.roc_auc, 3)}</span> · PR-AUC <span class="mono">${fmtNum(lowoR2.pr_auc, 3)}</span> · BSS <span class="mono">${lowoR2.bss != null ? `+${Number(lowoR2.bss).toFixed(2)}` : "—"}</span>
     &nbsp;|&nbsp;
     Closure ROC-AUC <span class="mono">${fmtNum(lowoWx.roc_auc, 3)}</span> · PR-AUC <span class="mono">${fmtNum(lowoWx.pr_auc, 3)}</span>
   `

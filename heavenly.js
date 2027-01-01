@@ -109,7 +109,8 @@ function hvEsc(val) {
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 function hvSetHtml(id, html) {
@@ -269,8 +270,8 @@ function hvRenderLiveBanner() {
   hvSetHtml(
     "hv-live-banner",
     `<span>Live automated hold badges are not enabled yet on this runner. Check official real-time status at ` +
-      `<a href="https://www.skiheavenly.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx" target="_blank" rel="noopener">Heavenly Lift Status</a>` +
-      ` or <a href="https://x.com/HVconditions" target="_blank" rel="noopener">@HVconditions</a>.</span>`
+      `<a href="https://www.skiheavenly.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx" target="_blank" rel="noopener noreferrer">Heavenly Lift Status</a>` +
+      ` or <a href="https://x.com/HVconditions" target="_blank" rel="noopener noreferrer">@HVconditions</a>.</span>`
   );
 }
 
@@ -867,12 +868,12 @@ function hvRenderTable() {
         <td>${hvRiskBadge(d.risk_tier)}</td>
         <td class="hv-num">${d.ws10_max_mph != null ? `${Number(d.ws10_max_mph).toFixed(1)} mph` : "—"}</td>
         <td class="hv-num ${hvGustClass(d.gust10_max_mph)}">${d.gust10_max_mph != null ? `${Number(d.gust10_max_mph).toFixed(1)} mph` : "—"}</td>
-        <td class="hv-num">${d.ws80_max_mph != null ? `${d.ws80_max_mph.toFixed(1)}` : "—"}</td>
-        <td class="hv-num">${d.crosswind_80m_mph != null ? `${d.crosswind_80m_mph.toFixed(1)}` : "—"}</td>
+        <td class="hv-num">${d.ws80_max_mph != null ? `${Number(d.ws80_max_mph).toFixed(1)}` : "—"}</td>
+        <td class="hv-num">${d.crosswind_80m_mph != null ? `${Number(d.crosswind_80m_mph).toFixed(1)}` : "—"}</td>
         <td style="font-family:var(--font-mono);">${hvEsc(d.wind_dir_cardinal || "—")}</td>
-        <td class="hv-num">${d.hrs_gust_ge_35 ?? 0}</td>
-        <td class="hv-num">${d.snow_24h_in != null ? `${d.snow_24h_in.toFixed(1)}"` : "—"}</td>
-        <td class="hv-num">${d.temp_mean_f != null ? `${Math.round(d.temp_mean_f)}°F` : "—"}</td>`;
+        <td class="hv-num">${Number(d.hrs_gust_ge_35 ?? 0)}</td>
+        <td class="hv-num">${d.snow_24h_in != null ? `${Number(d.snow_24h_in).toFixed(1)}"` : "—"}</td>
+        <td class="hv-num">${d.temp_mean_f != null ? `${Math.round(Number(d.temp_mean_f))}°F` : "—"}</td>`;
 
   const pastRows = (info.past_days || []).map((d) => {
     const statusHtml = d.observed
@@ -928,14 +929,16 @@ function hvRenderHistory() {
     const buckets = (hs.by_gust_bucket && hs.by_gust_bucket[lift]) || [];
     const barColor = lift === "gondola" ? "var(--accent-r2)" : "var(--accent-closure)";
     const rowsHtml = buckets.map((b) => {
-      const pct = b.rate != null ? Math.round(b.rate * 100) : 0;
+      const pct = b.rate != null ? Math.round(Number(b.rate) * 100) : 0;
+      const holds = Number(b.holds) || 0;
+      const days = Number(b.days) || 0;
       return `
         <div class="hv-cal-row">
           <span>${hvEsc(b.bucket)} mph</span>
           <div class="hv-cal-track">
             <div class="hv-cal-obs" style="width:${pct}%;background:${barColor};"></div>
           </div>
-          <span style="text-align:right;">${pct}% (${b.holds}/${b.days})</span>
+          <span style="text-align:right;">${pct}% (${holds}/${days})</span>
         </div>`;
     }).join("");
     return `
@@ -966,11 +969,11 @@ function hvRenderHistory() {
   const seasonRows = (hs.seasons || []).map((s) => `
     <tr>
       <td style="font-weight:600;white-space:nowrap;">${hvEsc(s.season)}${s.season === "2019-20" ? ' <span class="hv-src-pill" title="Season ended Mar 14 due to COVID-19">COVID</span>' : ""}</td>
-      <td class="hv-num">${s.gondola_days}</td>
-      <td class="hv-num">${s.gondola_any_holds} (${s.gondola_wind_holds} wind)</td>
+      <td class="hv-num">${Number(s.gondola_days) || 0}</td>
+      <td class="hv-num">${Number(s.gondola_any_holds) || 0} (${Number(s.gondola_wind_holds) || 0} wind)</td>
       <td class="hv-num ${hvProbClass(s.gondola_any_rate || 0)}">${hvFmtPct(s.gondola_any_rate)}</td>
-      <td class="hv-num">${s.sky_days}</td>
-      <td class="hv-num">${s.sky_any_holds} (${s.sky_wind_holds} wind)</td>
+      <td class="hv-num">${Number(s.sky_days) || 0}</td>
+      <td class="hv-num">${Number(s.sky_any_holds) || 0} (${Number(s.sky_wind_holds) || 0} wind)</td>
       <td class="hv-num ${hvProbClass(s.sky_any_rate || 0)}">${hvFmtPct(s.sky_any_rate)}</td>
     </tr>`).join("");
   hvSetHtml("hv-seasons-body", seasonRows);
