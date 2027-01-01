@@ -755,19 +755,21 @@ function formatOutlookReadoutHtml(h, isSr88, snow6hIn = null, isPast = false, sr
     ? `<span class="readout-item" style="${sr88Seg === "spur" ? "" : "opacity:0.55;"}">Spur <strong style="color:var(--accent-closure)">${fmtPct(h.p_spur)}</strong></span><span class="readout-item" style="${sr88Seg === "pass" ? "" : "opacity:0.55;"}">Pass <strong style="color:var(--accent-pass)">${fmtPct(h.p_pass)}</strong></span>`
     : `<span class="readout-item">Closure <strong style="color:var(--accent-closure)">${fmtPct(h.p_wx)}</strong></span>`;
   const wxPart = [snIn, tempF, gustMph].filter(Boolean).join(" · ");
-  const timeLabel = isSr88 ? formatPstCompact(h.t) : `${formatPstCompact(h.t)} PST`;
+  const timeLabel = `${formatPstCompact(h.t)} PST`;
 
   return `
     <div class="readout-row">
+      <span class="readout-item"><span class="readout-time-badge">${escapeHtml(timeLabel)}</span></span>
+      ${statusTag}
+    </div>
+    <div class="readout-row">
       <span class="readout-group">
-        <span class="readout-item"><span class="readout-time-badge">${escapeHtml(timeLabel)}</span></span>
         <span class="readout-item">Chain <strong style="color:var(--accent-r2)">${fmtPct(h.p_r2)}</strong></span>
         ${clsPart}
       </span>
     </div>
     <div class="readout-row">
       <span class="readout-item">${escapeHtml(wxPart)}</span>
-      ${statusTag}
     </div>
   `;
 }

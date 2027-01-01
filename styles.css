@@ -1131,14 +1131,14 @@ a.alert-tag:focus-visible {
   border: 1px solid var(--border-hairline);
 }
 
-/* Touch-friendly fixed readout strip below chart (visible on mobile; fixed 2-row height prevents vertical jitter while scrubbing) */
+/* Touch-friendly fixed readout strip below chart (visible on mobile; fixed 3-row height prevents vertical jitter while scrubbing) */
 .chart-readout {
   display: none;
   flex-direction: column;
   justify-content: center;
   gap: 4px;
-  height: 56px;
-  padding: 6px 10px;
+  height: 76px;
+  padding: 7px 10px;
   margin-top: 4px;
   margin-bottom: 10px;
   border-radius: var(--radius-md);

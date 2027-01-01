@@ -552,12 +552,14 @@ function hvFormatReadoutHtml(h, actualState = null) {
 
   return `
     <div class="readout-row">
+      <span class="readout-item"><span class="readout-time-badge">${hvEsc(timeCompact)} PT</span></span>
+      <span class="readout-item readout-muted">${h.src === "hrrr_3km" ? "HRRR 3km" : "GFS"}</span>
+    </div>
+    <div class="readout-row">
       <span class="readout-group">
-        <span class="readout-item"><span class="readout-time-badge">${hvEsc(timeCompact)} PT</span></span>
         <span class="readout-item">Any <strong style="color:var(--accent-r2)">${hvFmtPctInt(h.p_any)}</strong></span>
         <span class="readout-item">Wind <strong style="color:var(--accent-closure)">${hvFmtPctInt(h.p_wind)}</strong></span>
       </span>
-      <span class="readout-item readout-muted">${h.src === "hrrr_3km" ? "HRRR 3km" : "GFS"}</span>
     </div>
     <div class="readout-row">
       <span class="readout-item">${wxPart}</span>
