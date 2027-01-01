@@ -297,14 +297,22 @@ function selectCorridor(route, { updateUrl = true } = {}) {
 
 function setTab(tab, { updateUrl = true } = {}) {
   state.activeTab = tab === "verification" ? "verification" : "outlook";
-  const tabOut = document.getElementById("tab-outlook");
-  const tabVer = document.getElementById("tab-verification");
   const viewOut = document.getElementById("view-outlook");
   const viewVer = document.getElementById("view-verification");
-  if (tabOut) tabOut.setAttribute("aria-selected", state.activeTab === "outlook" ? "true" : "false");
-  if (tabVer) tabVer.setAttribute("aria-selected", state.activeTab === "verification" ? "true" : "false");
   if (viewOut) viewOut.hidden = state.activeTab !== "outlook";
   if (viewVer) viewVer.hidden = state.activeTab !== "verification";
+
+  const linkVer = document.getElementById("link-verification");
+  if (linkVer) {
+    const slug = ROUTE_TO_SLUG[state.selectedRoute] || "i80";
+    if (state.activeTab === "verification") {
+      linkVer.textContent = "← Back to 7-Day Outlook";
+      linkVer.setAttribute("href", `?pass=${slug}`);
+    } else {
+      linkVer.textContent = "Predictions vs. Actuals";
+      linkVer.setAttribute("href", `?pass=${slug}&view=verification`);
+    }
+  }
 
   if (updateUrl) {
     syncUrlAndTitle();
@@ -1772,8 +1780,11 @@ async function copyCurrentPassLink() {
 /* ---------- BOOTSTRAP ---------- */
 
 function bindEvents() {
-  document.getElementById("tab-outlook")?.addEventListener("click", () => setTab("outlook"));
-  document.getElementById("tab-verification")?.addEventListener("click", () => setTab("verification"));
+  document.getElementById("link-verification")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    setTab(state.activeTab === "verification" ? "outlook" : "verification");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
   document.getElementById("brand-home")?.addEventListener("click", (e) => {
     e.preventDefault();
     setTab("outlook");
