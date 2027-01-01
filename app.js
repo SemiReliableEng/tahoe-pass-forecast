@@ -572,11 +572,11 @@ function renderMobileHeroCard() {
     </div>
     <div class="card-metrics" style="margin-top:9px;">
       <div class="metric-mini">
-        <span class="metric-mini-label">Next 24h Chain</span>
+        <span class="metric-mini-label">24h Chain</span>
         <span class="metric-mini-value ${peakR2 >= 0.5 ? "high-r2" : ""}">${fmtPct(peakR2)}</span>
       </div>
       <div class="metric-mini">
-        <span class="metric-mini-label">Next 24h Closure</span>
+        <span class="metric-mini-label">24h Closure</span>
         <span class="metric-mini-value ${peakWx >= 0.25 ? "high-cls" : ""}">${fmtPct(peakWx)}</span>
       </div>
       <div class="metric-mini">

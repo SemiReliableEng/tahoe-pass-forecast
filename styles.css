@@ -773,6 +773,7 @@ a.status-badge:focus-visible {
   color: var(--ink-muted);
   text-transform: uppercase;
   letter-spacing: 0.04em;
+  white-space: nowrap;
 }
 
 .metric-mini-value {
