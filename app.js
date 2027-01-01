@@ -1002,7 +1002,7 @@ function renderOutlookChart(route, corridor) {
       )
       .join("")}
 
-    <!-- Top Tier series: Probability curves (past prior-fcst dashed vs future live-conditioned solid) + Option B status ribbon -->
+    <!-- Top Tier series: Probability curves (past prior-fcst dashed vs future forecast solid) + Option B status ribbon -->
     ${areaR2Past ? `<path d="${areaR2Past}" fill="url(#r2Fill)" fill-opacity="0.45"/>` : ""}
     ${areaR2Fut ? `<path d="${areaR2Fut}" fill="url(#r2Fill)"/>` : ""}
     ${pathR2Past ? `<path d="${pathR2Past}" fill="none" stroke="var(--accent-r2)" stroke-width="1.8" stroke-opacity="0.58" stroke-dasharray="4 3" stroke-linejoin="round"/>` : ""}
