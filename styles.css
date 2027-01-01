@@ -379,8 +379,9 @@ body {
 }
 
 /* Main Content */
-main {
-  padding: 44px 0 56px;
+main.container {
+  padding-top: 18px;
+  padding-bottom: 56px;
 }
 
 .page-intro {
@@ -1577,8 +1578,9 @@ a.status-badge:focus-visible {
     display: block;
   }
 
-  main {
-    padding: 24px 0 40px;
+  main.container {
+    padding-top: 14px;
+    padding-bottom: 40px;
   }
 
   .page-intro {
