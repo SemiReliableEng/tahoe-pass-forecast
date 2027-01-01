@@ -465,6 +465,18 @@ main.container {
   max-width: 680px;
 }
 
+.outlook-tagline {
+  margin: 0 0 12px;
+  font-size: 0.84rem;
+  line-height: 1.35;
+  color: var(--ink-secondary);
+  text-align: center;
+}
+
+.outlook-tagline .tagline-short {
+  display: none;
+}
+
 /* Mobile Option 2: Segmented Pass Tabs + Focused Hero Card (hidden on desktop) */
 .mobile-pass-tabs {
   display: none;
@@ -948,6 +960,12 @@ a.alert-tag:focus-visible {
   margin-left: 2px;
   padding-left: 10px;
   border-left: 1.5px solid var(--border-hairline);
+}
+
+.legend-group.legend-group-start {
+  margin-left: 0;
+  padding-left: 0;
+  border-left: none;
 }
 
 .legend-group-label {
@@ -1936,6 +1954,19 @@ a.ckpt-row:focus-visible {
     line-height: 1.45;
   }
 
+  .outlook-tagline {
+    margin: 0 0 10px;
+    font-size: 0.78rem;
+  }
+
+  .outlook-tagline .tagline-full {
+    display: none;
+  }
+
+  .outlook-tagline .tagline-short {
+    display: inline;
+  }
+
   /* Swap desktop attached tabs for segmented pass bar + unified hero/chart card */
   .corridor-tabs {
     display: none;
@@ -2032,8 +2063,17 @@ a.ckpt-row:focus-visible {
   }
 
   .chart-legend {
-    gap: 6px 10px;
+    gap: 6px 8px;
     font-size: 0.72rem;
+  }
+
+  .legend-group {
+    gap: 5px 8px;
+    padding-left: 8px;
+  }
+
+  .legend-group.legend-group-start {
+    padding-left: 0;
   }
 
   .chart-readout {

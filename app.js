@@ -658,7 +658,7 @@ function renderOutlookDetail() {
   setText("detail-title", `${route} — ${c.pass_name} (${Number(c.elevation_ft).toLocaleString()} ft)`);
   setHtml(
     "detail-subtitle",
-    `<a class="subtitle-link" href="${escapeHtml(nwsUrl)}" target="_blank" rel="noopener noreferrer" title="View official NWS 7-day point forecast for ${escapeHtml(route)} ${escapeHtml(c.pass_name)}">NWS forecast<span class="status-ext-arrow" aria-hidden="true">↗</span></a> issued ${escapeHtml(formatPstShort(c.forecast_issued_at_utc))}`
+    `Hourly chain &amp; closure chance · <a class="subtitle-link" href="${escapeHtml(nwsUrl)}" target="_blank" rel="noopener noreferrer" title="View official NWS 7-day point forecast for ${escapeHtml(route)} ${escapeHtml(c.pass_name)}">NWS forecast<span class="status-ext-arrow" aria-hidden="true">↗</span></a> issued ${escapeHtml(formatPstShort(c.forecast_issued_at_utc))}`
   );
   syncZoomButtons();
   syncSr88SegmentPickers();
@@ -669,13 +669,16 @@ function renderOutlookDetail() {
   setHtml(
     "outlook-chart-legend",
     `
-    <span class="legend-item"><span class="legend-swatch" style="background:var(--accent-r2)"></span>Chain</span>
-    ${
-      isSr88
-        ? `<span class="legend-item" style="${seg === "spur" ? "font-weight:700;color:var(--ink-primary);" : "opacity:0.55;"}"><span class="legend-swatch" style="background:var(--accent-closure)"></span>Spur Closure</span>
-           <span class="legend-item" style="${seg === "pass" ? "font-weight:700;color:var(--ink-primary);" : "opacity:0.55;"}"><span class="legend-swatch" style="background:none;border-top:2px dashed var(--accent-pass);height:0;"></span>Pass Closure</span>`
-        : `<span class="legend-item"><span class="legend-swatch" style="background:var(--accent-closure)"></span>Closure</span>`
-    }
+    <span class="legend-group legend-group-start">
+      <span class="legend-group-label">Chance:</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--accent-r2)"></span>Chain</span>
+      ${
+        isSr88
+          ? `<span class="legend-item" style="${seg === "spur" ? "font-weight:700;color:var(--ink-primary);" : "opacity:0.55;"}"><span class="legend-swatch" style="background:var(--accent-closure)"></span>Spur Closure</span>
+             <span class="legend-item" style="${seg === "pass" ? "font-weight:700;color:var(--ink-primary);" : "opacity:0.55;"}"><span class="legend-swatch" style="background:none;border-top:2px dashed var(--accent-pass);height:0;"></span>Pass Closure</span>`
+          : `<span class="legend-item"><span class="legend-swatch" style="background:var(--accent-closure)"></span>Closure</span>`
+      }
+    </span>
     <span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-snow-swatch); border:1px solid var(--accent-snow-stroke);"></span>6h Snow</span>
     <span class="legend-item"><span class="legend-swatch" style="background:none;border-top:2px dashed var(--accent-temp);height:0;"></span>Temp (°F)</span>
     <span class="legend-group">
@@ -1366,12 +1369,12 @@ function renderOutlookChart(route, corridor) {
       tooltip.innerHTML = `
         <div class="tooltip-time">${escapeHtml(formatPstShort(h.t))}${isPast ? " · Prior fcst" : ""}</div>
         ${actualRow}
-        <div class="tooltip-row"><span>Chains Probability</span><strong>${fmtPct1(h.p_r2)}</strong></div>
+        <div class="tooltip-row"><span>Chain Chance</span><strong>${fmtPct1(h.p_r2)}</strong></div>
         ${
           isSr88
             ? `<div class="tooltip-row" style="${sr88Seg === "spur" ? "" : "opacity:0.65;"}"><span>Carson Spur Closure</span><strong>${fmtPct1(h.p_spur)}</strong></div>
                <div class="tooltip-row" style="${sr88Seg === "pass" ? "" : "opacity:0.65;"}"><span>Carson Pass Closure</span><strong>${fmtPct1(h.p_pass)}</strong></div>`
-            : `<div class="tooltip-row"><span>Closure Probability</span><strong>${fmtPct1(h.p_wx)}</strong></div>`
+            : `<div class="tooltip-row"><span>Closure Chance</span><strong>${fmtPct1(h.p_wx)}</strong></div>`
         }
         <div class="tooltip-row"><span>6h Snow / Temp / Gust</span><strong>${sn6Str} · ${tempF} · ${gustMph}</strong></div>
       `;
@@ -1497,8 +1500,8 @@ function renderBlocksTable(route, corridor) {
       <th class="num">Snow</th>
       <th class="num">Temp</th>
       <th class="num">Peak Gust</th>
-      <th class="num">Chains Probability</th>
-      ${isSr88 ? `<th class="${spurThCls}">Spur Closure</th><th class="${passThCls}">Pass Closure</th>` : `<th class="num">Closure Probability</th>`}
+      <th class="num">Chain Chance</th>
+      ${isSr88 ? `<th class="${spurThCls}">Spur Closure</th><th class="${passThCls}">Pass Closure</th>` : `<th class="num">Closure Chance</th>`}
     </tr>
   `
   );
