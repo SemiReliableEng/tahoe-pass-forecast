@@ -1617,7 +1617,7 @@ function renderLiveBulletin(route, c) {
   const activeCkpts = ckpts.filter((ck) => ck.status && ck.status !== "R-0");
   const alerts = c.active_alerts || [];
 
-  setText("bulletin-title", `${route} Live Caltrans Checkpoints, CHIN Bulletin & NWS Alerts`);
+  setText("bulletin-title", "Road & Weather Alerts");
   const bulletinSub = setHtml(
     "bulletin-subtitle",
     c.live_status?.observed_at_utc
@@ -1628,19 +1628,19 @@ function renderLiveBulletin(route, c) {
     a.addEventListener("click", (ev) => ev.stopPropagation());
   });
 
-  const ckptChipLabel =
+  const expandShowLabel =
     activeCkpts.length > 0
-      ? `${activeCkpts.length} active checkpoint${activeCkpts.length === 1 ? "" : "s"}`
+      ? `Expand ${activeCkpts.length} active checkpoint${activeCkpts.length === 1 ? "" : "s"} & bulletin`
       : ckpts.length > 0
-        ? `${ckpts.length} checkpoint${ckpts.length === 1 ? "" : "s"} (all R-0)`
-        : "0 checkpoints";
+        ? `Expand ${ckpts.length} checkpoint${ckpts.length === 1 ? "" : "s"} & bulletin`
+        : "Expand road bulletin & alerts";
+  const expandHideLabel = ckpts.length > 0 ? "Collapse checkpoints & bulletin" : "Collapse road bulletin";
+  setText("bulletin-expand-show", expandShowLabel);
+  setText("bulletin-expand-hide", expandHideLabel);
 
   setHtml(
     "bulletin-counts",
-    `
-      <span class="bulletin-count-chip ${activeCkpts.length > 0 ? "is-active" : ""}">${escapeHtml(ckptChipLabel)}</span>
-      ${alerts.length === 0 ? `<span class="bulletin-count-chip">No NWS alerts</span>` : ""}
-    `
+    alerts.length === 0 ? `<span class="bulletin-count-chip">No NWS alerts</span>` : ""
   );
 
   const alertPillsHtml = alerts

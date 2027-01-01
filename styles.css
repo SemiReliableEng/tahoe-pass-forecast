@@ -1652,22 +1652,12 @@ a.alert-tag:focus-visible {
 .bulletin-summary {
   cursor: pointer;
   list-style: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 16px;
-  flex-wrap: wrap;
-  padding: 15px 22px;
+  display: block;
   user-select: none;
-  transition: background 120ms ease;
 }
 
 .bulletin-summary::-webkit-details-marker {
   display: none;
-}
-
-.bulletin-summary:hover {
-  background: var(--bg-subtle);
 }
 
 .bulletin-summary:focus-visible {
@@ -1675,41 +1665,23 @@ a.alert-tag:focus-visible {
   outline-offset: -2px;
 }
 
-.bulletin-summary-left {
+.bulletin-head {
+  padding: 15px 22px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bulletin-head-top {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  min-width: 0;
-  flex: 1 1 280px;
-}
-
-.bulletin-chevron {
-  display: inline-grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  margin-top: 2px;
-  flex-shrink: 0;
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
-  color: var(--ink-primary);
-  transition: transform 140ms ease;
-}
-
-.bulletin-panel[open] .bulletin-chevron {
-  transform: rotate(90deg);
+  justify-content: space-between;
+  gap: 10px 16px;
+  flex-wrap: wrap;
 }
 
 .bulletin-title {
   font-size: 1.02rem;
-}
-
-.bulletin-summary-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-left: auto;
 }
 
 .bulletin-counts {
@@ -1717,6 +1689,10 @@ a.alert-tag:focus-visible {
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
+}
+
+.bulletin-counts:empty {
+  display: none;
 }
 
 .bulletin-count-chip {
@@ -1731,53 +1707,62 @@ a.alert-tag:focus-visible {
   white-space: nowrap;
 }
 
-.bulletin-count-chip.is-active {
-  color: var(--ink-primary);
-  font-weight: 700;
-  border-color: var(--border-strong);
+.bulletin-alerts:empty {
+  display: none;
 }
 
-.bulletin-toggle-btn {
-  display: inline-flex;
+.bulletin-expand-bar {
+  display: flex;
   align-items: center;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  padding: 4px 10px;
-  border-radius: var(--radius-sm);
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 22px;
   background: var(--bg-subtle);
+  border-top: 1px solid var(--border-hairline);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--ink-primary);
-  border: 1.5px solid var(--border-strong);
-  white-space: nowrap;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
 }
 
-.bulletin-panel[open] .bulletin-toggle-btn {
+.bulletin-summary:hover .bulletin-expand-bar {
+  background: var(--bg-inset);
+}
+
+.bulletin-panel[open] .bulletin-expand-bar {
   background: var(--control-active-bg);
   color: var(--control-active-ink);
-  border-color: var(--control-active-bg);
+  border-top-color: var(--control-active-bg);
 }
 
-.bulletin-toggle-btn .toggle-hide {
+.bulletin-expand-label {
+  min-width: 0;
+}
+
+.bulletin-expand-bar .toggle-hide {
   display: none;
 }
 
-.bulletin-panel[open] .bulletin-toggle-btn .toggle-show {
+.bulletin-panel[open] .bulletin-expand-bar .toggle-show {
   display: none;
 }
 
-.bulletin-panel[open] .bulletin-toggle-btn .toggle-hide {
+.bulletin-panel[open] .bulletin-expand-bar .toggle-hide {
   display: inline;
 }
 
-.bulletin-alerts {
-  flex: 1 0 100%;
-  padding-left: 28px;
+.bulletin-expand-caret {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: transform 150ms ease;
 }
 
-.bulletin-alerts:empty {
-  display: none;
+.bulletin-panel[open] .bulletin-expand-caret {
+  transform: rotate(180deg);
 }
 
 .bulletin-grid {
@@ -2168,19 +2153,14 @@ a.ckpt-row:focus-visible {
     padding: 0;
   }
 
-  .bulletin-summary {
-    padding: 12px 13px;
-    gap: 10px;
+  .bulletin-head {
+    padding: 12px 13px 11px;
+    gap: 8px;
   }
 
-  .bulletin-summary-right {
-    width: 100%;
-    justify-content: space-between;
-    margin-left: 0;
-  }
-
-  .bulletin-alerts {
-    padding-left: 0;
+  .bulletin-expand-bar {
+    padding: 9px 13px;
+    font-size: 0.72rem;
   }
 
   .bulletin-grid {
