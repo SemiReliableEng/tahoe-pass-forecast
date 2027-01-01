@@ -575,7 +575,7 @@ function hvRenderChart() {
   const info = p.lifts[lift];
   if (!info) return;
 
-  hvSetText("hv-chart-title", `${info.name} — Hourly Hold Risk & Wind`);
+  hvSetText("hv-chart-title", `${info.name} (${Number(info.top_elevation_ft || 0).toLocaleString()} ft)`);
   hvSetHtml(
     "hv-chart-legend",
     `
@@ -592,11 +592,10 @@ function hvRenderChart() {
       <span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-r2)"></span>Delay/Sched</span>
       <span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-closure)"></span>Hold/Closed</span>
     </span>
+    <span class="legend-group">
+      <span class="legend-item"><span class="legend-swatch band" style="background:var(--chart-night-swatch)"></span>After hrs (4p–8a)</span>
+    </span>
     `
-  );
-  hvSetHtml(
-    "hv-chart-legend-bottom",
-    `<span class="legend-item"><span class="legend-swatch band" style="background:var(--chart-night-swatch)"></span>After hrs (4p–8a)</span>`
   );
 
   const allHours = info.hourly || [];
@@ -916,16 +915,16 @@ function hvRenderChart() {
         : ""
     }
 
-    <!-- Interactive crosshair, moving top time tag & highlight dots -->
+    <!-- Interactive crosshair, moving bottom time tag & highlight dots -->
     <line id="hv-crosshair" x1="0" y1="${probTop}" x2="0" y2="${windBot}" stroke="var(--ink-primary)" stroke-opacity="0.85" stroke-width="1.5" visibility="hidden"/>
     <circle id="hv-dot-any" r="4.3" fill="var(--accent-r2)" stroke="var(--chart-dot-stroke)" stroke-width="1.5" visibility="hidden"/>
     <circle id="hv-dot-wind" r="4.0" fill="var(--accent-closure)" stroke="var(--chart-dot-stroke)" stroke-width="1.5" visibility="hidden"/>
     <circle id="hv-dot-gust" r="4.0" fill="var(--ink-primary)" stroke="var(--chart-dot-stroke)" stroke-width="1.5" visibility="hidden"/>
     <circle id="hv-dot-sust" r="3.8" fill="var(--ink-muted)" stroke="var(--chart-dot-stroke)" stroke-width="1.5" visibility="hidden"/>
     <g id="hv-tag" visibility="hidden" style="pointer-events:none;">
-      <rect id="hv-tag-rect" x="0" y="${isMobile ? 2 : 3}" width="${isMobile ? 66 : 76}" height="${probTop - (isMobile ? 6 : 8)}" rx="2" fill="var(--control-active-bg)"/>
+      <rect id="hv-tag-rect" x="0" y="${windBot + (isMobile ? 4 : 5)}" width="${isMobile ? 66 : 76}" height="${isMobile ? 18 : 20}" rx="2" fill="var(--control-active-bg)"/>
       <polygon id="hv-tag-tri" points="0,0 0,0 0,0" fill="var(--control-active-bg)"/>
-      <text id="hv-tag-text" x="0" y="${isMobile ? 14.5 : 16.5}" text-anchor="middle" fill="var(--control-active-ink)" font-size="${isMobile ? 9.5 : 10.5}" font-weight="700" font-family="JetBrains Mono, monospace"></text>
+      <text id="hv-tag-text" x="0" y="${windBot + (isMobile ? 16.5 : 18.5)}" text-anchor="middle" fill="var(--control-active-ink)" font-size="${isMobile ? 9.5 : 10.5}" font-weight="700" font-family="JetBrains Mono, monospace"></text>
     </g>
     <rect id="hv-hit" x="${pad.left}" y="${probTop}" width="${plotW}" height="${windBot - probTop + 8}" fill="transparent" style="cursor:crosshair;"/>
   `;
@@ -951,7 +950,7 @@ function hvRenderChart() {
   const tagTri = document.getElementById("hv-tag-tri");
   const tagText = document.getElementById("hv-tag-text");
   const tagW = isMobile ? 66 : 76;
-  const tagBottomY = (isMobile ? 2 : 3) + (probTop - (isMobile ? 6 : 8));
+  const tagTopY = windBot + (isMobile ? 4 : 5);
   const dotAny = document.getElementById("hv-dot-any");
   const dotWind = document.getElementById("hv-dot-wind");
   const dotGust = document.getElementById("hv-dot-gust");
@@ -996,7 +995,7 @@ function hvRenderChart() {
       tagRect.setAttribute("x", pillX.toFixed(1));
       tagTri.setAttribute(
         "points",
-        `${(triCx - 4).toFixed(1)},${tagBottomY} ${(triCx + 4).toFixed(1)},${tagBottomY} ${triCx.toFixed(1)},${probTop}`
+        `${(triCx - 4).toFixed(1)},${tagTopY} ${(triCx + 4).toFixed(1)},${tagTopY} ${triCx.toFixed(1)},${windBot}`
       );
       tagText.setAttribute("x", (pillX + tagW / 2).toFixed(1));
       tagText.textContent = hvFmtPtCompact(h.t).replace(",", "").replace(" AM", "a").replace(" PM", "p");
@@ -1037,7 +1036,7 @@ function hvRenderChart() {
       const px = (cx / W) * rect.width;
       const placeLeft = px > rect.width * 0.65;
       tooltip.style.left = `${placeLeft ? px - 230 : px + 14}px`;
-      tooltip.style.top = `${Math.max(32, Math.round((pad.top / H) * rect.height) + 6)}px`;
+      tooltip.style.top = `14px`;
       tooltip.classList.add("visible");
     }
   };

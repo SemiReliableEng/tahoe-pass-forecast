@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=d8a12183">
+  <link rel="stylesheet" href="./styles.css?v=bf019c5c">
   <style>
     .hv-live-banner {
       background: var(--bg-subtle);
@@ -246,27 +246,31 @@
         <div class="panel panel-attached" id="hv-detail-panel" role="tabpanel">
           <div id="hv-mobile-hero-card" class="mobile-hero-card"></div>
 
-          <div class="panel-header">
-            <div>
-              <h2 class="panel-title" id="hv-chart-title">Heavenly Gondola — Hourly Hold Risk &amp; Wind</h2>
-              <p class="panel-subtitle" id="hv-chart-subtitle">First 48h use HRRR 3 km; days 3–7 extend with GFS.</p>
-            </div>
-            <div class="panel-actions">
-              <div class="segmented" id="hv-zoom-picker" aria-label="Chart time range">
-                <button class="seg-btn" data-zoom="48h">48h</button>
-                <button class="seg-btn active" data-zoom="7d">7-Day</button>
+          <div class="panel-header chart-panel-header">
+            <div class="chart-heading-stack">
+              <h2 class="panel-title detail-pass-title" id="hv-chart-title">Heavenly Gondola</h2>
+              <div class="chart-title-row">
+                <h3 class="chart-heading" id="hv-chart-heading">Hourly Hold Chance &amp; Wind</h3>
+                <div class="segmented" id="hv-zoom-picker" aria-label="Chart time range">
+                  <button class="seg-btn" data-zoom="48h">48h</button>
+                  <button class="seg-btn active" data-zoom="7d">7-Day</button>
+                </div>
               </div>
             </div>
           </div>
-          <div class="chart-legend" id="hv-chart-legend"></div>
-          <div id="hv-readout" class="chart-readout" aria-live="polite">
-            <span>Tap or drag across chart to inspect hours</span>
-          </div>
+
           <div class="chart-wrap">
             <svg id="hv-chart" class="chart-svg" viewBox="0 0 960 348" role="img" aria-label="Hourly Heavenly lift hold probability and wind speed chart"></svg>
             <div id="hv-tooltip" class="chart-tooltip"></div>
           </div>
-          <div class="chart-legend chart-legend-bottom" id="hv-chart-legend-bottom"></div>
+
+          <div id="hv-readout" class="chart-readout" aria-live="polite">
+            <span>Tap or drag across chart to inspect hours</span>
+          </div>
+
+          <div class="chart-legend chart-legend-below" id="hv-chart-legend"></div>
+
+          <p class="chart-source-footer" id="hv-chart-subtitle">First 48h use HRRR 3 km; days 3–7 extend with GFS.</p>
         </div>
       </div>
 
@@ -340,6 +344,6 @@
     </section>
   </main>
 
-  <script src="./heavenly.js?v=7fc05bf0"></script>
+  <script src="./heavenly.js?v=066e6423"></script>
 </body>
 </html>

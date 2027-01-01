@@ -1012,6 +1012,43 @@ a.alert-tag:focus-visible {
 }
 
 /* Interactive SVG Charts */
+.panel-header.chart-panel-header {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.chart-heading-stack {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.chart-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+
+.chart-heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  color: var(--ink-primary);
+  min-width: 0;
+}
+
+.chart-title-row .segmented {
+  flex-shrink: 0;
+}
+
 .chart-legend {
   display: flex;
   flex-wrap: wrap;
@@ -1022,12 +1059,22 @@ a.alert-tag:focus-visible {
   margin-bottom: 10px;
 }
 
-.chart-legend-bottom {
-  margin-top: 2px;
+.chart-legend-below {
+  margin-top: 8px;
   margin-bottom: 0;
-  justify-content: center;
-  font-size: 0.72rem;
+}
+
+.chart-source-footer {
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-hairline);
+  font-size: 0.76rem;
+  line-height: 1.4;
   color: var(--ink-muted);
+}
+
+.chart-source-footer:empty {
+  display: none;
 }
 
 .legend-item {
@@ -1081,7 +1128,7 @@ a.alert-tag:focus-visible {
   border: 1px solid var(--border-hairline);
 }
 
-/* Touch-friendly fixed readout strip above chart (visible on mobile; fixed 2-row height prevents vertical jitter while scrubbing) */
+/* Touch-friendly fixed readout strip below chart (visible on mobile; fixed 2-row height prevents vertical jitter while scrubbing) */
 .chart-readout {
   display: none;
   flex-direction: column;
@@ -1089,7 +1136,8 @@ a.alert-tag:focus-visible {
   gap: 4px;
   height: 56px;
   padding: 6px 10px;
-  margin-bottom: 8px;
+  margin-top: 4px;
+  margin-bottom: 10px;
   border-radius: var(--radius-md);
   background: var(--bg-subtle);
   border: 1.5px solid var(--border-hairline);
@@ -2066,7 +2114,7 @@ a.ckpt-row:focus-visible {
   }
 
   .panel.panel-attached > .panel-header {
-    align-items: center;
+    align-items: stretch;
   }
 
   .panel.panel-attached > .panel-header .panel-title {
@@ -2079,6 +2127,24 @@ a.ckpt-row:focus-visible {
 
   .panel.panel-attached > .panel-header .panel-actions {
     width: auto;
+  }
+
+  .panel-header.chart-panel-header {
+    margin-bottom: 6px;
+    gap: 7px;
+  }
+
+  .chart-title-row {
+    gap: 8px;
+  }
+
+  .chart-heading {
+    font-size: 0.88rem;
+  }
+
+  .chart-title-row .seg-btn {
+    padding: 4px 8px;
+    font-size: 0.74rem;
   }
 
   .mobile-pass-tabs {
@@ -2162,6 +2228,14 @@ a.ckpt-row:focus-visible {
 
   .chart-readout {
     display: flex;
+  }
+
+  .chart-readout + .chart-legend-below {
+    margin-top: 0;
+  }
+
+  .chart-source-footer {
+    font-size: 0.73rem;
   }
 
   .chart-tooltip {

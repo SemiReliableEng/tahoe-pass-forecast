@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=d8a12183">
+  <link rel="stylesheet" href="./styles.css?v=bf019c5c">
 </head>
 <body>
   <header class="site-header">
@@ -62,36 +62,36 @@
         <div class="panel panel-attached" id="outlook-detail-panel" role="tabpanel">
           <div id="mobile-hero-card" class="mobile-hero-card"></div>
 
-          <div class="panel-header">
-            <div>
-              <h2 class="panel-title" id="detail-title">I-80 Donner Summit</h2>
-              <p class="panel-subtitle" id="detail-subtitle"></p>
+          <div class="panel-header chart-panel-header">
+            <div class="chart-heading-stack">
+              <h2 class="panel-title detail-pass-title" id="detail-title">I-80 Donner Summit</h2>
+              <div class="chart-title-row">
+                <h3 class="chart-heading" id="detail-chart-heading">Hourly Chain &amp; Closure Chance</h3>
+                <div class="segmented" id="outlook-zoom-picker" aria-label="Chart time range">
+                  <button class="seg-btn" data-zoom="48h">48h</button>
+                  <button class="seg-btn active" data-zoom="7d">7-Day</button>
+                </div>
+              </div>
             </div>
-            <div class="panel-actions">
-              <div class="segmented sr88-segment-picker" id="outlook-segment-picker" role="group" aria-label="Select SR-88 pass segment" hidden>
-                <button type="button" class="seg-btn active" data-segment="spur" aria-pressed="true">Spur</button>
-                <button type="button" class="seg-btn" data-segment="pass" aria-pressed="false">Pass</button>
-              </div>
-              <div class="segmented" id="outlook-zoom-picker" aria-label="Chart time range">
-                <button class="seg-btn" data-zoom="48h">48h</button>
-                <button class="seg-btn active" data-zoom="7d">7-Day</button>
-              </div>
+            <div class="segmented sr88-segment-picker" id="outlook-segment-picker" role="group" aria-label="Select SR-88 pass segment" hidden>
+              <button type="button" class="seg-btn active" data-segment="spur" aria-pressed="true">Spur</button>
+              <button type="button" class="seg-btn" data-segment="pass" aria-pressed="false">Pass</button>
             </div>
           </div>
 
-          <div class="chart-legend" id="outlook-chart-legend"></div>
+          <div class="chart-wrap">
+            <svg id="outlook-chart" class="chart-svg" viewBox="0 0 960 350" role="img" aria-label="Hourly pass restriction probability, 6-hour snowfall, and temperature chart"></svg>
+            <div id="outlook-tooltip" class="chart-tooltip"></div>
+          </div>
 
-        <!-- Touch-friendly readout strip pinned above chart on mobile -->
-        <div id="outlook-readout" class="chart-readout" aria-live="polite">
-          <span>Tap or drag across chart to inspect hours</span>
-        </div>
+          <!-- Touch-friendly readout strip pinned below chart on mobile -->
+          <div id="outlook-readout" class="chart-readout" aria-live="polite">
+            <span>Tap or drag across chart to inspect hours</span>
+          </div>
 
-        <div class="chart-wrap">
-          <svg id="outlook-chart" class="chart-svg" viewBox="0 0 960 350" role="img" aria-label="Hourly pass restriction probability, 6-hour snowfall, and temperature chart"></svg>
-          <div id="outlook-tooltip" class="chart-tooltip"></div>
-        </div>
+          <div class="chart-legend chart-legend-below" id="outlook-chart-legend"></div>
 
-        <div class="chart-legend chart-legend-bottom" id="outlook-chart-legend-bottom"></div>
+          <p class="chart-source-footer" id="detail-subtitle"></p>
         </div>
       </div>
 
@@ -184,16 +184,16 @@
           </div>
         </div>
 
-        <div class="chart-legend" id="replay-legend"></div>
+        <div class="chart-wrap">
+          <svg id="replay-chart" class="chart-svg" viewBox="0 0 960 284" role="img" aria-label="Predictions versus actual road status replay chart"></svg>
+          <div id="replay-tooltip" class="chart-tooltip"></div>
+        </div>
 
         <div id="replay-readout" class="chart-readout" aria-live="polite">
           <span>Tap or drag across replay chart to inspect hours</span>
         </div>
 
-        <div class="chart-wrap">
-          <svg id="replay-chart" class="chart-svg" viewBox="0 0 960 284" role="img" aria-label="Predictions versus actual road status replay chart"></svg>
-          <div id="replay-tooltip" class="chart-tooltip"></div>
-        </div>
+        <div class="chart-legend chart-legend-below" id="replay-legend"></div>
       </div>
 
       <div class="two-col">
@@ -248,6 +248,6 @@
     </div>
   </footer>
 
-  <script type="module" src="./app.js?v=f6e3748f"></script>
+  <script type="module" src="./app.js?v=44a4717d"></script>
 </body>
 </html>

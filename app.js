@@ -665,12 +665,12 @@ function renderOutlookDetail() {
   setText("detail-title", `${route} — ${c.pass_name} (${Number(c.elevation_ft).toLocaleString()} ft)`);
   setHtml(
     "detail-subtitle",
-    `Hourly chain &amp; closure chance<br><a class="subtitle-link" href="${escapeHtml(nwsUrl)}" target="_blank" rel="noopener noreferrer" title="View official NWS 7-day point forecast for ${escapeHtml(route)} ${escapeHtml(c.pass_name)}">NWS forecast<span class="status-ext-arrow" aria-hidden="true">↗</span></a> issued ${escapeHtml(formatPstShort(c.forecast_issued_at_utc))}`
+    `Based on <a class="subtitle-link" href="${escapeHtml(nwsUrl)}" target="_blank" rel="noopener noreferrer" title="View official NWS 7-day point forecast for ${escapeHtml(route)} ${escapeHtml(c.pass_name)}">NWS forecast<span class="status-ext-arrow" aria-hidden="true">↗</span></a> issued ${escapeHtml(formatPstShort(c.forecast_issued_at_utc))}`
   );
   syncZoomButtons();
   syncSr88SegmentPickers();
 
-  // Legend (predictions + past-24h actual status ribbon, CSS-variable-driven for dark mode)
+  // Unified legend below chart (predictions, weather, actual status ribbon, and day/night bands)
   const isSr88 = route === "SR-88";
   const seg = state.sr88Segment;
   setHtml(
@@ -699,13 +699,10 @@ function renderOutlookDetail() {
           : `<span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-closure)"></span>Closed</span>`
       }
     </span>
-  `
-  );
-  setHtml(
-    "outlook-chart-legend-bottom",
-    `
-    <span class="legend-item"><span class="legend-swatch band" style="background:var(--chart-day-swatch)"></span>Day (6a–6p)</span>
-    <span class="legend-item"><span class="legend-swatch band" style="background:var(--chart-night-swatch)"></span>Night</span>
+    <span class="legend-group">
+      <span class="legend-item"><span class="legend-swatch band" style="background:var(--chart-day-swatch)"></span>Day (6a–6p)</span>
+      <span class="legend-item"><span class="legend-swatch band" style="background:var(--chart-night-swatch)"></span>Night</span>
+    </span>
   `
   );
 
@@ -1237,15 +1234,15 @@ function renderOutlookChart(route, corridor) {
         : ""
     }
 
-    <!-- Synchronized crosshair, moving top time tag & highlight dots across both tiers -->
+    <!-- Synchronized crosshair, moving bottom time tag & highlight dots across both tiers -->
     <line id="outlook-crosshair" x1="0" y1="${probTop}" x2="0" y2="${wxBot}" stroke="var(--ink-primary)" stroke-opacity="0.85" stroke-width="1.5" visibility="hidden"/>
     <circle id="outlook-dot-r2" r="4.5" fill="var(--accent-r2)" stroke="var(--chart-dot-stroke)" stroke-width="1.5" visibility="hidden"/>
     <circle id="outlook-dot-wx" r="4.5" fill="${dotWxFill}" stroke="var(--chart-dot-stroke)" stroke-width="1.5" visibility="hidden"/>
     <circle id="outlook-dot-temp" r="4.0" fill="var(--accent-temp)" stroke="var(--chart-dot-stroke)" stroke-width="1.5" visibility="hidden"/>
     <g id="outlook-tag" visibility="hidden" style="pointer-events:none;">
-      <rect id="outlook-tag-rect" x="0" y="${isMobile ? 2 : 3}" width="${isMobile ? 64 : 74}" height="${probTop - (isMobile ? 6 : 8)}" rx="2" fill="var(--control-active-bg)"/>
+      <rect id="outlook-tag-rect" x="0" y="${wxBot + (isMobile ? 4 : 5)}" width="${isMobile ? 64 : 74}" height="${isMobile ? 18 : 20}" rx="2" fill="var(--control-active-bg)"/>
       <polygon id="outlook-tag-tri" points="0,0 0,0 0,0" fill="var(--control-active-bg)"/>
-      <text id="outlook-tag-text" x="0" y="${isMobile ? 14.5 : 16.5}" text-anchor="middle" fill="var(--control-active-ink)" font-size="${isMobile ? 9.5 : 10.5}" font-weight="700" font-family="JetBrains Mono, monospace"></text>
+      <text id="outlook-tag-text" x="0" y="${wxBot + (isMobile ? 16.5 : 18.5)}" text-anchor="middle" fill="var(--control-active-ink)" font-size="${isMobile ? 9.5 : 10.5}" font-weight="700" font-family="JetBrains Mono, monospace"></text>
     </g>
     <rect id="outlook-hit" x="${pad.left}" y="${probTop}" width="${plotW}" height="${wxBot - probTop + 8}" fill="transparent" style="cursor:crosshair;"/>
   `;
@@ -1275,7 +1272,7 @@ function renderOutlookChart(route, corridor) {
   const tagTri = document.getElementById("outlook-tag-tri");
   const tagText = document.getElementById("outlook-tag-text");
   const tagW = isMobile ? 64 : 74;
-  const tagBottomY = (isMobile ? 2 : 3) + (probTop - (isMobile ? 6 : 8));
+  const tagTopY = wxBot + (isMobile ? 4 : 5);
   const dotTemp = document.getElementById("outlook-dot-temp");
   const dotR2 = document.getElementById("outlook-dot-r2");
   const dotWx = document.getElementById("outlook-dot-wx");
@@ -1308,7 +1305,7 @@ function renderOutlookChart(route, corridor) {
       tagRect.setAttribute("x", pillX.toFixed(1));
       tagTri.setAttribute(
         "points",
-        `${(triCx - 4).toFixed(1)},${tagBottomY} ${(triCx + 4).toFixed(1)},${tagBottomY} ${triCx.toFixed(1)},${probTop}`
+        `${(triCx - 4).toFixed(1)},${tagTopY} ${(triCx + 4).toFixed(1)},${tagTopY} ${triCx.toFixed(1)},${wxBot}`
       );
       tagText.setAttribute("x", (pillX + tagW / 2).toFixed(1));
       tagText.textContent = formatPstCompact(h.t);
@@ -1389,7 +1386,7 @@ function renderOutlookChart(route, corridor) {
       const px = (cx / W) * rect.width;
       const placeLeft = px > rect.width * 0.65;
       tooltip.style.left = `${placeLeft ? px - 215 : px + 14}px`;
-      tooltip.style.top = `${Math.max(32, Math.round((pad.top / H) * rect.height) + 6)}px`;
+      tooltip.style.top = `14px`;
       tooltip.classList.add("visible");
     }
   };
@@ -2012,9 +2009,9 @@ function renderReplayChart(route, vc) {
     }
     <line id="replay-crosshair" x1="0" y1="${pad.top}" x2="0" y2="${pad.top + plotH}" stroke="var(--ink-primary)" stroke-opacity="0.85" stroke-width="1.5" visibility="hidden"/>
     <g id="replay-tag" visibility="hidden" style="pointer-events:none;">
-      <rect id="replay-tag-rect" x="0" y="${isMobile ? 2 : 3}" width="${isMobile ? 64 : 74}" height="${pad.top - (isMobile ? 6 : 8)}" rx="2" fill="var(--control-active-bg)"/>
+      <rect id="replay-tag-rect" x="0" y="${pad.top + plotH + (isMobile ? 4 : 5)}" width="${isMobile ? 64 : 74}" height="${isMobile ? 18 : 20}" rx="2" fill="var(--control-active-bg)"/>
       <polygon id="replay-tag-tri" points="0,0 0,0 0,0" fill="var(--control-active-bg)"/>
-      <text id="replay-tag-text" x="0" y="${isMobile ? 14.5 : 16.5}" text-anchor="middle" fill="var(--control-active-ink)" font-size="${isMobile ? 9.5 : 10.5}" font-weight="700" font-family="JetBrains Mono, monospace"></text>
+      <text id="replay-tag-text" x="0" y="${pad.top + plotH + (isMobile ? 16.5 : 18.5)}" text-anchor="middle" fill="var(--control-active-ink)" font-size="${isMobile ? 9.5 : 10.5}" font-weight="700" font-family="JetBrains Mono, monospace"></text>
     </g>
     <rect id="replay-hit" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor:crosshair;"/>
   `;
@@ -2029,7 +2026,8 @@ function renderReplayChart(route, vc) {
   const tagTri = document.getElementById("replay-tag-tri");
   const tagText = document.getElementById("replay-tag-text");
   const tagW = isMobile ? 64 : 74;
-  const tagBottomY = (isMobile ? 2 : 3) + (pad.top - (isMobile ? 6 : 8));
+  const plotBot = pad.top + plotH;
+  const tagTopY = plotBot + (isMobile ? 4 : 5);
 
   const inspectClientX = (clientX, showHoverTooltip) => {
     const rect = svg.getBoundingClientRect();
@@ -2065,7 +2063,7 @@ function renderReplayChart(route, vc) {
       tagRect.setAttribute("x", pillX.toFixed(1));
       tagTri.setAttribute(
         "points",
-        `${(triCx - 4).toFixed(1)},${tagBottomY} ${(triCx + 4).toFixed(1)},${tagBottomY} ${triCx.toFixed(1)},${pad.top}`
+        `${(triCx - 4).toFixed(1)},${tagTopY} ${(triCx + 4).toFixed(1)},${tagTopY} ${triCx.toFixed(1)},${plotBot}`
       );
       tagText.setAttribute("x", (pillX + tagW / 2).toFixed(1));
       tagText.textContent = formatPstCompact(best.t);
@@ -2085,7 +2083,7 @@ function renderReplayChart(route, vc) {
       `;
       const px = (cx / W) * rect.width;
       tooltip.style.left = `${px > rect.width * 0.65 ? px - 210 : px + 14}px`;
-      tooltip.style.top = `${Math.max(32, Math.round((pad.top / H) * rect.height) + 6)}px`;
+      tooltip.style.top = `14px`;
       tooltip.classList.add("visible");
     }
   };
