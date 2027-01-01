@@ -137,7 +137,7 @@ function formatPstMarkerTime(iso) {
     .replace(":00", "")
     .replace(" AM", "am")
     .replace(" PM", "pm");
-  return `at ${formatted}`;
+  return `Last update at ${formatted}`;
 }
 
 function formatPstAxis(iso, includeHour = false) {
@@ -896,7 +896,7 @@ function renderOutlookChart(route, corridor) {
     ${
       xDay3 < pad.left + plotW
         ? `<rect x="${Math.max(pad.left, xDay3).toFixed(1)}" y="${probTop}" width="${Math.max(0, pad.left + plotW - Math.max(pad.left, xDay3)).toFixed(1)}" height="${wxBot - probTop}" fill="var(--chart-nwp-tint)"/>
-           <text x="${Math.min(pad.left + plotW - 4, Math.max(pad.left + 8, xDay3 + 4)).toFixed(1)}" y="15" fill="var(--ink-muted)" font-size="${isMobile ? 9.5 : 10.5}" font-family="JetBrains Mono, monospace">${isMobile ? "Day 4–7 (wider)" : "Day 4–7 (wider NWP uncertainty)"}</text>`
+           <text x="${(isMobile ? pad.left + plotW - 4 : Math.min(pad.left + plotW - 4, Math.max(pad.left + 8, xDay3 + 4))).toFixed(1)}" y="15" text-anchor="${isMobile ? "end" : "start"}" fill="var(--ink-muted)" font-size="${isMobile ? 9.5 : 10.5}" font-family="JetBrains Mono, monospace">${isMobile ? "Day 4–7 (wider)" : "Day 4–7 (wider NWP uncertainty)"}</text>`
         : ""
     }
 
@@ -992,7 +992,7 @@ function renderOutlookChart(route, corridor) {
     ${
       nowMs >= tMin && nowMs <= tMax
         ? (() => {
-            const nearRight = xNow > pad.left + plotW - 68;
+            const nearRight = xNow > pad.left + plotW - (isMobile ? 135 : 155);
             const tx = nearRight ? xNow - 5 : xNow + 5;
             const anchor = nearRight ? "end" : "start";
             return `<line x1="${xNow.toFixed(1)}" y1="${probTop - 5}" x2="${xNow.toFixed(1)}" y2="${(wxBot + 4).toFixed(1)}" stroke="var(--ink-primary)" stroke-width="1.5" stroke-dasharray="4 3"/>
