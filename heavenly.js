@@ -443,7 +443,91 @@ function hvObsChipHtml(obs) {
   return `<span class="hv-status-stack">${chip}${openTime}</span>`;
 }
 
-function hvFormatReadoutHtml(h) {
+const HV_PT_DATE_FMT = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/Los_Angeles",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+function hvGetPtDate(isoUtc) {
+  const dt = new Date(isoUtc);
+  if (Number.isNaN(dt.getTime())) return "";
+  return HV_PT_DATE_FMT.format(dt);
+}
+
+function hvActualStatusMeta(state) {
+  switch (state) {
+    case "open":
+      return { key: "OPEN", label: "OPEN", solid: "var(--accent-clear)", wash: null };
+    case "scheduled":
+      return { key: "DELAY", label: "SCHEDULED", solid: "var(--accent-r2)", wash: "var(--chart-wash-r2)" };
+    case "weather_delay":
+      return { key: "DELAY", label: "DELAYED", solid: "var(--accent-r2)", wash: "var(--chart-wash-r2)" };
+    case "wind_hold":
+      return { key: "HOLD", label: "WIND HOLD", solid: "var(--accent-closure)", wash: "var(--chart-wash-closed)" };
+    case "hold_unspecified":
+      return { key: "HOLD", label: "ON HOLD", solid: "var(--accent-closure)", wash: "var(--chart-wash-closed)" };
+    case "closed_for_day":
+      return { key: "HOLD", label: "CLOSED", solid: "var(--accent-closure)", wash: "var(--chart-wash-closed)" };
+    case "closed_mechanical":
+      return { key: "HOLD", label: "MAINT / CLOSED", solid: "var(--accent-closure)", wash: "var(--chart-wash-closed)" };
+    default:
+      return null;
+  }
+}
+
+function hvParseHhmmHour(hhmm) {
+  if (!hhmm || typeof hhmm !== "string") return null;
+  const parts = hhmm.split(":");
+  const hr = Number(parts[0]);
+  return Number.isFinite(hr) ? hr : null;
+}
+
+function hvResolveActualState(h, lift, payload, nowMs) {
+  if (h && h.actual_state) return h.actual_state;
+  if (!h || !payload) return null;
+  const hMs = new Date(h.t).getTime();
+  if (Number.isNaN(hMs) || hMs > nowMs) return null;
+  const hrPt = hvGetPtHour(h.t);
+  if (hrPt < 8 || hrPt >= 16) return null;
+
+  const dLocal = hvGetPtDate(h.t);
+  if (!dLocal) return null;
+
+  const cs = payload.current_status?.lifts?.[lift];
+  const csDate = cs ? String(cs.service_date_local || cs.date_local || "") : "";
+  const csState = cs && csDate === dLocal ? cs.state : null;
+  const csHr = cs && csDate === dLocal ? hvParseHhmmHour(cs.local_time_hhmm) : null;
+
+  const obsRow = (payload.recent_observed || []).find((r) => r && r.date_local === dLocal);
+  const obs = obsRow ? obsRow[lift] : null;
+  const firstOpenHr = obs ? hvParseHhmmHour(obs.first_open_local) : null;
+  const lastEvHr = obs ? hvParseHhmmHour(obs.last_event_local) : null;
+
+  if (csState && hvActualStatusMeta(csState) && csHr != null) {
+    if (hrPt === csHr) return csState;
+    if (firstOpenHr != null && hrPt >= firstOpenHr && hrPt < csHr) return "open";
+    if (lastEvHr != null && obs?.state && hvActualStatusMeta(obs.state) && hrPt === lastEvHr) return obs.state;
+    if (hrPt < csHr && csHr - hrPt <= 1 && (lastEvHr == null || hrPt > lastEvHr)) return csState;
+  }
+
+  if (obs && obs.state && hvActualStatusMeta(obs.state)) {
+    if (lastEvHr != null && hrPt === lastEvHr) return obs.state;
+    if (
+      (obs.state === "closed_for_day" || obs.state === "wind_hold" || obs.state === "hold_unspecified" || obs.state === "closed_mechanical") &&
+      !obs.first_open_local
+    ) {
+      return obs.state;
+    }
+    if (obs.state === "open" && firstOpenHr != null && hrPt >= firstOpenHr) {
+      return "open";
+    }
+  }
+  return null;
+}
+
+function hvFormatReadoutHtml(h, actualState = null) {
   if (!h) {
     return `
       <div class="readout-row"><span class="readout-item">Tap or drag chart to inspect hours</span></div>
@@ -451,27 +535,33 @@ function hvFormatReadoutHtml(h) {
     `;
   }
   const hrPt = hvGetPtHour(h.t);
-  const opsTag = hrPt >= 8 && hrPt < 16 ? "Ski hrs" : "After hrs";
+  const actualMeta = hvActualStatusMeta(actualState);
+  const rightTag = actualMeta
+    ? `<span class="readout-item" style="color:${actualMeta.solid}; font-weight:700;">${hvEsc(actualMeta.label)}</span>`
+    : hrPt >= 8 && hrPt < 16
+      ? ""
+      : `<span class="readout-item readout-muted">After hrs</span>`;
   const sust = h.ws10 != null ? `${Math.round(Number(h.ws10))}` : "—";
   const gust = h.gust10 != null ? `${Math.round(Number(h.gust10))}` : "—";
   const dir = h.dir ? ` ${hvEsc(h.dir)}` : "";
-  const snIn = h.sn_in != null && Number(h.sn_in) > 0.02 ? `${Number(h.sn_in).toFixed(1)}" · ` : "";
+  const snIn = h.sn_in != null && Number(h.sn_in) > 0.02 ? `${Number(h.sn_in).toFixed(1)}"` : null;
   const tempF = h.tf != null ? `${Math.round(Number(h.tf))}°F` : "—";
+  const wxPart = [snIn, tempF, `${sust}/${gust} mph${dir}`].filter(Boolean).join(" · ");
+
+  const timeCompact = hvFmtPtCompact(h.t).replace(",", "").replace(" AM", "a").replace(" PM", "p");
 
   return `
     <div class="readout-row">
       <span class="readout-group">
-        <span class="readout-item"><span class="readout-time-badge">${hvEsc(hvFmtPtCompact(h.t))} PT</span></span>
-        <span class="readout-item readout-muted">${opsTag}</span>
-      </span>
-      <span class="readout-item">${snIn}${tempF} · ${sust}/${gust} mph${dir}</span>
-    </div>
-    <div class="readout-row">
-      <span class="readout-group">
-        <span class="readout-item">Any <strong style="color:var(--accent-r2)">${hvFmtPct(h.p_any)}</strong></span>
-        <span class="readout-item">Wind <strong style="color:var(--accent-closure)">${hvFmtPct(h.p_wind)}</strong></span>
+        <span class="readout-item"><span class="readout-time-badge">${hvEsc(timeCompact)} PT</span></span>
+        <span class="readout-item">Any <strong style="color:var(--accent-r2)">${hvFmtPctInt(h.p_any)}</strong></span>
+        <span class="readout-item">Wind <strong style="color:var(--accent-closure)">${hvFmtPctInt(h.p_wind)}</strong></span>
       </span>
       <span class="readout-item readout-muted">${h.src === "hrrr_3km" ? "HRRR 3km" : "GFS"}</span>
+    </div>
+    <div class="readout-row">
+      <span class="readout-item">${wxPart}</span>
+      ${rightTag}
     </div>
   `;
 }
@@ -481,19 +571,32 @@ function hvRenderChart() {
   const tooltip = document.getElementById("hv-tooltip");
   if (!svg) return;
   const p = hvState.payload;
-  const info = p.lifts[hvState.selectedLift];
+  const lift = hvState.selectedLift;
+  const info = p.lifts[lift];
   if (!info) return;
 
   hvSetText("hv-chart-title", `${info.name} — Hourly Hold Risk & Wind`);
   hvSetHtml(
     "hv-chart-legend",
     `
-    <span class="legend-item"><span class="legend-swatch" style="background:var(--accent-r2)"></span>P(any hold)</span>
-    <span class="legend-item"><span class="legend-swatch" style="background:var(--accent-closure)"></span>P(wind hold)</span>
-    <span class="legend-item" style="margin-left:2px; padding-left:8px; border-left:1px solid var(--border-hairline);"><span class="legend-swatch" style="background:var(--ink-primary)"></span>Gust (10m)</span>
-    <span class="legend-item"><span class="legend-swatch" style="background:none;border-top:2px dashed var(--ink-muted);height:0;"></span>Sustained (10m)</span>
-    <span class="legend-item"><span class="legend-swatch band" style="background:var(--chart-night-swatch)"></span>After hrs</span>
+    <span class="legend-group legend-group-start">
+      <span class="legend-group-label">Chance:</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--accent-r2)"></span>Any hold</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--accent-closure)"></span>Wind hold</span>
+    </span>
+    <span class="legend-item"><span class="legend-swatch" style="background:var(--ink-primary)"></span>Gust</span>
+    <span class="legend-item"><span class="legend-swatch" style="background:none;border-top:2px dashed var(--ink-muted);height:0;"></span>Sust</span>
+    <span class="legend-group">
+      <span class="legend-group-label">Actual:</span>
+      <span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-clear)"></span>Open</span>
+      <span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-r2)"></span>Delay/Sched</span>
+      <span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-closure)"></span>Hold/Closed</span>
+    </span>
     `
+  );
+  hvSetHtml(
+    "hv-chart-legend-bottom",
+    `<span class="legend-item"><span class="legend-swatch band" style="background:var(--chart-night-swatch)"></span>After hrs (4p–8a)</span>`
   );
 
   const allHours = info.hourly || [];
@@ -514,7 +617,7 @@ function hvRenderChart() {
     : { top: 28, right: 20, bottom: 54, left: 46 };
   const windH = isMobile ? 98 : 120;
   const probH = windH;
-  const tierGap = isMobile ? 18 : 22;
+  const tierGap = isMobile ? 24 : 26;
   const H = pad.top + probH + tierGap + windH + pad.bottom;
   const plotW = W - pad.left - pad.right;
   const probTop = pad.top;
@@ -642,6 +745,51 @@ function hvRenderChart() {
   const windTicks = [];
   for (let w = 0; w <= maxWind; w += 20) windTicks.push(w);
   const dayLabelY = windBot + (showMicroTimeTicks ? (isMobile ? 33 : 37) : 25);
+  const pastLabel = zoom48 ? "Past 12h" : nowMs - tMin > 16 * 3600_000 ? "Past 24h" : "Past 12h";
+
+  // Actual observed lift status per hour + contiguous segments (mirrors Sierra Pass chart)
+  const actualStates = activeHours.map((h) => hvResolveActualState(h, lift, p, nowMs));
+  const actualSegs = [];
+  activeHours.forEach((h, i) => {
+    const st = actualStates[i];
+    const meta = hvActualStatusMeta(st);
+    if (!meta) return;
+    const x1 = xOf(times[i]);
+    const rawX2 = Math.min(pad.left + plotW, x1 + hrW);
+    const x2 = xNow > pad.left ? Math.min(rawX2, Math.max(x1 + 2, xNow)) : rawX2;
+    const prev = actualSegs[actualSegs.length - 1];
+    if (prev && prev.key === meta.key && Math.abs(x1 - prev.x2) <= hrW * 0.6) {
+      prev.x2 = x2;
+    } else {
+      actualSegs.push({ key: meta.key, meta, x1, x2 });
+    }
+  });
+
+  const washLayer = actualSegs
+    .map((s) => {
+      if (!s.meta.wash) return "";
+      return `<rect x="${s.x1.toFixed(1)}" y="${probTop}" width="${Math.max(2, s.x2 - s.x1).toFixed(1)}" height="${probH}" fill="${s.meta.wash}"/>`;
+    })
+    .join("");
+
+  const ribbonH = isMobile ? 8 : 9;
+  const ribbonY = probBot - ribbonH / 2;
+  const pastSkiTrackLayer = dayRects
+    .map(([x1, x2]) => {
+      const rx1 = Math.max(pad.left, x1);
+      const rx2 = Math.min(xNow, x2);
+      if (rx2 - rx1 <= 2) return "";
+      return `<rect x="${rx1.toFixed(1)}" y="${ribbonY}" width="${(rx2 - rx1).toFixed(1)}" height="${ribbonH}" fill="var(--chart-ribbon-track)" fill-opacity="0.45" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="3 3" rx="3"/>`;
+    })
+    .join("");
+  const ribbonLayer =
+    pastSkiTrackLayer +
+    actualSegs
+      .map(
+        (s) =>
+          `<rect x="${s.x1.toFixed(1)}" y="${ribbonY}" width="${Math.max(3, s.x2 - s.x1).toFixed(1)}" height="${ribbonH}" fill="${s.meta.solid}" rx="2"/>`
+      )
+      .join("");
 
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.innerHTML = `
@@ -654,7 +802,7 @@ function hvRenderChart() {
       </linearGradient>
     </defs>
 
-    <!-- Past 12h backdrop -->
+    <!-- Past backdrop -->
     ${
       xNow > pad.left + 4
         ? `<rect x="${pad.left}" y="${probTop}" width="${(xNow - pad.left).toFixed(1)}" height="${windBot - probTop}" fill="var(--chart-past-tint)"/>`
@@ -662,7 +810,7 @@ function hvRenderChart() {
     }
     ${
       xNow - pad.left >= 44
-        ? `<text x="${((pad.left + xNow) / 2).toFixed(1)}" y="15" text-anchor="middle" fill="var(--ink-muted)" font-size="${isMobile ? 9.5 : 10.5}" font-weight="600" font-family="JetBrains Mono, monospace">Past 12h</text>`
+        ? `<text x="${((pad.left + xNow) / 2).toFixed(1)}" y="15" text-anchor="middle" fill="var(--ink-muted)" font-size="${isMobile ? 9.5 : 10.5}" font-weight="600" font-family="JetBrains Mono, monospace">${pastLabel}</text>`
         : ""
     }
 
@@ -676,6 +824,9 @@ function hvRenderChart() {
 
     <!-- After-hours overnight shading -->
     ${nightLayer}
+
+    <!-- Soft vertical wash for actual observed lift holds / delays -->
+    ${washLayer}
 
     <!-- Top tier gridlines: Hold probability -->
     ${probTicks
@@ -749,6 +900,9 @@ function hvRenderChart() {
       <path d="${sustPath}" fill="none" stroke="var(--ink-muted)" stroke-width="1.7" stroke-dasharray="4 3" stroke-linejoin="round"/>
     </g>
 
+    <!-- Actual observed lift status ribbon along 0% baseline -->
+    ${ribbonLayer}
+
     <!-- NOW marker -->
     ${
       nowMs >= tMin && nowMs <= tMax
@@ -787,7 +941,7 @@ function hvRenderChart() {
     }
   }
   const hvReadoutEl = document.getElementById("hv-readout");
-  hvSetHtml("hv-readout", hvFormatReadoutHtml(activeHours[defaultIdx]));
+  hvSetHtml("hv-readout", hvFormatReadoutHtml(activeHours[defaultIdx], actualStates[defaultIdx]));
   if (hvReadoutEl) hvReadoutEl.classList.remove("is-active");
 
   const hit = document.getElementById("hv-hit");
@@ -830,6 +984,7 @@ function hvRenderChart() {
       }
     }
     const h = activeHours[bestIdx];
+    const actualSt = actualStates[bestIdx];
     const cx = xOf(times[bestIdx]);
     crosshair.setAttribute("x1", cx.toFixed(1));
     crosshair.setAttribute("x2", cx.toFixed(1));
@@ -852,12 +1007,12 @@ function hvRenderChart() {
     setDot(dotWind, cx, h.p_wind, yProb);
     setDot(dotGust, cx, h.gust10, yWind);
     setDot(dotSust, cx, h.ws10, yWind);
-    hvSetHtml("hv-readout", hvFormatReadoutHtml(h));
+    hvSetHtml("hv-readout", hvFormatReadoutHtml(h, actualSt));
     if (hvReadoutEl) hvReadoutEl.classList.add("is-active");
 
     if (showHoverTooltip && tooltip) {
       const hrPt = hvGetPtHour(h.t);
-      const opsLabel = hrPt >= 8 && hrPt < 16 ? "Ski hrs" : "After hrs";
+      const opsSuffix = hrPt >= 8 && hrPt < 16 ? "" : " (After hrs)";
       const srcLabel = h.src === "hrrr_3km" ? "HRRR 3km" : "GFS";
       const sustStr = h.ws10 != null ? `${Number(h.ws10).toFixed(1)}` : "—";
       const gustStr = h.gust10 != null ? `${Number(h.gust10).toFixed(1)}` : "—";
@@ -865,11 +1020,16 @@ function hvRenderChart() {
       const xwStr = h.xw80 != null ? `${Number(h.xw80).toFixed(1)}` : "—";
       const snStr = h.sn_in != null ? `${Number(h.sn_in).toFixed(2)}"` : "—";
       const tfStr = h.tf != null ? `${Math.round(Number(h.tf))}°F` : "—";
+      const actualMeta = hvActualStatusMeta(actualSt);
+      const actualRow = actualMeta
+        ? `<div class="tooltip-row"><span>Actual Status</span><strong style="color:${actualMeta.solid}">${hvEsc(actualMeta.label)}</strong></div>`
+        : "";
 
       tooltip.innerHTML = `
-        <div class="tooltip-time">${hvEsc(hvFmtPtShort(h.t))} · ${srcLabel} (${opsLabel})</div>
-        <div class="tooltip-row"><span>P(any hold)</span><strong>${hvFmtPct(h.p_any)}</strong></div>
-        <div class="tooltip-row"><span>P(wind hold)</span><strong>${hvFmtPct(h.p_wind)}</strong></div>
+        <div class="tooltip-time">${hvEsc(hvFmtPtShort(h.t))} · ${srcLabel}${opsSuffix}</div>
+        ${actualRow}
+        <div class="tooltip-row"><span>Any Hold Chance</span><strong>${hvFmtPct(h.p_any)}</strong></div>
+        <div class="tooltip-row"><span>Wind Hold Chance</span><strong>${hvFmtPct(h.p_wind)}</strong></div>
         <div class="tooltip-row"><span>Sust / Gust (10m)</span><strong>${sustStr} / ${gustStr} mph ${hvEsc(h.dir || "")}</strong></div>
         <div class="tooltip-row"><span>80m / Xwind</span><strong>${w80Str} / ${xwStr} mph</strong></div>
         <div class="tooltip-row"><span>Snow / Temp</span><strong>${snStr} · ${tfStr}</strong></div>

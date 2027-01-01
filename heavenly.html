@@ -232,6 +232,10 @@
     <div id="hv-error" class="error-state" hidden></div>
 
     <section id="hv-content" hidden>
+      <p class="outlook-tagline">
+        <span class="tagline-full">Hourly lift-hold chance with 10m sustained &amp; gust wind speed.</span>
+        <span class="tagline-short">Hourly lift-hold chance &amp; 10m winds.</span>
+      </p>
 
       <div id="hv-live-banner" class="hv-live-banner" hidden></div>
 
@@ -245,7 +249,7 @@
           <div class="panel-header">
             <div>
               <h2 class="panel-title" id="hv-chart-title">Heavenly Gondola — Hourly Hold Risk &amp; Wind</h2>
-              <p class="panel-subtitle" id="hv-chart-subtitle">Hourly lift-hold probability with 10m sustained &amp; gust wind speed. First 48h use HRRR 3 km; days 3–7 extend with GFS.</p>
+              <p class="panel-subtitle" id="hv-chart-subtitle">First 48h use HRRR 3 km; days 3–7 extend with GFS.</p>
             </div>
             <div class="panel-actions">
               <div class="segmented" id="hv-zoom-picker" aria-label="Chart time range">
@@ -259,9 +263,10 @@
             <span>Tap or drag across chart to inspect hours</span>
           </div>
           <div class="chart-wrap">
-            <svg id="hv-chart" class="chart-svg" viewBox="0 0 960 344" role="img" aria-label="Hourly Heavenly lift hold probability and wind speed chart"></svg>
+            <svg id="hv-chart" class="chart-svg" viewBox="0 0 960 348" role="img" aria-label="Hourly Heavenly lift hold probability and wind speed chart"></svg>
             <div id="hv-tooltip" class="chart-tooltip"></div>
           </div>
+          <div class="chart-legend chart-legend-bottom" id="hv-chart-legend-bottom"></div>
         </div>
       </div>
 
@@ -335,6 +340,6 @@
     </section>
   </main>
 
-  <script src="./heavenly.js?v=12760afa"></script>
+  <script src="./heavenly.js?v=7fc05bf0"></script>
 </body>
 </html>
