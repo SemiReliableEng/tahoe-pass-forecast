@@ -570,16 +570,15 @@ function renderMobileHeroCard() {
         ${escapeHtml(bm.label)}<span class="status-ext-arrow" aria-hidden="true">↗</span>
       </a>
     </div>
-    <div class="card-metrics" style="margin-top:9px;">
-      <div class="metric-mini">
-        <span class="metric-mini-label">24h Chain</span>
-        <span class="metric-mini-value ${peakR2 >= 0.5 ? "high-r2" : ""}">${fmtPct(peakR2)}</span>
+    <div class="card-metrics card-metrics-split" style="margin-top:9px;">
+      <div class="metric-group">
+        <span class="metric-mini-label">Peak Chance (24h)</span>
+        <div class="metric-pair">
+          <span class="metric-pair-item">Chain <strong class="metric-mini-value ${peakR2 >= 0.5 ? "high-r2" : ""}">${fmtPct(peakR2)}</strong></span>
+          <span class="metric-pair-item">Closure <strong class="metric-mini-value ${peakWx >= 0.25 ? "high-cls" : ""}">${fmtPct(peakWx)}</strong></span>
+        </div>
       </div>
-      <div class="metric-mini">
-        <span class="metric-mini-label">24h Closure</span>
-        <span class="metric-mini-value ${peakWx >= 0.25 ? "high-cls" : ""}">${fmtPct(peakWx)}</span>
-      </div>
-      <div class="metric-mini">
+      <div class="metric-mini metric-snow">
         <span class="metric-mini-label">7-Day Snow</span>
         <span class="metric-mini-value">${totalSnowIn.toFixed(0)}"</span>
       </div>
@@ -617,10 +616,18 @@ function renderCorridorTabs() {
               ${escapeHtml(bm.label)}<span class="status-ext-arrow" aria-hidden="true">↗</span>
             </a>
           </div>
-          <div class="tab-metrics">
-            <span>Chain <strong class="${peakR2 >= 0.5 ? "high-r2" : ""}">${fmtPct(peakR2)}</strong></span>
-            <span>Closure <strong class="${peakWx >= 0.25 ? "high-cls" : ""}">${fmtPct(peakWx)}</strong></span>
-            <span>7d <strong>${totalSnowIn.toFixed(0)}"</strong></span>
+          <div class="tab-metrics tab-metrics-split">
+            <div class="tab-metric-group">
+              <span class="tab-metric-label">Peak Chance (24h)</span>
+              <div class="tab-metric-values">
+                <span>Chain <strong class="${peakR2 >= 0.5 ? "high-r2" : ""}">${fmtPct(peakR2)}</strong></span>
+                <span>Closure <strong class="${peakWx >= 0.25 ? "high-cls" : ""}">${fmtPct(peakWx)}</strong></span>
+              </div>
+            </div>
+            <div class="tab-metric-group tab-metric-snow">
+              <span class="tab-metric-label">7-Day Snow</span>
+              <div class="tab-metric-values"><strong>${totalSnowIn.toFixed(0)}"</strong></div>
+            </div>
           </div>
         </div>
       </div>

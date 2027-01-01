@@ -653,6 +653,53 @@ main.container {
   color: var(--accent-closure);
 }
 
+.tab-metrics.tab-metrics-split {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  margin-top: 2px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-hairline);
+  white-space: normal;
+  overflow: visible;
+}
+
+.tab-metric-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.tab-metric-label {
+  font-family: var(--font-sans);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.tab-metric-values {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.74rem;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.tab-metric-group.tab-metric-snow {
+  flex: 0 0 auto;
+  padding-left: 10px;
+  border-left: 1px solid var(--border-hairline);
+}
+
 .panel.panel-attached {
   position: relative;
   z-index: 1;
@@ -801,6 +848,43 @@ a.status-badge:focus-visible {
 
 .metric-mini-value.high-cls {
   color: var(--accent-closure);
+}
+
+.card-metrics.card-metrics-split {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.metric-group {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.metric-pair {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.metric-pair-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.metric-mini.metric-snow {
+  flex-shrink: 0;
+  padding-left: 12px;
+  border-left: 1px solid var(--border-hairline);
+  gap: 3px;
 }
 
 .alert-strip {
