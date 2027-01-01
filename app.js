@@ -554,7 +554,7 @@ function renderMobileHeroCard() {
     ${alertsHtml || sr88Note ? `<div class="alert-strip" style="margin-top:10px;">${sr88Note}${alertsHtml}</div>` : ""}
     <div class="card-metrics" style="margin-top:10px;">
       <div class="metric-mini">
-        <span class="metric-mini-label">Next 24h R-2+</span>
+        <span class="metric-mini-label">Next 24h Chain</span>
         <span class="metric-mini-value ${peakR2 >= 0.5 ? "high-r2" : ""}">${fmtPct(peakR2)}</span>
       </div>
       <div class="metric-mini">
@@ -600,8 +600,8 @@ function renderCorridorTabs() {
             </a>
           </div>
           <div class="tab-metrics">
-            <span>R-2+ <strong class="${peakR2 >= 0.5 ? "high-r2" : ""}">${fmtPct(peakR2)}</strong></span>
-            <span>Cls <strong class="${peakWx >= 0.25 ? "high-cls" : ""}">${fmtPct(peakWx)}</strong></span>
+            <span>Chain <strong class="${peakR2 >= 0.5 ? "high-r2" : ""}">${fmtPct(peakR2)}</strong></span>
+            <span>Closure <strong class="${peakWx >= 0.25 ? "high-cls" : ""}">${fmtPct(peakWx)}</strong></span>
             <span>7d <strong>${totalSnowIn.toFixed(0)}"</strong></span>
           </div>
         </div>
@@ -652,12 +652,12 @@ function renderOutlookDetail() {
   setHtml(
     "outlook-chart-legend",
     `
-    <span class="legend-item"><span class="legend-swatch" style="background:var(--accent-r2)"></span>R-2+ Pred</span>
+    <span class="legend-item"><span class="legend-swatch" style="background:var(--accent-r2)"></span>Chain</span>
     ${
       isSr88
-        ? `<span class="legend-item" style="${seg === "spur" ? "font-weight:700;color:var(--ink-primary);" : "opacity:0.55;"}"><span class="legend-swatch" style="background:var(--accent-closure)"></span>Spur Cls</span>
-           <span class="legend-item" style="${seg === "pass" ? "font-weight:700;color:var(--ink-primary);" : "opacity:0.55;"}"><span class="legend-swatch" style="background:none;border-top:2px dashed var(--accent-pass);height:0;"></span>Pass Cls</span>`
-        : `<span class="legend-item"><span class="legend-swatch" style="background:var(--accent-closure)"></span>Wx Closure</span>`
+        ? `<span class="legend-item" style="${seg === "spur" ? "font-weight:700;color:var(--ink-primary);" : "opacity:0.55;"}"><span class="legend-swatch" style="background:var(--accent-closure)"></span>Spur Closure</span>
+           <span class="legend-item" style="${seg === "pass" ? "font-weight:700;color:var(--ink-primary);" : "opacity:0.55;"}"><span class="legend-swatch" style="background:none;border-top:2px dashed var(--accent-pass);height:0;"></span>Pass Closure</span>`
+        : `<span class="legend-item"><span class="legend-swatch" style="background:var(--accent-closure)"></span>Closure</span>`
     }
     <span class="legend-item"><span class="legend-swatch bar" style="background:var(--accent-snow-swatch); border:1px solid var(--accent-snow-stroke);"></span>6h Snow</span>
     <span class="legend-item"><span class="legend-swatch" style="background:var(--accent-temp)"></span>Temp (°F)</span>
@@ -723,7 +723,7 @@ function formatOutlookReadoutHtml(h, isSr88, snow6hIn = null, isPast = false, sr
       : `<span class="readout-item readout-muted">Fcst</span>`;
   const clsPart = isSr88
     ? `<span class="readout-item" style="${sr88Seg === "spur" ? "" : "opacity:0.55;"}">Spur <strong style="color:var(--accent-closure)">${fmtPct(h.p_spur)}</strong></span><span class="readout-item" style="${sr88Seg === "pass" ? "" : "opacity:0.55;"}">Pass <strong style="color:var(--accent-pass)">${fmtPct(h.p_pass)}</strong></span>`
-    : `<span class="readout-item">Wx Cls <strong style="color:var(--accent-closure)">${fmtPct(h.p_wx)}</strong></span>`;
+    : `<span class="readout-item">Closure <strong style="color:var(--accent-closure)">${fmtPct(h.p_wx)}</strong></span>`;
   const wxPart = [snIn, tempF, gustMph].filter(Boolean).join(isSr88 ? "·" : " · ");
   const timeLabel = isSr88 ? formatPstCompact(h.t) : `${formatPstCompact(h.t)} PST`;
 
@@ -737,7 +737,7 @@ function formatOutlookReadoutHtml(h, isSr88, snow6hIn = null, isPast = false, sr
     </div>
     <div class="readout-row">
       <span class="readout-group">
-        <span class="readout-item">R-2+ <strong style="color:var(--accent-r2)">${fmtPct(h.p_r2)}</strong></span>
+        <span class="readout-item">Chain <strong style="color:var(--accent-r2)">${fmtPct(h.p_r2)}</strong></span>
         ${clsPart}
       </span>
     </div>
@@ -1311,12 +1311,12 @@ function renderOutlookChart(route, corridor) {
       tooltip.innerHTML = `
         <div class="tooltip-time">${escapeHtml(formatPstShort(h.t))}${isPast ? " · Prior fcst" : ""}</div>
         ${actualRow}
-        <div class="tooltip-row"><span>R-2+ Chain Control</span><strong>${fmtPct1(h.p_r2)}</strong></div>
+        <div class="tooltip-row"><span>Chains Probability</span><strong>${fmtPct1(h.p_r2)}</strong></div>
         ${
           isSr88
             ? `<div class="tooltip-row" style="${sr88Seg === "spur" ? "" : "opacity:0.65;"}"><span>Carson Spur Closure</span><strong>${fmtPct1(h.p_spur)}</strong></div>
                <div class="tooltip-row" style="${sr88Seg === "pass" ? "" : "opacity:0.65;"}"><span>Carson Pass Closure</span><strong>${fmtPct1(h.p_pass)}</strong></div>`
-            : `<div class="tooltip-row"><span>Wx/Avy Closure</span><strong>${fmtPct1(h.p_wx)}</strong></div>`
+            : `<div class="tooltip-row"><span>Closure Probability</span><strong>${fmtPct1(h.p_wx)}</strong></div>`
         }
         <div class="tooltip-row"><span>6h Snow / Temp / Gust</span><strong>${sn6Str} · ${tempF} · ${gustMph}</strong></div>
       `;
@@ -1439,8 +1439,8 @@ function renderBlocksTable(route, corridor) {
       <th class="num">Snow</th>
       <th class="num">Temp</th>
       <th class="num">Peak Gust</th>
-      <th class="num">R-2+ Chains</th>
-      ${isSr88 ? `<th class="${spurThCls}">Carson Spur</th><th class="${passThCls}">Carson Pass</th>` : `<th class="num">Wx Closure</th>`}
+      <th class="num">Chains Probability</th>
+      ${isSr88 ? `<th class="${spurThCls}">Spur Closure</th><th class="${passThCls}">Pass Closure</th>` : `<th class="num">Closure Probability</th>`}
     </tr>
   `
   );
@@ -1499,7 +1499,7 @@ function renderMobileBlocksList(route, corridor) {
     }
   });
 
-  const colHint = isSr88 ? "R-2+ / Spur / Pass" : "R-2+ / Cls";
+  const colHint = isSr88 ? "Chain / Spur / Pass" : "Chain / Closure";
 
   setHtml(
     "mobile-blocks-list",
@@ -1616,14 +1616,14 @@ function renderVerificationView() {
   // Keep closure target button label aligned with active SR-88 segment
   const wxTargetBtn = document.querySelector('#replay-target-picker .seg-btn[data-target="wx"]');
   if (wxTargetBtn) {
-    wxTargetBtn.textContent = isSr88 ? (seg === "pass" ? "Pass Cls" : "Spur Cls") : "Wx/Avy Cls";
+    wxTargetBtn.textContent = isSr88 ? (seg === "pass" ? "Pass Closure" : "Spur Closure") : "Closure";
   }
 
   const overallR2 = vc.live_scorecard?.overall?.r2 || { hours: 0 };
   const lowoR2 = vc.historical_lowo_benchmark?.y_r2 || {};
   const lowoWxKey = isSr88 ? (seg === "pass" ? "y_pass_closed" : "y_spur_closed") : "y_wx_closed";
   const lowoWx = vc.historical_lowo_benchmark?.[lowoWxKey] || {};
-  const lowoWxLabel = isSr88 ? (seg === "pass" ? "Pass Cls" : "Spur Cls") : "Cls";
+  const lowoWxLabel = isSr88 ? (seg === "pass" ? "Pass Closure" : "Spur Closure") : "Closure";
 
   const snaps = Number(vc.snapshots_archived) || 0;
   const verifHours = Number(overallR2.hours) || 0;
@@ -1658,14 +1658,14 @@ function renderVerificationView() {
       <div class="kpi-note">Matched against live Caltrans CHIN</div>
     </div>
     <div class="kpi-box">
-      <div class="kpi-label">Live R-2+ Brier Score</div>
+      <div class="kpi-label">Live Chain Brier Score</div>
       <div class="kpi-value">${overallR2.brier != null ? fmtNum(overallR2.brier, 4) : "—"}</div>
       <div class="kpi-note">15-winter LOWO ref: ${lowoR2.brier != null ? fmtNum(lowoR2.brier, 4) : "—"} (lower is better)</div>
     </div>
     <div class="kpi-box">
       <div class="kpi-label">15-Winter LOWO ROC-AUC</div>
       <div class="kpi-value">${lowoR2.roc_auc != null ? fmtNum(lowoR2.roc_auc, 3) : "—"}</div>
-      <div class="kpi-note">R-2+ BSS ${lowoR2.bss != null ? `+${Number(lowoR2.bss).toFixed(2)}` : "—"} · ${lowoWxLabel} ROC ${lowoWx.roc_auc != null ? fmtNum(lowoWx.roc_auc, 3) : "—"}</div>
+      <div class="kpi-note">Chain BSS ${lowoR2.bss != null ? `+${Number(lowoR2.bss).toFixed(2)}` : "—"} · ${lowoWxLabel} ROC ${lowoWx.roc_auc != null ? fmtNum(lowoWx.roc_auc, 3) : "—"}</div>
     </div>
   `
   );
@@ -1741,10 +1741,10 @@ function renderReplayChart(route, vc) {
 
   const targetTitle =
     target === "r2"
-      ? "R-2+ Chain Control"
+      ? "Chains Probability"
       : isSr88
         ? `${segName} Closure`
-        : "Storm Closure (Wx/Avy/Spinout)";
+        : "Closure Probability";
   const lineColor =
     target === "r2"
       ? "var(--accent-r2)"
@@ -1752,7 +1752,7 @@ function renderReplayChart(route, vc) {
         ? "var(--accent-pass)"
         : "var(--accent-closure)";
   const clsSwatch = isSr88 && seg === "pass" ? "var(--accent-pass-soft)" : "var(--accent-closure-soft)";
-  const clsLegendLabel = isSr88 ? `Actual ${segName} Closure` : "Actual Storm Closure";
+  const clsLegendLabel = isSr88 ? `Actual ${segName} Closure` : "Actual Closure";
 
   setText("replay-title", `${route} ${vc.pass_name} — ${targetTitle} (${lead} lead)`);
 
@@ -1760,7 +1760,7 @@ function renderReplayChart(route, vc) {
     "replay-legend",
     `
     <span class="legend-item"><span class="legend-swatch" style="background:${lineColor}"></span>Predicted (${escapeHtml(lead)})</span>
-    <span class="legend-item"><span class="legend-swatch band" style="background:var(--accent-r2-soft)"></span>Actual R-2+</span>
+    <span class="legend-item"><span class="legend-swatch band" style="background:var(--accent-r2-soft)"></span>Actual Chain</span>
     <span class="legend-item"><span class="legend-swatch band" style="background:${clsSwatch}"></span>${clsLegendLabel}</span>
     <span class="legend-item"><span class="legend-swatch band" style="background:var(--accent-accident-soft)"></span>Accident (excluded)</span>
   `
@@ -1979,7 +1979,7 @@ function renderCalibrationChart(route, lowoR2, lowoWx, lowoWxLabel = "Closure") 
   const cal = lowoR2.calibration || [];
   setText(
     "cal-subtitle",
-    `${route} R-2+ reliability across ${lowoR2.n_winters || 15} held-out winters (${(lowoR2.n_hours || 0).toLocaleString()} hrs).`
+    `${route} Chain reliability across ${lowoR2.n_winters || 15} held-out winters (${(lowoR2.n_hours || 0).toLocaleString()} hrs).`
   );
 
   const W = 460;
@@ -2022,7 +2022,7 @@ function renderCalibrationChart(route, lowoR2, lowoWx, lowoWxLabel = "Closure") 
     "lowo-summary-strip",
     `
     <strong>${route} 15-Winter Benchmark:</strong>
-    R-2+ ROC-AUC <span class="mono">${fmtNum(lowoR2.roc_auc, 3)}</span> · PR-AUC <span class="mono">${fmtNum(lowoR2.pr_auc, 3)}</span> · BSS <span class="mono">${lowoR2.bss != null ? `+${Number(lowoR2.bss).toFixed(2)}` : "—"}</span>
+    Chain ROC-AUC <span class="mono">${fmtNum(lowoR2.roc_auc, 3)}</span> · PR-AUC <span class="mono">${fmtNum(lowoR2.pr_auc, 3)}</span> · BSS <span class="mono">${lowoR2.bss != null ? `+${Number(lowoR2.bss).toFixed(2)}` : "—"}</span>
     &nbsp;|&nbsp;
     ${escapeHtml(lowoWxLabel)} ROC-AUC <span class="mono">${fmtNum(lowoWx.roc_auc, 3)}</span> · PR-AUC <span class="mono">${fmtNum(lowoWx.pr_auc, 3)}</span>
   `

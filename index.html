@@ -7,7 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Sierra Pass Outlook — I-80, US-50 &amp; SR-88 Winter Chain Control &amp; Closure Forecasts</title>
-  <meta name="description" content="Probabilistic 7-day winter chain control (R-2+) and storm closure (weather, avalanche &amp; spinout) forecasts for Donner Pass (I-80), Echo Summit (US-50), and Carson Spur &amp; Pass (SR-88), with live going-forward verification against Caltrans road conditions.">
+  <meta name="description" content="Probabilistic 7-day winter chain control and closure forecasts for Donner Pass (I-80), Echo Summit (US-50), and Carson Spur &amp; Pass (SR-88), with live going-forward verification against Caltrans road conditions.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f1e2e'/%3E%3Cpath d='M5 24l7-13 5 8 4-6 6 11H5z' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -153,8 +153,8 @@
               <button type="button" class="seg-btn" data-segment="pass" aria-pressed="false">Carson Pass</button>
             </div>
             <div class="segmented" id="replay-target-picker">
-              <button class="seg-btn active" data-target="r2">R-2+ Chains</button>
-              <button class="seg-btn" data-target="wx">Wx/Avy Cls</button>
+              <button class="seg-btn active" data-target="r2">Chain</button>
+              <button class="seg-btn" data-target="wx">Closure</button>
             </div>
             <div class="segmented" id="replay-lead-picker">
               <button class="seg-btn active" data-lead="0-24h">0–24h</button>
@@ -190,7 +190,7 @@
                 <tr>
                   <th>Lead Window</th>
                   <th class="num">Hours</th>
-                  <th class="num">Obs R-2+</th>
+                  <th class="num">Obs Chain</th>
                   <th class="num">Mean Pred</th>
                   <th class="num">Brier</th>
                   <th class="num">ROC-AUC</th>
@@ -228,6 +228,6 @@
     </div>
   </footer>
 
-  <script type="module" src="./app.js?v=13501d21"></script>
+  <script type="module" src="./app.js?v=8572cd77"></script>
 </body>
 </html>
