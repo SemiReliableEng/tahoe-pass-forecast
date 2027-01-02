@@ -117,21 +117,21 @@
           "0-24h": {
             "r2": {
               "base_rate": 1.0,
-              "brier": 0.24372,
+              "brier": 0.2659,
               "bss": null,
-              "hours": 200,
-              "mean_pred": 0.5756,
-              "pos_hours": 200,
+              "hours": 214,
+              "mean_pred": 0.5542,
+              "pos_hours": 214,
               "roc_auc": null
             },
             "wx": {
-              "base_rate": 0.49,
-              "brier": 0.32744,
-              "bss": -0.3103,
-              "hours": 200,
-              "mean_pred": 0.1717,
+              "base_rate": 0.4579,
+              "brier": 0.30615,
+              "bss": -0.2333,
+              "hours": 214,
+              "mean_pred": 0.1632,
               "pos_hours": 98,
-              "roc_auc": 0.734
+              "roc_auc": 0.7635
             }
           },
           "120-168h": {
@@ -145,21 +145,21 @@
           "24-72h": {
             "r2": {
               "base_rate": 1.0,
-              "brier": 0.68841,
+              "brier": 0.66031,
               "bss": null,
-              "hours": 81,
-              "mean_pred": 0.1911,
-              "pos_hours": 81,
+              "hours": 130,
+              "mean_pred": 0.202,
+              "pos_hours": 130,
               "roc_auc": null
             },
             "wx": {
-              "base_rate": 0.0741,
-              "brier": 0.05933,
-              "bss": 0.135,
-              "hours": 81,
-              "mean_pred": 0.0327,
+              "base_rate": 0.0462,
+              "brier": 0.03707,
+              "bss": 0.158,
+              "hours": 130,
+              "mean_pred": 0.026,
               "pos_hours": 6,
-              "roc_auc": 0.9978
+              "roc_auc": 0.9987
             }
           },
           "72-120h": {
@@ -173,27 +173,27 @@
         },
         "calibration_r2": [
           {
-            "hours": 24,
+            "hours": 27,
             "label": "0\u201310%",
-            "mean_pred": 0.0832,
+            "mean_pred": 0.085,
             "obs_rate": 1.0
           },
           {
-            "hours": 85,
+            "hours": 135,
             "label": "10\u201330%",
-            "mean_pred": 0.1552,
+            "mean_pred": 0.1728,
             "obs_rate": 1.0
           },
           {
-            "hours": 30,
+            "hours": 39,
             "label": "30\u201350%",
-            "mean_pred": 0.405,
+            "mean_pred": 0.3936,
             "obs_rate": 1.0
           },
           {
-            "hours": 63,
+            "hours": 64,
             "label": "50\u201370%",
-            "mean_pred": 0.608,
+            "mean_pred": 0.6083,
             "obs_rate": 1.0
           },
           {
@@ -212,21 +212,21 @@
         "overall": {
           "r2": {
             "base_rate": 1.0,
-            "brier": 0.37191,
+            "brier": 0.41495,
             "bss": null,
-            "hours": 281,
-            "mean_pred": 0.4647,
-            "pos_hours": 281,
+            "hours": 344,
+            "mean_pred": 0.4211,
+            "pos_hours": 344,
             "roc_auc": null
           },
           "wx": {
-            "base_rate": 0.3701,
-            "brier": 0.25015,
-            "bss": -0.073,
-            "hours": 281,
-            "mean_pred": 0.1316,
+            "base_rate": 0.3023,
+            "brier": 0.20446,
+            "bss": 0.0306,
+            "hours": 344,
+            "mean_pred": 0.1114,
             "pos_hours": 104,
-            "roc_auc": 0.8403
+            "roc_auc": 0.8811
           }
         }
       },
@@ -7824,11 +7824,144 @@
           "spur": 0,
           "t": "2027-01-02T09:00:00+00:00",
           "wx": 0
+        },
+        {
+          "acc": 0,
+          "badge": "WX_CLOSED",
+          "pass": 0,
+          "preds": {
+            "0-24h": {
+              "p_r2": 0.6254,
+              "p_wx": 0.0761
+            },
+            "24-72h": {
+              "p_r2": 0.11,
+              "p_wx": 0.0224
+            }
+          },
+          "r2": 1,
+          "spur": 0,
+          "t": "2027-01-02T10:00:00+00:00",
+          "wx": 0
+        },
+        {
+          "acc": 0,
+          "badge": "WX_CLOSED",
+          "pass": 0,
+          "preds": {
+            "0-24h": {
+              "p_r2": 0.3476,
+              "p_wx": 0.0684
+            },
+            "24-72h": {
+              "p_r2": 0.11,
+              "p_wx": 0.0208
+            }
+          },
+          "r2": 1,
+          "spur": 0,
+          "t": "2027-01-02T11:00:00+00:00",
+          "wx": 0
+        },
+        {
+          "acc": 0,
+          "badge": "WX_CLOSED",
+          "pass": 0,
+          "preds": {
+            "0-24h": {
+              "p_r2": 0.3647,
+              "p_wx": 0.0676
+            },
+            "24-72h": {
+              "p_r2": 0.1453,
+              "p_wx": 0.0185
+            }
+          },
+          "r2": 1,
+          "spur": 0,
+          "t": "2027-01-02T12:00:00+00:00",
+          "wx": 0
+        },
+        {
+          "acc": 0,
+          "badge": "WX_CLOSED",
+          "pass": 0,
+          "preds": {
+            "0-24h": {
+              "p_r2": 0.2774,
+              "p_wx": 0.0499
+            },
+            "24-72h": {
+              "p_r2": 0.1349,
+              "p_wx": 0.0163
+            }
+          },
+          "r2": 1,
+          "spur": 0,
+          "t": "2027-01-02T13:00:00+00:00",
+          "wx": 0
+        },
+        {
+          "acc": 0,
+          "badge": "WX_CLOSED",
+          "pass": 0,
+          "preds": {
+            "0-24h": {
+              "p_r2": 0.2577,
+              "p_wx": 0.0494
+            },
+            "24-72h": {
+              "p_r2": 0.1262,
+              "p_wx": 0.015
+            }
+          },
+          "r2": 1,
+          "spur": 0,
+          "t": "2027-01-02T14:00:00+00:00",
+          "wx": 0
+        },
+        {
+          "acc": 0,
+          "badge": "WX_CLOSED",
+          "pass": 0,
+          "preds": {
+            "0-24h": {
+              "p_r2": 0.2699,
+              "p_wx": 0.0412
+            },
+            "24-72h": {
+              "p_r2": 0.1142,
+              "p_wx": 0.0146
+            }
+          },
+          "r2": 1,
+          "spur": 0,
+          "t": "2027-01-02T15:00:00+00:00",
+          "wx": 0
+        },
+        {
+          "acc": 0,
+          "badge": "WX_CLOSED",
+          "pass": 0,
+          "preds": {
+            "0-24h": {
+              "p_r2": 0.1823,
+              "p_wx": 0.0329
+            },
+            "24-72h": {
+              "p_r2": 0.1159,
+              "p_wx": 0.0132
+            }
+          },
+          "r2": 1,
+          "spur": 0,
+          "t": "2027-01-02T16:00:00+00:00",
+          "wx": 0
         }
       ],
       "route": "I-80",
       "snapshots_archived": 9,
-      "verified_hours_total": 254
+      "verified_hours_total": 261
     },
     "SR-88": {
       "historical_lowo_benchmark": {
@@ -8002,20 +8135,20 @@
           "0-24h": {
             "r2": {
               "base_rate": 1.0,
-              "brier": 0.0018,
+              "brier": 0.00175,
               "bss": null,
-              "hours": 200,
-              "mean_pred": 0.9734,
-              "pos_hours": 200,
+              "hours": 214,
+              "mean_pred": 0.9732,
+              "pos_hours": 214,
               "roc_auc": null
             },
             "wx": {
               "base_rate": 1.0,
-              "brier": 0.15736,
+              "brier": 0.17651,
               "bss": null,
-              "hours": 200,
-              "mean_pred": 0.654,
-              "pos_hours": 200,
+              "hours": 214,
+              "mean_pred": 0.6331,
+              "pos_hours": 214,
               "roc_auc": null
             }
           },
@@ -8030,20 +8163,20 @@
           "24-72h": {
             "r2": {
               "base_rate": 1.0,
-              "brier": 0.05759,
+              "brier": 0.04741,
               "bss": null,
-              "hours": 81,
-              "mean_pred": 0.85,
-              "pos_hours": 81,
+              "hours": 130,
+              "mean_pred": 0.8642,
+              "pos_hours": 130,
               "roc_auc": null
             },
             "wx": {
               "base_rate": 1.0,
-              "brier": 0.38852,
+              "brier": 0.46556,
               "bss": null,
-              "hours": 81,
-              "mean_pred": 0.3934,
-              "pos_hours": 81,
+              "hours": 130,
+              "mean_pred": 0.3334,
+              "pos_hours": 130,
               "roc_auc": null
             }
           },
@@ -8064,59 +8197,59 @@
             "obs_rate": 1.0
           },
           {
-            "hours": 16,
+            "hours": 25,
             "label": "50\u201370%",
-            "mean_pred": 0.6176,
+            "mean_pred": 0.628,
             "obs_rate": 1.0
           },
           {
-            "hours": 7,
+            "hours": 12,
             "label": "70\u201385%",
-            "mean_pred": 0.7795,
+            "mean_pred": 0.7661,
             "obs_rate": 1.0
           },
           {
-            "hours": 251,
+            "hours": 300,
             "label": "85\u2013100%",
-            "mean_pred": 0.9759,
+            "mean_pred": 0.975,
             "obs_rate": 1.0
           }
         ],
         "overall": {
           "pass": {
-            "base_rate": 0.4626,
-            "brier": 0.18502,
-            "bss": 0.2557,
-            "hours": 281,
-            "mean_pred": 0.2887,
+            "base_rate": 0.3779,
+            "brier": 0.15161,
+            "bss": 0.3551,
+            "hours": 344,
+            "mean_pred": 0.2428,
             "pos_hours": 130,
-            "roc_auc": 0.8636
+            "roc_auc": 0.8934
           },
           "r2": {
             "base_rate": 1.0,
-            "brier": 0.01788,
+            "brier": 0.019,
             "bss": null,
-            "hours": 281,
-            "mean_pred": 0.9378,
-            "pos_hours": 281,
+            "hours": 344,
+            "mean_pred": 0.932,
+            "pos_hours": 344,
             "roc_auc": null
           },
           "spur": {
             "base_rate": 1.0,
-            "brier": 0.22405,
+            "brier": 0.28579,
             "bss": null,
-            "hours": 281,
-            "mean_pred": 0.5787,
-            "pos_hours": 281,
+            "hours": 344,
+            "mean_pred": 0.5197,
+            "pos_hours": 344,
             "roc_auc": null
           },
           "wx": {
             "base_rate": 1.0,
-            "brier": 0.22399,
+            "brier": 0.28574,
             "bss": null,
-            "hours": 281,
-            "mean_pred": 0.5788,
-            "pos_hours": 281,
+            "hours": 344,
+            "mean_pred": 0.5199,
+            "pos_hours": 344,
             "roc_auc": null
           }
         }
@@ -17240,11 +17373,186 @@
           "spur_badge": "AVY_CLOSED",
           "t": "2027-01-02T09:00:00+00:00",
           "wx": 1
+        },
+        {
+          "acc": 0,
+          "badge": "AVY_CLOSED",
+          "pass": 0,
+          "pass_badge": "R-2",
+          "preds": {
+            "0-24h": {
+              "p_pass": 0.1579,
+              "p_r2": 0.987,
+              "p_spur": 0.4884,
+              "p_wx": 0.4884
+            },
+            "24-72h": {
+              "p_pass": 0.0136,
+              "p_r2": 0.9718,
+              "p_spur": 0.2269,
+              "p_wx": 0.2269
+            }
+          },
+          "r2": 1,
+          "spur": 1,
+          "spur_badge": "AVY_CLOSED",
+          "t": "2027-01-02T10:00:00+00:00",
+          "wx": 1
+        },
+        {
+          "acc": 0,
+          "badge": "AVY_CLOSED",
+          "pass": 0,
+          "pass_badge": "R-2",
+          "preds": {
+            "0-24h": {
+              "p_pass": 0.1437,
+              "p_r2": 0.9834,
+              "p_spur": 0.454,
+              "p_wx": 0.454
+            },
+            "24-72h": {
+              "p_pass": 0.0119,
+              "p_r2": 0.9672,
+              "p_spur": 0.2086,
+              "p_wx": 0.2086
+            }
+          },
+          "r2": 1,
+          "spur": 1,
+          "spur_badge": "AVY_CLOSED",
+          "t": "2027-01-02T11:00:00+00:00",
+          "wx": 1
+        },
+        {
+          "acc": 0,
+          "badge": "AVY_CLOSED",
+          "pass": 0,
+          "pass_badge": "R-2",
+          "preds": {
+            "0-24h": {
+              "p_pass": 0.1414,
+              "p_r2": 0.9858,
+              "p_spur": 0.4622,
+              "p_wx": 0.4622
+            },
+            "24-72h": {
+              "p_pass": 0.0119,
+              "p_r2": 0.962,
+              "p_spur": 0.215,
+              "p_wx": 0.215
+            }
+          },
+          "r2": 1,
+          "spur": 1,
+          "spur_badge": "AVY_CLOSED",
+          "t": "2027-01-02T12:00:00+00:00",
+          "wx": 1
+        },
+        {
+          "acc": 0,
+          "badge": "AVY_CLOSED",
+          "pass": 0,
+          "pass_badge": "R-2",
+          "preds": {
+            "0-24h": {
+              "p_pass": 0.0963,
+              "p_r2": 0.9861,
+              "p_spur": 0.4664,
+              "p_wx": 0.4664
+            },
+            "24-72h": {
+              "p_pass": 0.0118,
+              "p_r2": 0.9594,
+              "p_spur": 0.2128,
+              "p_wx": 0.2128
+            }
+          },
+          "r2": 1,
+          "spur": 1,
+          "spur_badge": "AVY_CLOSED",
+          "t": "2027-01-02T13:00:00+00:00",
+          "wx": 1
+        },
+        {
+          "acc": 0,
+          "badge": "AVY_CLOSED",
+          "pass": 0,
+          "pass_badge": "R-2",
+          "preds": {
+            "0-24h": {
+              "p_pass": 0.0598,
+              "p_r2": 0.9749,
+              "p_spur": 0.3447,
+              "p_wx": 0.3447
+            },
+            "24-72h": {
+              "p_pass": 0.0111,
+              "p_r2": 0.9574,
+              "p_spur": 0.2067,
+              "p_wx": 0.2067
+            }
+          },
+          "r2": 1,
+          "spur": 1,
+          "spur_badge": "AVY_CLOSED",
+          "t": "2027-01-02T14:00:00+00:00",
+          "wx": 1
+        },
+        {
+          "acc": 0,
+          "badge": "AVY_CLOSED",
+          "pass": 0,
+          "pass_badge": "R-2",
+          "preds": {
+            "0-24h": {
+              "p_pass": 0.0491,
+              "p_r2": 0.9772,
+              "p_spur": 0.3312,
+              "p_wx": 0.3312
+            },
+            "24-72h": {
+              "p_pass": 0.0105,
+              "p_r2": 0.953,
+              "p_spur": 0.1988,
+              "p_wx": 0.1988
+            }
+          },
+          "r2": 1,
+          "spur": 1,
+          "spur_badge": "AVY_CLOSED",
+          "t": "2027-01-02T15:00:00+00:00",
+          "wx": 1
+        },
+        {
+          "acc": 0,
+          "badge": "AVY_CLOSED",
+          "pass": 0,
+          "pass_badge": "R-2",
+          "preds": {
+            "0-24h": {
+              "p_pass": 0.0527,
+              "p_r2": 0.9763,
+              "p_spur": 0.3253,
+              "p_wx": 0.3253
+            },
+            "24-72h": {
+              "p_pass": 0.011,
+              "p_r2": 0.9211,
+              "p_spur": 0.1847,
+              "p_wx": 0.1847
+            }
+          },
+          "r2": 1,
+          "spur": 1,
+          "spur_badge": "AVY_CLOSED",
+          "t": "2027-01-02T16:00:00+00:00",
+          "wx": 1
         }
       ],
       "route": "SR-88",
       "snapshots_archived": 9,
-      "verified_hours_total": 229
+      "verified_hours_total": 236
     },
     "US-50": {
       "historical_lowo_benchmark": {
@@ -17357,21 +17665,21 @@
           "0-24h": {
             "r2": {
               "base_rate": 1.0,
-              "brier": 0.27333,
+              "brier": 0.27511,
               "bss": null,
-              "hours": 240,
-              "mean_pred": 0.559,
-              "pos_hours": 240,
+              "hours": 270,
+              "mean_pred": 0.5526,
+              "pos_hours": 270,
               "roc_auc": null
             },
             "wx": {
-              "base_rate": 0.2042,
-              "brier": 0.14665,
-              "bss": 0.0974,
-              "hours": 240,
-              "mean_pred": 0.0508,
+              "base_rate": 0.1815,
+              "brier": 0.13036,
+              "bss": 0.1224,
+              "hours": 270,
+              "mean_pred": 0.0453,
               "pos_hours": 49,
-              "roc_auc": 0.6219
+              "roc_auc": 0.6689
             }
           },
           "120-168h": {
@@ -17385,21 +17693,21 @@
           "24-72h": {
             "r2": {
               "base_rate": 1.0,
-              "brier": 0.83536,
+              "brier": 0.80578,
               "bss": null,
-              "hours": 83,
-              "mean_pred": 0.1027,
-              "pos_hours": 83,
+              "hours": 137,
+              "mean_pred": 0.1173,
+              "pos_hours": 137,
               "roc_auc": null
             },
             "wx": {
-              "base_rate": 0.1446,
-              "brier": 0.14404,
-              "bss": -0.1647,
-              "hours": 83,
-              "mean_pred": 0.0015,
+              "base_rate": 0.0876,
+              "brier": 0.08726,
+              "bss": -0.0919,
+              "hours": 137,
+              "mean_pred": 0.0012,
               "pos_hours": 12,
-              "roc_auc": 0.6473
+              "roc_auc": 0.6917
             }
           },
           "72-120h": {
@@ -17413,33 +17721,33 @@
         },
         "calibration_r2": [
           {
-            "hours": 80,
+            "hours": 117,
             "label": "0\u201310%",
-            "mean_pred": 0.0341,
+            "mean_pred": 0.0443,
+            "obs_rate": 1.0
+          },
+          {
+            "hours": 66,
+            "label": "10\u201330%",
+            "mean_pred": 0.1848,
+            "obs_rate": 1.0
+          },
+          {
+            "hours": 48,
+            "label": "30\u201350%",
+            "mean_pred": 0.3912,
+            "obs_rate": 1.0
+          },
+          {
+            "hours": 79,
+            "label": "50\u201370%",
+            "mean_pred": 0.6031,
             "obs_rate": 1.0
           },
           {
             "hours": 49,
-            "label": "10\u201330%",
-            "mean_pred": 0.1877,
-            "obs_rate": 1.0
-          },
-          {
-            "hours": 41,
-            "label": "30\u201350%",
-            "mean_pred": 0.3859,
-            "obs_rate": 1.0
-          },
-          {
-            "hours": 61,
-            "label": "50\u201370%",
-            "mean_pred": 0.6081,
-            "obs_rate": 1.0
-          },
-          {
-            "hours": 44,
             "label": "70\u201385%",
-            "mean_pred": 0.7933,
+            "mean_pred": 0.7861,
             "obs_rate": 1.0
           },
           {
@@ -17452,559 +17760,26 @@
         "overall": {
           "r2": {
             "base_rate": 1.0,
-            "brier": 0.41775,
+            "brier": 0.45374,
             "bss": null,
-            "hours": 323,
-            "mean_pred": 0.4417,
-            "pos_hours": 323,
+            "hours": 407,
+            "mean_pred": 0.406,
+            "pos_hours": 407,
             "roc_auc": null
           },
           "wx": {
-            "base_rate": 0.1889,
-            "brier": 0.14598,
-            "bss": 0.047,
-            "hours": 323,
-            "mean_pred": 0.0381,
+            "base_rate": 0.1499,
+            "brier": 0.11585,
+            "bss": 0.0907,
+            "hours": 407,
+            "mean_pred": 0.0304,
             "pos_hours": 61,
-            "roc_auc": 0.6211
+            "roc_auc": 0.6952
           }
         }
       },
       "pass_name": "Echo Summit",
       "recent_runs": [
-        {
-          "blocks_6h": [
-            {
-              "date_pst": "2026-12-31",
-              "day_label": "Thu Dec 31",
-              "end_utc": "2026-12-31T20:00:00+00:00",
-              "gust_mph": 38,
-              "is_today": false,
-              "lead_hours": -5.4,
-              "observed_status": null,
-              "p_r2": 0.764,
-              "p_wx": 0.0065,
-              "period": "forecast",
-              "prob_source": null,
-              "snow_in": 4.1,
-              "start_utc": "2026-12-31T14:00:00+00:00",
-              "temp_f": 28,
-              "window_pst": "06:00\u201312:00"
-            },
-            {
-              "date_pst": "2026-12-31",
-              "day_label": "Thu Dec 31",
-              "end_utc": "2027-01-01T02:00:00+00:00",
-              "gust_mph": 30,
-              "is_today": false,
-              "lead_hours": -0.4,
-              "observed_status": null,
-              "p_r2": 0.5927,
-              "p_wx": 0.0098,
-              "period": "forecast",
-              "prob_source": null,
-              "snow_in": 4.2,
-              "start_utc": "2026-12-31T20:00:00+00:00",
-              "temp_f": 31,
-              "window_pst": "12:00\u201318:00"
-            },
-            {
-              "date_pst": "2026-12-31",
-              "day_label": "Thu Dec 31",
-              "end_utc": "2027-01-01T08:00:00+00:00",
-              "gust_mph": 13,
-              "is_today": false,
-              "lead_hours": 5.6,
-              "observed_status": null,
-              "p_r2": 0.1214,
-              "p_wx": 0.0131,
-              "period": "forecast",
-              "prob_source": null,
-              "snow_in": 0.2,
-              "start_utc": "2027-01-01T02:00:00+00:00",
-              "temp_f": 23,
-              "window_pst": "18:00\u201300:00"
-            },
-            {
-              "date_pst": "2027-01-01",
-              "day_label": "Fri Jan 1",
-              "end_utc": "2027-01-01T14:00:00+00:00",
-              "gust_mph": 7,
-              "is_today": false,
-              "lead_hours": 11.6,
-              "observed_status": null,
-              "p_r2": 0.5023,
-              "p_wx": 0.0057,
-              "period": "forecast",
-              "prob_source": null,
-              "snow_in": 1.5,
-              "start_utc": "2027-01-01T08:00:00+00:00",
-              "temp_f": 20,
-              "window_pst": "00:00\u201306:00"
-            },
-            {
-              "date_pst": "2027-01-01",
-              "day_label": "Fri Jan 1",
-              "end_utc": "2027-01-01T20:00:00+00:00",
-              "gust_mph": 11,
-              "is_today": false,
-              "lead_hours": 17.6,
-              "observed_status": null,
-              "p_r2": 0.573,
-              "p_wx": 0.0031,
-              "period": "forecast",
-              "prob_source": null,
-              "snow_in": 3.2,
-              "start_utc": "2027-01-01T14:00:00+00:00",
-              "temp_f": 22,
-              "window_pst": "06:00\u201312:00"
-            },
-            {
-              "date_pst": "2027-01-01",
-              "day_label": "Fri Jan 1",
-              "end_utc": "2027-01-02T02:00:00+00:00",
-              "gust_mph": 11,
-              "is_today": false,
-              "lead_hours": 23.6,
-              "observed_status": null,
-              "p_r2": 0.0233,
-              "p_wx": 0.0006,
-              "period": "forecast",
-              "prob_source": null,
-              "snow_in": 1.3,
-              "start_utc": "2027-01-01T20:00:00+00:00",
-              "temp_f": 31,
-              "window_pst": "12:00\u201318:00"
-            },
-            {
-              "date_pst": "2027-01-01",
-              "day_label": "Fri Jan 1",
-              "end_utc": "2027-01-02T08:00:00+00:00",
-              "gust_mph": 9,
-              "is_today": false,
-              "lead_hours": 29.6,
-              "observed_status": null,
-              "p_r2": 0.0289,
-              "p_wx": 0.0013,
-              "period": "forecast",
-              "prob_source": null,
-              "snow_in": 1.2,
-              "start_utc": "2027-01-02T02:00:00+00:00",
-              "temp_f": 24,
-              "window_pst": "18:00\u201300:00"
-            },
-            {
-              "date_pst": "2027-01-02",
-              "day_label": "Sat Jan 2",
-              "end_utc": "2027-01-02T14:00:00+00:00",
-              "gust_mph": 10,
-              "is_today": false,
-              "lead_hours": 35.6,
-              "observed_status": null,
-              "p_r2": 0.0921,
-              "p_wx": 0.0015,
-              "period": "forecast",
-              "prob_source": null,
-              "snow_in": 0.4,
-              "start_utc": "2027-01-02T08:00:00+00:00",
-              "temp_f": 21,
-              "window_pst": "00:00\u201306:00"
-            },
-            {
-              "date_pst": "2027-01-02",
-              "day_label": "Sat Jan 2",
-              "end_utc": "2027-01-02T20:00:00+00:00",
-              "gust_mph": 13,
-              "is_today": false,
-              "lead_hours": 41.6,
-              "observed_status": null,
-              "p_r2": 0.0937,
-              "p_wx": 0.0012,
-              "period": "forecast",
-              "prob_source": null,
-              "snow_in": 0.0,
-              "start_utc": "2027-01-02T14:00:00+00:00",
-              "temp_f": 22,
-              "window_pst": "06:00\u201312:00"
-            },
-            {
-              "date_pst": "2027-01-02",
-              "day_label": "Sat Jan 2",
-              "end_utc": "2027-01-03T02:00:00+00:00",
-              "gust_mph": 20,
-              "is_today": false,
-              "lead_hours": 47.6,
-              "observed_status": null,
-              "p_r2": 0.022,
-              "p_wx": 0.0004,
-              "period": "forecast",
-              "prob_source": null,
-              "snow_in": 0.0,
-              "start_utc": "2027-01-02T20:00:00+00:00",
-              "temp_f": 30,
-              "window_pst": "12:00\u201318:00"
-            },
-            {
-              "date_pst": "2027-01-02",
-              "day_label": "Sat Jan 2",
-              "end_utc": "2027-01-03T08:00:00+00:00",
-              "gust_mph": 26,
-              "is_today": false,
-              "lead_hours": 53.6,
-              "observed_status": null,
-              "p_r2": 0.2704,
-              "p_wx": 0.0021,
-              "period": "forecast",
-              "prob_source": null,
-              "snow_in": 0.5,
-              "start_utc": "2027-01-03T02:00:00+00:00",
-              "temp_f": 19,
-              "window_pst": "18:00\u201300:00"
-            },
-            {
-              "date_pst": "2027-01-03",
-              "day_label": "Sun Jan 3",
-              "end_utc": "2027-01-03T14:00:00+00:00",
-              "gust_mph": 48,
-              "is_today": false,
-              "lead_hours": 59.6,
-              "observed_status": null,
-              "p_r2": 0.5828,
-              "p_wx": 0.0034,
-              "period": "forecast",
-              "prob_source": null,
-              "snow_in": 2.9,
-              "start_utc": "2027-01-03T08:00:00+00:00",
-              "temp_f": 22,
-              "window_pst": "00:00\u201306:00"
-            },
-            {
-              "date_pst": "2027-01-03",
-              "day_label": "Sun Jan 3",
-              "end_utc": "2027-01-03T20:00:00+00:00",
-              "gust_mph": 52,
-              "is_today": false,
-              "lead_hours": 65.6,
-              "observed_status": null,
-              "p_r2": 0.7169,
-              "p_wx": 0.0032,
-              "period": "forecast",
-              "prob_source": null,
-              "snow_in": 4.9,
-              "start_utc": "2027-01-03T14:00:00+00:00",
-              "temp_f": 27,
-              "window_pst": "06:00\u201312:00"
-            },
-            {
-              "date_pst": "2027-01-03",
-              "day_label": "Sun Jan 3",
-              "end_utc": "2027-01-04T02:00:00+00:00",
-              "gust_mph": 47,
-              "is_today": false,
-              "lead_hours": 71.6,
-              "observed_status": null,
-              "p_r2": 0.586,
-              "p_wx": 0.0025,
-              "period": "forecast",
-              "prob_source": null,
-              "snow_in": 2.7,
-              "start_utc": "2027-01-03T20:00:00+00:00",
-              "temp_f": 33,
-              "window_pst": "12:00\u201318:00"
-            },
-            {
-              "date_pst": "2027-01-03",
-              "day_label": "Sun Jan 3",
-              "end_utc": "2027-01-04T08:00:00+00:00",
-              "gust_mph": 43,
-              "is_today": false,
-              "lead_hours": 77.6,
-              "observed_status": null,
-              "p_r2": 0.588,
-              "p_wx": 0.0095,
-              "period": "forecast",
-              "prob_source": null,
-              "snow_in": 0.9,
-              "start_utc": "2027-01-04T02:00:00+00:00",
-              "temp_f": 27,
-              "window_pst": "18:00\u201300:00"
-            },
-            {
-              "date_pst": "2027-01-04",
-              "day_label": "Mon Jan 4",
-              "end_utc": "2027-01-04T14:00:00+00:00",
-              "gust_mph": 37,
-              "is_today": false,
-              "lead_hours": 83.6,
-              "observed_status": null,
-              "p_r2": 0.916,
-              "p_wx": 0.0638,
-              "period": "forecast",
-              "prob_source": null,
-              "snow_in": 0.4,
-              "start_utc": "2027-01-04T08:00:00+00:00",
-              "temp_f": 24,
-              "window_pst": "00:00\u201306:00"
-            },
-            {
-              "date_pst": "2027-01-04",
-              "day_label": "Mon Jan 4",
-              "end_utc": "2027-01-04T20:00:00+00:00",
-              "gust_mph": 25,
-              "is_today": false,
-              "lead_hours": 89.6,
-              "observed_status": null,
-              "p_r2": 0.9092,
-              "p_wx": 0.0986,
-              "period": "forecast",
-              "prob_source": null,
-              "snow_in": 0.4,
-              "start_utc": "2027-01-04T14:00:00+00:00",
-              "temp_f": 27,
-              "window_pst": "06:00\u201312:00"
-            },
-            {
-              "date_pst": "2027-01-04",
-              "day_label": "Mon Jan 4",
-              "end_utc": "2027-01-05T02:00:00+00:00",
-              "gust_mph": 21,
-              "is_today": false,
-              "lead_hours": 95.6,
-              "observed_status": null,
-              "p_r2": 0.1065,
-              "p_wx": 0.0354,
-              "period": "forecast",
-              "prob_source": null,
-              "snow_in": 0.3,
-              "start_utc": "2027-01-04T20:00:00+00:00",
-              "temp_f": 36,
-              "window_pst": "12:00\u201318:00"
-            },
-            {
-              "date_pst": "2027-01-04",
-              "day_label": "Mon Jan 4",
-              "end_utc": "2027-01-05T08:00:00+00:00",
-              "gust_mph": 22,
-              "is_today": false,
-              "lead_hours": 101.6,
-              "observed_status": null,
-              "p_r2": 0.2533,
-              "p_wx": 0.0449,
-              "period": "forecast",
-              "prob_source": null,
-              "snow_in": 0.5,
-              "start_utc": "2027-01-05T02:00:00+00:00",
-              "temp_f": 28,
-              "window_pst": "18:00\u201300:00"
-            },
-            {
-              "date_pst": "2027-01-05",
-              "day_label": "Tue Jan 5",
-              "end_utc": "2027-01-05T14:00:00+00:00",
-              "gust_mph": 25,
-              "is_today": false,
-              "lead_hours": 107.6,
-              "observed_status": null,
-              "p_r2": 0.2984,
-              "p_wx": 0.0209,
-              "period": "forecast",
-              "prob_source": null,
-              "snow_in": 0.9,
-              "start_utc": "2027-01-05T08:00:00+00:00",
-              "temp_f": 28,
-              "window_pst": "00:00\u201306:00"
-            },
-            {
-              "date_pst": "2027-01-05",
-              "day_label": "Tue Jan 5",
-              "end_utc": "2027-01-05T20:00:00+00:00",
-              "gust_mph": 30,
-              "is_today": false,
-              "lead_hours": 113.6,
-              "observed_status": null,
-              "p_r2": 0.1875,
-              "p_wx": 0.0094,
-              "period": "forecast",
-              "prob_source": null,
-              "snow_in": 0.7,
-              "start_utc": "2027-01-05T14:00:00+00:00",
-              "temp_f": 33,
-              "window_pst": "06:00\u201312:00"
-            },
-            {
-              "date_pst": "2027-01-05",
-              "day_label": "Tue Jan 5",
-              "end_utc": "2027-01-06T02:00:00+00:00",
-              "gust_mph": 24,
-              "is_today": false,
-              "lead_hours": 119.6,
-              "observed_status": null,
-              "p_r2": 0.0051,
-              "p_wx": 0.0051,
-              "period": "forecast",
-              "prob_source": null,
-              "snow_in": 0.0,
-              "start_utc": "2027-01-05T20:00:00+00:00",
-              "temp_f": 41,
-              "window_pst": "12:00\u201318:00"
-            },
-            {
-              "date_pst": "2027-01-05",
-              "day_label": "Tue Jan 5",
-              "end_utc": "2027-01-06T08:00:00+00:00",
-              "gust_mph": 26,
-              "is_today": false,
-              "lead_hours": 125.6,
-              "observed_status": null,
-              "p_r2": 0.0134,
-              "p_wx": 0.0056,
-              "period": "forecast",
-              "prob_source": null,
-              "snow_in": 0.0,
-              "start_utc": "2027-01-06T02:00:00+00:00",
-              "temp_f": 35,
-              "window_pst": "18:00\u201300:00"
-            },
-            {
-              "date_pst": "2027-01-06",
-              "day_label": "Wed Jan 6",
-              "end_utc": "2027-01-06T14:00:00+00:00",
-              "gust_mph": 26,
-              "is_today": false,
-              "lead_hours": 131.6,
-              "observed_status": null,
-              "p_r2": 0.0381,
-              "p_wx": 0.0032,
-              "period": "forecast",
-              "prob_source": null,
-              "snow_in": 0.0,
-              "start_utc": "2027-01-06T08:00:00+00:00",
-              "temp_f": 34,
-              "window_pst": "00:00\u201306:00"
-            },
-            {
-              "date_pst": "2027-01-06",
-              "day_label": "Wed Jan 6",
-              "end_utc": "2027-01-06T20:00:00+00:00",
-              "gust_mph": 33,
-              "is_today": false,
-              "lead_hours": 137.6,
-              "observed_status": null,
-              "p_r2": 0.0245,
-              "p_wx": 0.0019,
-              "period": "forecast",
-              "prob_source": null,
-              "snow_in": 0.1,
-              "start_utc": "2027-01-06T14:00:00+00:00",
-              "temp_f": 36,
-              "window_pst": "06:00\u201312:00"
-            },
-            {
-              "date_pst": "2027-01-06",
-              "day_label": "Wed Jan 6",
-              "end_utc": "2027-01-07T02:00:00+00:00",
-              "gust_mph": 33,
-              "is_today": false,
-              "lead_hours": 143.6,
-              "observed_status": null,
-              "p_r2": 0.0076,
-              "p_wx": 0.0022,
-              "period": "forecast",
-              "prob_source": null,
-              "snow_in": 0.0,
-              "start_utc": "2027-01-06T20:00:00+00:00",
-              "temp_f": 42,
-              "window_pst": "12:00\u201318:00"
-            },
-            {
-              "date_pst": "2027-01-06",
-              "day_label": "Wed Jan 6",
-              "end_utc": "2027-01-07T08:00:00+00:00",
-              "gust_mph": 31,
-              "is_today": false,
-              "lead_hours": 149.6,
-              "observed_status": null,
-              "p_r2": 0.0202,
-              "p_wx": 0.0062,
-              "period": "forecast",
-              "prob_source": null,
-              "snow_in": 0.1,
-              "start_utc": "2027-01-07T02:00:00+00:00",
-              "temp_f": 34,
-              "window_pst": "18:00\u201300:00"
-            },
-            {
-              "date_pst": "2027-01-07",
-              "day_label": "Thu Jan 7",
-              "end_utc": "2027-01-07T14:00:00+00:00",
-              "gust_mph": 24,
-              "is_today": false,
-              "lead_hours": 155.6,
-              "observed_status": null,
-              "p_r2": 0.0915,
-              "p_wx": 0.0058,
-              "period": "forecast",
-              "prob_source": null,
-              "snow_in": 0.3,
-              "start_utc": "2027-01-07T08:00:00+00:00",
-              "temp_f": 32,
-              "window_pst": "00:00\u201306:00"
-            },
-            {
-              "date_pst": "2027-01-07",
-              "day_label": "Thu Jan 7",
-              "end_utc": "2027-01-07T20:00:00+00:00",
-              "gust_mph": 32,
-              "is_today": false,
-              "lead_hours": 161.6,
-              "observed_status": null,
-              "p_r2": 0.1335,
-              "p_wx": 0.0041,
-              "period": "forecast",
-              "prob_source": null,
-              "snow_in": 0.5,
-              "start_utc": "2027-01-07T14:00:00+00:00",
-              "temp_f": 33,
-              "window_pst": "06:00\u201312:00"
-            },
-            {
-              "date_pst": "2027-01-07",
-              "day_label": "Thu Jan 7",
-              "end_utc": "2027-01-08T02:00:00+00:00",
-              "gust_mph": 35,
-              "is_today": false,
-              "lead_hours": 167.6,
-              "observed_status": null,
-              "p_r2": 0.0153,
-              "p_wx": 0.0027,
-              "period": "forecast",
-              "prob_source": null,
-              "snow_in": 0.4,
-              "start_utc": "2027-01-07T20:00:00+00:00",
-              "temp_f": 40,
-              "window_pst": "12:00\u201318:00"
-            },
-            {
-              "date_pst": "2027-01-07",
-              "day_label": "Thu Jan 7",
-              "end_utc": "2027-01-08T08:00:00+00:00",
-              "gust_mph": 32,
-              "is_today": false,
-              "lead_hours": 172.6,
-              "observed_status": null,
-              "p_r2": 0.0233,
-              "p_wx": 0.0026,
-              "period": "forecast",
-              "prob_source": null,
-              "snow_in": 0.4,
-              "start_utc": "2027-01-08T02:00:00+00:00",
-              "temp_f": null,
-              "window_pst": "18:00\u201300:00"
-            }
-          ],
-          "issued_at_utc": "2026-12-31T22:51:54+00:00",
-          "model_version": "v1-snotel-ghcnh-hybrid"
-        },
         {
           "blocks_6h": [
             {
@@ -22954,6 +22729,573 @@
           ],
           "issued_at_utc": "2027-01-02T06:30:37+00:00",
           "model_version": "v4-mono-ens"
+        },
+        {
+          "blocks_6h": [
+            {
+              "date_pst": "2027-01-01",
+              "day_label": "Fri Jan 1",
+              "end_utc": "2027-01-02T08:00:00+00:00",
+              "gust_mph": 17,
+              "is_today": false,
+              "lead_hours": -5.5,
+              "observed_status": null,
+              "p_r2": 0.4554,
+              "p_wx": 0.0106,
+              "period": "forecast",
+              "prob_source": null,
+              "snow_in": 0.0,
+              "start_utc": "2027-01-02T02:00:00+00:00",
+              "temp_f": 26,
+              "window_pst": "18:00\u201300:00"
+            },
+            {
+              "date_pst": "2027-01-02",
+              "day_label": "Sat Jan 2",
+              "end_utc": "2027-01-02T14:00:00+00:00",
+              "gust_mph": 16,
+              "is_today": false,
+              "lead_hours": -1.0,
+              "observed_status": null,
+              "p_r2": 0.7314,
+              "p_wx": 0.0038,
+              "period": "forecast",
+              "prob_source": null,
+              "snow_in": 0.0,
+              "start_utc": "2027-01-02T08:00:00+00:00",
+              "temp_f": 23,
+              "window_pst": "00:00\u201306:00"
+            },
+            {
+              "date_pst": "2027-01-02",
+              "day_label": "Sat Jan 2",
+              "end_utc": "2027-01-02T20:00:00+00:00",
+              "gust_mph": 18,
+              "is_today": false,
+              "lead_hours": 5.0,
+              "observed_status": null,
+              "p_r2": 0.7228,
+              "p_wx": 0.0017,
+              "period": "forecast",
+              "prob_source": null,
+              "snow_in": 0.0,
+              "start_utc": "2027-01-02T14:00:00+00:00",
+              "temp_f": 21,
+              "window_pst": "06:00\u201312:00"
+            },
+            {
+              "date_pst": "2027-01-02",
+              "day_label": "Sat Jan 2",
+              "end_utc": "2027-01-03T02:00:00+00:00",
+              "gust_mph": 23,
+              "is_today": false,
+              "lead_hours": 11.0,
+              "observed_status": null,
+              "p_r2": 0.2021,
+              "p_wx": 0.0011,
+              "period": "forecast",
+              "prob_source": null,
+              "snow_in": 0.0,
+              "start_utc": "2027-01-02T20:00:00+00:00",
+              "temp_f": 22,
+              "window_pst": "12:00\u201318:00"
+            },
+            {
+              "date_pst": "2027-01-02",
+              "day_label": "Sat Jan 2",
+              "end_utc": "2027-01-03T08:00:00+00:00",
+              "gust_mph": 23,
+              "is_today": false,
+              "lead_hours": 17.0,
+              "observed_status": null,
+              "p_r2": 0.0598,
+              "p_wx": 0.0009,
+              "period": "forecast",
+              "prob_source": null,
+              "snow_in": 0.0,
+              "start_utc": "2027-01-03T02:00:00+00:00",
+              "temp_f": 20,
+              "window_pst": "18:00\u201300:00"
+            },
+            {
+              "date_pst": "2027-01-03",
+              "day_label": "Sun Jan 3",
+              "end_utc": "2027-01-03T14:00:00+00:00",
+              "gust_mph": 43,
+              "is_today": false,
+              "lead_hours": 23.0,
+              "observed_status": null,
+              "p_r2": 0.9098,
+              "p_wx": 0.0028,
+              "period": "forecast",
+              "prob_source": null,
+              "snow_in": 2.3,
+              "start_utc": "2027-01-03T08:00:00+00:00",
+              "temp_f": 23,
+              "window_pst": "00:00\u201306:00"
+            },
+            {
+              "date_pst": "2027-01-03",
+              "day_label": "Sun Jan 3",
+              "end_utc": "2027-01-03T20:00:00+00:00",
+              "gust_mph": 45,
+              "is_today": false,
+              "lead_hours": 29.0,
+              "observed_status": null,
+              "p_r2": 0.9699,
+              "p_wx": 0.0238,
+              "period": "forecast",
+              "prob_source": null,
+              "snow_in": 6.4,
+              "start_utc": "2027-01-03T14:00:00+00:00",
+              "temp_f": 27,
+              "window_pst": "06:00\u201312:00"
+            },
+            {
+              "date_pst": "2027-01-03",
+              "day_label": "Sun Jan 3",
+              "end_utc": "2027-01-04T02:00:00+00:00",
+              "gust_mph": 44,
+              "is_today": false,
+              "lead_hours": 35.0,
+              "observed_status": null,
+              "p_r2": 0.9565,
+              "p_wx": 0.0456,
+              "period": "forecast",
+              "prob_source": null,
+              "snow_in": 4.0,
+              "start_utc": "2027-01-03T20:00:00+00:00",
+              "temp_f": 26,
+              "window_pst": "12:00\u201318:00"
+            },
+            {
+              "date_pst": "2027-01-03",
+              "day_label": "Sun Jan 3",
+              "end_utc": "2027-01-04T08:00:00+00:00",
+              "gust_mph": 45,
+              "is_today": false,
+              "lead_hours": 41.0,
+              "observed_status": null,
+              "p_r2": 0.7712,
+              "p_wx": 0.0137,
+              "period": "forecast",
+              "prob_source": null,
+              "snow_in": 1.1,
+              "start_utc": "2027-01-04T02:00:00+00:00",
+              "temp_f": 27,
+              "window_pst": "18:00\u201300:00"
+            },
+            {
+              "date_pst": "2027-01-04",
+              "day_label": "Mon Jan 4",
+              "end_utc": "2027-01-04T14:00:00+00:00",
+              "gust_mph": 43,
+              "is_today": false,
+              "lead_hours": 47.0,
+              "observed_status": null,
+              "p_r2": 0.6084,
+              "p_wx": 0.0049,
+              "period": "forecast",
+              "prob_source": null,
+              "snow_in": 0.4,
+              "start_utc": "2027-01-04T08:00:00+00:00",
+              "temp_f": 26,
+              "window_pst": "00:00\u201306:00"
+            },
+            {
+              "date_pst": "2027-01-04",
+              "day_label": "Mon Jan 4",
+              "end_utc": "2027-01-04T20:00:00+00:00",
+              "gust_mph": 31,
+              "is_today": false,
+              "lead_hours": 53.0,
+              "observed_status": null,
+              "p_r2": 0.5899,
+              "p_wx": 0.0021,
+              "period": "forecast",
+              "prob_source": null,
+              "snow_in": 0.4,
+              "start_utc": "2027-01-04T14:00:00+00:00",
+              "temp_f": 27,
+              "window_pst": "06:00\u201312:00"
+            },
+            {
+              "date_pst": "2027-01-04",
+              "day_label": "Mon Jan 4",
+              "end_utc": "2027-01-05T02:00:00+00:00",
+              "gust_mph": 24,
+              "is_today": false,
+              "lead_hours": 59.0,
+              "observed_status": null,
+              "p_r2": 0.168,
+              "p_wx": 0.0014,
+              "period": "forecast",
+              "prob_source": null,
+              "snow_in": 0.4,
+              "start_utc": "2027-01-04T20:00:00+00:00",
+              "temp_f": 29,
+              "window_pst": "12:00\u201318:00"
+            },
+            {
+              "date_pst": "2027-01-04",
+              "day_label": "Mon Jan 4",
+              "end_utc": "2027-01-05T08:00:00+00:00",
+              "gust_mph": 30,
+              "is_today": false,
+              "lead_hours": 65.0,
+              "observed_status": null,
+              "p_r2": 0.0306,
+              "p_wx": 0.0009,
+              "period": "forecast",
+              "prob_source": null,
+              "snow_in": 0.9,
+              "start_utc": "2027-01-05T02:00:00+00:00",
+              "temp_f": 31,
+              "window_pst": "18:00\u201300:00"
+            },
+            {
+              "date_pst": "2027-01-05",
+              "day_label": "Tue Jan 5",
+              "end_utc": "2027-01-05T14:00:00+00:00",
+              "gust_mph": 40,
+              "is_today": false,
+              "lead_hours": 71.0,
+              "observed_status": null,
+              "p_r2": 0.0384,
+              "p_wx": 0.0011,
+              "period": "forecast",
+              "prob_source": null,
+              "snow_in": 1.3,
+              "start_utc": "2027-01-05T08:00:00+00:00",
+              "temp_f": 34,
+              "window_pst": "00:00\u201306:00"
+            },
+            {
+              "date_pst": "2027-01-05",
+              "day_label": "Tue Jan 5",
+              "end_utc": "2027-01-05T20:00:00+00:00",
+              "gust_mph": 44,
+              "is_today": false,
+              "lead_hours": 77.0,
+              "observed_status": null,
+              "p_r2": 0.0312,
+              "p_wx": 0.0011,
+              "period": "forecast",
+              "prob_source": null,
+              "snow_in": 0.9,
+              "start_utc": "2027-01-05T14:00:00+00:00",
+              "temp_f": 36,
+              "window_pst": "06:00\u201312:00"
+            },
+            {
+              "date_pst": "2027-01-05",
+              "day_label": "Tue Jan 5",
+              "end_utc": "2027-01-06T02:00:00+00:00",
+              "gust_mph": 33,
+              "is_today": false,
+              "lead_hours": 83.0,
+              "observed_status": null,
+              "p_r2": 0.0125,
+              "p_wx": 0.0016,
+              "period": "forecast",
+              "prob_source": null,
+              "snow_in": 0.3,
+              "start_utc": "2027-01-05T20:00:00+00:00",
+              "temp_f": 36,
+              "window_pst": "12:00\u201318:00"
+            },
+            {
+              "date_pst": "2027-01-05",
+              "day_label": "Tue Jan 5",
+              "end_utc": "2027-01-06T08:00:00+00:00",
+              "gust_mph": 46,
+              "is_today": false,
+              "lead_hours": 89.0,
+              "observed_status": null,
+              "p_r2": 0.0152,
+              "p_wx": 0.001,
+              "period": "forecast",
+              "prob_source": null,
+              "snow_in": 0.0,
+              "start_utc": "2027-01-06T02:00:00+00:00",
+              "temp_f": 39,
+              "window_pst": "18:00\u201300:00"
+            },
+            {
+              "date_pst": "2027-01-06",
+              "day_label": "Wed Jan 6",
+              "end_utc": "2027-01-06T14:00:00+00:00",
+              "gust_mph": 46,
+              "is_today": false,
+              "lead_hours": 95.0,
+              "observed_status": null,
+              "p_r2": 0.0165,
+              "p_wx": 0.0008,
+              "period": "forecast",
+              "prob_source": null,
+              "snow_in": 0.0,
+              "start_utc": "2027-01-06T08:00:00+00:00",
+              "temp_f": 38,
+              "window_pst": "00:00\u201306:00"
+            },
+            {
+              "date_pst": "2027-01-06",
+              "day_label": "Wed Jan 6",
+              "end_utc": "2027-01-06T20:00:00+00:00",
+              "gust_mph": 48,
+              "is_today": false,
+              "lead_hours": 101.0,
+              "observed_status": null,
+              "p_r2": 0.0105,
+              "p_wx": 0.001,
+              "period": "forecast",
+              "prob_source": null,
+              "snow_in": 0.1,
+              "start_utc": "2027-01-06T14:00:00+00:00",
+              "temp_f": 38,
+              "window_pst": "06:00\u201312:00"
+            },
+            {
+              "date_pst": "2027-01-06",
+              "day_label": "Wed Jan 6",
+              "end_utc": "2027-01-07T02:00:00+00:00",
+              "gust_mph": 43,
+              "is_today": false,
+              "lead_hours": 107.0,
+              "observed_status": null,
+              "p_r2": 0.0093,
+              "p_wx": 0.0011,
+              "period": "forecast",
+              "prob_source": null,
+              "snow_in": 0.2,
+              "start_utc": "2027-01-06T20:00:00+00:00",
+              "temp_f": 37,
+              "window_pst": "12:00\u201318:00"
+            },
+            {
+              "date_pst": "2027-01-06",
+              "day_label": "Wed Jan 6",
+              "end_utc": "2027-01-07T08:00:00+00:00",
+              "gust_mph": 49,
+              "is_today": false,
+              "lead_hours": 113.0,
+              "observed_status": null,
+              "p_r2": 0.0127,
+              "p_wx": 0.0009,
+              "period": "forecast",
+              "prob_source": null,
+              "snow_in": 0.8,
+              "start_utc": "2027-01-07T02:00:00+00:00",
+              "temp_f": 38,
+              "window_pst": "18:00\u201300:00"
+            },
+            {
+              "date_pst": "2027-01-07",
+              "day_label": "Thu Jan 7",
+              "end_utc": "2027-01-07T14:00:00+00:00",
+              "gust_mph": 48,
+              "is_today": false,
+              "lead_hours": 119.0,
+              "observed_status": null,
+              "p_r2": 0.424,
+              "p_wx": 0.0015,
+              "period": "forecast",
+              "prob_source": null,
+              "snow_in": 3.0,
+              "start_utc": "2027-01-07T08:00:00+00:00",
+              "temp_f": 36,
+              "window_pst": "00:00\u201306:00"
+            },
+            {
+              "date_pst": "2027-01-07",
+              "day_label": "Thu Jan 7",
+              "end_utc": "2027-01-07T20:00:00+00:00",
+              "gust_mph": 49,
+              "is_today": false,
+              "lead_hours": 125.0,
+              "observed_status": null,
+              "p_r2": 0.6598,
+              "p_wx": 0.0053,
+              "period": "forecast",
+              "prob_source": null,
+              "snow_in": 3.7,
+              "start_utc": "2027-01-07T14:00:00+00:00",
+              "temp_f": 34,
+              "window_pst": "06:00\u201312:00"
+            },
+            {
+              "date_pst": "2027-01-07",
+              "day_label": "Thu Jan 7",
+              "end_utc": "2027-01-08T02:00:00+00:00",
+              "gust_mph": 48,
+              "is_today": false,
+              "lead_hours": 131.0,
+              "observed_status": null,
+              "p_r2": 0.1782,
+              "p_wx": 0.0046,
+              "period": "forecast",
+              "prob_source": null,
+              "snow_in": 1.4,
+              "start_utc": "2027-01-07T20:00:00+00:00",
+              "temp_f": 33,
+              "window_pst": "12:00\u201318:00"
+            },
+            {
+              "date_pst": "2027-01-07",
+              "day_label": "Thu Jan 7",
+              "end_utc": "2027-01-08T08:00:00+00:00",
+              "gust_mph": 41,
+              "is_today": false,
+              "lead_hours": 137.0,
+              "observed_status": null,
+              "p_r2": 0.1656,
+              "p_wx": 0.002,
+              "period": "forecast",
+              "prob_source": null,
+              "snow_in": 0.4,
+              "start_utc": "2027-01-08T02:00:00+00:00",
+              "temp_f": 31,
+              "window_pst": "18:00\u201300:00"
+            },
+            {
+              "date_pst": "2027-01-08",
+              "day_label": "Fri Jan 8",
+              "end_utc": "2027-01-08T14:00:00+00:00",
+              "gust_mph": 29,
+              "is_today": false,
+              "lead_hours": 143.0,
+              "observed_status": null,
+              "p_r2": 0.1658,
+              "p_wx": 0.0012,
+              "period": "forecast",
+              "prob_source": null,
+              "snow_in": 0.2,
+              "start_utc": "2027-01-08T08:00:00+00:00",
+              "temp_f": 29,
+              "window_pst": "00:00\u201306:00"
+            },
+            {
+              "date_pst": "2027-01-08",
+              "day_label": "Fri Jan 8",
+              "end_utc": "2027-01-08T20:00:00+00:00",
+              "gust_mph": 18,
+              "is_today": false,
+              "lead_hours": 149.0,
+              "observed_status": null,
+              "p_r2": 0.2172,
+              "p_wx": 0.001,
+              "period": "forecast",
+              "prob_source": null,
+              "snow_in": 0.6,
+              "start_utc": "2027-01-08T14:00:00+00:00",
+              "temp_f": 32,
+              "window_pst": "06:00\u201312:00"
+            },
+            {
+              "date_pst": "2027-01-08",
+              "day_label": "Fri Jan 8",
+              "end_utc": "2027-01-09T02:00:00+00:00",
+              "gust_mph": 18,
+              "is_today": false,
+              "lead_hours": 155.0,
+              "observed_status": null,
+              "p_r2": 0.0095,
+              "p_wx": 0.0007,
+              "period": "forecast",
+              "prob_source": null,
+              "snow_in": 0.6,
+              "start_utc": "2027-01-08T20:00:00+00:00",
+              "temp_f": 37,
+              "window_pst": "12:00\u201318:00"
+            },
+            {
+              "date_pst": "2027-01-08",
+              "day_label": "Fri Jan 8",
+              "end_utc": "2027-01-09T08:00:00+00:00",
+              "gust_mph": 26,
+              "is_today": false,
+              "lead_hours": 161.0,
+              "observed_status": null,
+              "p_r2": 0.0189,
+              "p_wx": 0.0006,
+              "period": "forecast",
+              "prob_source": null,
+              "snow_in": 0.6,
+              "start_utc": "2027-01-09T02:00:00+00:00",
+              "temp_f": 32,
+              "window_pst": "18:00\u201300:00"
+            },
+            {
+              "date_pst": "2027-01-09",
+              "day_label": "Sat Jan 9",
+              "end_utc": "2027-01-09T14:00:00+00:00",
+              "gust_mph": 37,
+              "is_today": false,
+              "lead_hours": 167.0,
+              "observed_status": null,
+              "p_r2": 0.0193,
+              "p_wx": 0.0007,
+              "period": "forecast",
+              "prob_source": null,
+              "snow_in": 0.8,
+              "start_utc": "2027-01-09T08:00:00+00:00",
+              "temp_f": 34,
+              "window_pst": "00:00\u201306:00"
+            },
+            {
+              "date_pst": "2027-01-09",
+              "day_label": "Sat Jan 9",
+              "end_utc": "2027-01-09T20:00:00+00:00",
+              "gust_mph": 41,
+              "is_today": false,
+              "lead_hours": 173.0,
+              "observed_status": null,
+              "p_r2": 0.1203,
+              "p_wx": 0.0011,
+              "period": "forecast",
+              "prob_source": null,
+              "snow_in": 1.8,
+              "start_utc": "2027-01-09T14:00:00+00:00",
+              "temp_f": 34,
+              "window_pst": "06:00\u201312:00"
+            },
+            {
+              "date_pst": "2027-01-09",
+              "day_label": "Sat Jan 9",
+              "end_utc": "2027-01-10T02:00:00+00:00",
+              "gust_mph": 37,
+              "is_today": false,
+              "lead_hours": 179.0,
+              "observed_status": null,
+              "p_r2": 0.1997,
+              "p_wx": 0.0032,
+              "period": "forecast",
+              "prob_source": null,
+              "snow_in": 2.9,
+              "start_utc": "2027-01-09T20:00:00+00:00",
+              "temp_f": 35,
+              "window_pst": "12:00\u201318:00"
+            },
+            {
+              "date_pst": "2027-01-09",
+              "day_label": "Sat Jan 9",
+              "end_utc": "2027-01-10T08:00:00+00:00",
+              "gust_mph": 37,
+              "is_today": false,
+              "lead_hours": 184.0,
+              "observed_status": null,
+              "p_r2": 0.1129,
+              "p_wx": 0.0036,
+              "period": "forecast",
+              "prob_source": null,
+              "snow_in": 2.0,
+              "start_utc": "2027-01-10T02:00:00+00:00",
+              "temp_f": null,
+              "window_pst": "18:00\u201300:00"
+            }
+          ],
+          "issued_at_utc": "2027-01-02T11:30:42+00:00",
+          "model_version": "v4-mono-ens"
         }
       ],
       "replay_hourly": [
@@ -25396,14 +25738,147 @@
           "spur": 0,
           "t": "2027-01-02T09:00:00+00:00",
           "wx": 0
+        },
+        {
+          "acc": 0,
+          "badge": "R-2",
+          "pass": 0,
+          "preds": {
+            "0-24h": {
+              "p_r2": 0.6697,
+              "p_wx": 0.0015
+            },
+            "24-72h": {
+              "p_r2": 0.5041,
+              "p_wx": 0.0009
+            }
+          },
+          "r2": 1,
+          "spur": 0,
+          "t": "2027-01-02T10:00:00+00:00",
+          "wx": 0
+        },
+        {
+          "acc": 0,
+          "badge": "R-2",
+          "pass": 0,
+          "preds": {
+            "0-24h": {
+              "p_r2": 0.7314,
+              "p_wx": 0.0012
+            },
+            "24-72h": {
+              "p_r2": 0.5845,
+              "p_wx": 0.0008
+            }
+          },
+          "r2": 1,
+          "spur": 0,
+          "t": "2027-01-02T11:00:00+00:00",
+          "wx": 0
+        },
+        {
+          "acc": 0,
+          "badge": "R-2",
+          "pass": 0,
+          "preds": {
+            "0-24h": {
+              "p_r2": 0.7159,
+              "p_wx": 0.0013
+            },
+            "24-72h": {
+              "p_r2": 0.472,
+              "p_wx": 0.0008
+            }
+          },
+          "r2": 1,
+          "spur": 0,
+          "t": "2027-01-02T12:00:00+00:00",
+          "wx": 0
+        },
+        {
+          "acc": 0,
+          "badge": "R-2",
+          "pass": 0,
+          "preds": {
+            "0-24h": {
+              "p_r2": 0.5712,
+              "p_wx": 0.0014
+            },
+            "24-72h": {
+              "p_r2": 0.4501,
+              "p_wx": 0.0008
+            }
+          },
+          "r2": 1,
+          "spur": 0,
+          "t": "2027-01-02T13:00:00+00:00",
+          "wx": 0
+        },
+        {
+          "acc": 0,
+          "badge": "R-2",
+          "pass": 0,
+          "preds": {
+            "0-24h": {
+              "p_r2": 0.5635,
+              "p_wx": 0.0009
+            },
+            "24-72h": {
+              "p_r2": 0.3388,
+              "p_wx": 0.0007
+            }
+          },
+          "r2": 1,
+          "spur": 0,
+          "t": "2027-01-02T14:00:00+00:00",
+          "wx": 0
+        },
+        {
+          "acc": 0,
+          "badge": "R-2",
+          "pass": 0,
+          "preds": {
+            "0-24h": {
+              "p_r2": 0.7228,
+              "p_wx": 0.0009
+            },
+            "24-72h": {
+              "p_r2": 0.2887,
+              "p_wx": 0.0007
+            }
+          },
+          "r2": 1,
+          "spur": 0,
+          "t": "2027-01-02T15:00:00+00:00",
+          "wx": 0
+        },
+        {
+          "acc": 0,
+          "badge": "R-2",
+          "pass": 0,
+          "preds": {
+            "0-24h": {
+              "p_r2": 0.6592,
+              "p_wx": 0.0007
+            },
+            "24-72h": {
+              "p_r2": 0.2026,
+              "p_wx": 0.0007
+            }
+          },
+          "r2": 1,
+          "spur": 0,
+          "t": "2027-01-02T16:00:00+00:00",
+          "wx": 0
         }
       ],
       "route": "US-50",
-      "snapshots_archived": 11,
-      "verified_hours_total": 226
+      "snapshots_archived": 12,
+      "verified_hours_total": 233
     }
   },
-  "generated_at_utc": "2027-01-02T09:37:28.793071+00:00",
+  "generated_at_utc": "2027-01-02T16:37:03.716513+00:00",
   "lead_buckets": [
     "0-24h",
     "24-72h",
