@@ -1757,7 +1757,7 @@ function renderHistoricalDelays(route, c) {
   const overallStats = hd.overall;
   const focusStats = isAvy && avyStats ? avyStats : overallStats;
 
-  setText("historical-delay-title", `${route} Historical Opening Delay`);
+  setText("historical-delay-title", "Historical Opening Delay");
   setText(
     "historical-delay-subtitle",
     `Reopening durations from 16 winters of Caltrans pass logs (2010–2027, ${Number(hd.total_recorded_events || 0).toLocaleString()} events analyzed).`
