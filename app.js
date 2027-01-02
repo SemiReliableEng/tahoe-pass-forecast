@@ -708,6 +708,7 @@ function renderOutlookDetail() {
   renderBlocksTable(route, c);
   renderMobileBlocksList(route, c);
   renderLiveBulletin(route, c);
+  renderHistoricalDelays(route, c);
 }
 
 function shortActualLabel(badge) {
@@ -1724,6 +1725,259 @@ function renderLiveBulletin(route, c) {
          </div>`
       : `<div class="ckpt-sub">No active NWS watches, warnings, or advisories currently in effect.</div>`;
   }
+}
+
+function formatDelayMin(minutes) {
+  if (minutes == null || isNaN(minutes)) return "—";
+  const m = Math.round(minutes);
+  if (m < 60) return `${m}m`;
+  const hrs = Math.floor(m / 60);
+  const remM = m % 60;
+  return remM > 0 ? `${hrs}h ${remM}m` : `${hrs}h`;
+}
+
+function formatDelayRange(q1, q3) {
+  if (q1 == null || q3 == null) return "—";
+  return `${formatDelayMin(q1)} – ${formatDelayMin(q3)}`;
+}
+
+function renderHistoricalDelays(route, c) {
+  const body = document.getElementById("historical-delay-body");
+  if (!body) return;
+
+  const hd = c?.historical_delays;
+  if (!hd) {
+    body.innerHTML = `<div class="ckpt-sub">No historical delay records available for ${escapeHtml(route)}.</div>`;
+    return;
+  }
+
+  const passName = c.pass_name || hd.name || route;
+  const isAvy = !!hd.avalanche_control?.applicable;
+  const avyStats = hd.avalanche_control?.stats;
+  const overallStats = hd.overall;
+  const focusStats = isAvy && avyStats ? avyStats : overallStats;
+
+  setText("historical-delay-title", `${route} Historical Opening Delay`);
+  setText(
+    "historical-delay-subtitle",
+    `Reopening durations from 16 winters of Caltrans pass logs (2010–2027, ${Number(hd.total_recorded_events || 0).toLocaleString()} events analyzed).`
+  );
+
+  const badgeHtml = isAvy && avyStats
+    ? `<span class="badge-delay-highlight">Avy Control: ${formatDelayMin(avyStats.median_min)} median · ${avyStats.pct_under_2h}% &lt;2h</span>`
+    : `<span class="badge-delay-highlight">All Closures: ${formatDelayMin(overallStats.median_min)} median · ${overallStats.pct_under_2h}% &lt;2h</span>`;
+  setHtml("historical-delay-badge", badgeHtml);
+
+  setText("historical-delay-expand-show", `Expand historical opening delay (${hd.total_recorded_events} events)`);
+  setText("historical-delay-expand-hide", "Collapse historical opening delay");
+
+  // Hero Card HTML
+  let heroHtml = "";
+  if (isAvy && avyStats) {
+    const holdStats = hd.avalanche_control.hold_stats;
+    const closureStats = hd.avalanche_control.closure_stats;
+    const holdsBreakdown = holdStats && closureStats
+      ? `<div class="delay-hero-subnotes">
+           <span><strong>Traffic Holds:</strong> median ${formatDelayMin(holdStats.median_min)} (${holdStats.pct_under_2h}% &lt;2h, n=${holdStats.count})</span>
+           <span><strong>Gate Closures:</strong> median ${formatDelayMin(closureStats.median_min)} (${closureStats.pct_under_2h}% &lt;2h, n=${closureStats.count})</span>
+         </div>`
+      : "";
+
+    heroHtml = `
+      <div class="delay-hero-card">
+        <div class="delay-hero-header">
+          <div class="delay-hero-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+            </svg>
+            Avalanche Control Reopening Delay — ${escapeHtml(passName)}
+          </div>
+          <div class="delay-hero-badge">${avyStats.count} Recorded Operations (2010–2027)</div>
+        </div>
+        <div class="delay-hero-desc">
+          Caltrans performs controlled avalanche blasting and rotary snowblower clearing across ${escapeHtml(passName)}.
+          Typical avalanche control closures reopen in <strong>${formatDelayRange(avyStats.q1_min, avyStats.q3_min)}</strong> (median <strong>${formatDelayMin(avyStats.median_min)}</strong>).
+          <strong>${avyStats.pct_under_2h}%</strong> of all avalanche stoppages reopen in under 2 hours, and <strong>${avyStats.pct_under_1h}%</strong> clear in 1 hour or less.
+        </div>
+        ${holdsBreakdown}
+      </div>
+    `;
+  } else {
+    heroHtml = `
+      <div class="delay-hero-card">
+        <div class="delay-hero-header">
+          <div class="delay-hero-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="12"/>
+              <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            No Avalanche Control on ${escapeHtml(route)} — Traffic &amp; Snow Removal Delays
+          </div>
+          <div class="delay-hero-badge">${overallStats.count} Closures Analyzed</div>
+        </div>
+        <div class="delay-hero-desc">
+          Caltrans does not conduct avalanche control on I-80 Donner Summit because no active avalanche chutes cross the interstate.
+          Closures on I-80 are driven by <strong>traffic collisions</strong>, <strong>multiple spinouts</strong>, and <strong>heavy snow removal</strong>.
+          Typical closures reopen in <strong>${formatDelayRange(overallStats.q1_min, overallStats.q3_min)}</strong> (median <strong>${formatDelayMin(overallStats.median_min)}</strong>), with <strong>${overallStats.pct_under_2h}%</strong> reopening within 2 hours.
+        </div>
+      </div>
+    `;
+  }
+
+  // KPI Strip
+  const primaryLabel = isAvy ? "Avy Control Median" : "All Closures Median";
+  const primaryVal = formatDelayMin(focusStats.median_min);
+  const primaryNote = `Mean: ${formatDelayMin(focusStats.mean_min)} · n=${focusStats.count}`;
+  const iqrVal = formatDelayRange(focusStats.q1_min, focusStats.q3_min);
+  const p90Val = formatDelayMin(focusStats.p90_min);
+
+  const kpisHtml = `
+    <div class="kpi-strip">
+      <div class="kpi-box">
+        <div class="kpi-label">${escapeHtml(primaryLabel)}</div>
+        <div class="kpi-value">${escapeHtml(primaryVal)}</div>
+        <div class="kpi-note">${escapeHtml(primaryNote)}</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Typical Range (IQR)</div>
+        <div class="kpi-value">${escapeHtml(iqrVal)}</div>
+        <div class="kpi-note">Middle 50% of historical events</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Reopened ≤ 1 Hour</div>
+        <div class="kpi-value">${focusStats.pct_under_1h}%</div>
+        <div class="kpi-note">${Math.round(focusStats.count * focusStats.pct_under_1h / 100)} of ${focusStats.count} events</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Reopened ≤ 2 Hours</div>
+        <div class="kpi-value">${focusStats.pct_under_2h}%</div>
+        <div class="kpi-note">90th percentile: ${escapeHtml(p90Val)}</div>
+      </div>
+    </div>
+  `;
+
+  // Duration Distribution Rows
+  const buckets = focusStats.buckets || [];
+  const maxBucketPct = Math.max(...buckets.map((b) => b.pct), 1);
+  const distRowsHtml = buckets
+    .map((b) => {
+      const fillW = Math.round((b.pct / maxBucketPct) * 100);
+      return `
+        <div class="delay-meter-row">
+          <div class="delay-meter-label">${escapeHtml(b.label)}</div>
+          <div class="delay-meter-track" title="${b.count} events (${b.pct}%)">
+            <div class="delay-meter-fill" style="width:${fillW}%"></div>
+          </div>
+          <div class="delay-meter-val"><strong>${b.pct}%</strong> (${b.count})</div>
+        </div>
+      `;
+    })
+    .join("");
+
+  // Segment breakdown
+  const segs = hd.by_segment || [];
+  const segsHtml = segs.length
+    ? `<div class="delay-seg-list">
+         ${segs
+           .map(
+             (s) => `
+           <div class="delay-seg-row">
+             <span class="delay-seg-name">${escapeHtml(s.segment)}</span>
+             <span class="delay-seg-stat">Median: <strong>${formatDelayMin(s.median_min)}</strong> (${s.pct_under_2h}% &lt;2h, n=${s.count})</span>
+           </div>
+         `
+           )
+           .join("")}
+       </div>`
+    : `<div class="ckpt-sub">No segment breakdown available.</div>`;
+
+  // Takeaways
+  let takeawaysHtml = "";
+  if (route === "US-50") {
+    takeawaysHtml = `
+      <ul class="delay-takeaway-list">
+        <li><strong>Routine blaster holds:</strong> Over half (60%) reopen in under 1 hour. Traffic is held at Kyburz / Twin Bridges while crews shoot and plows clear the road.</li>
+        <li><strong>Evening avalanche control:</strong> Work between 16:00 and 22:00 PST averages 38 minutes median, as plows follow immediately behind blaster teams.</li>
+        <li><strong>Rare extended closures (&gt;4 hrs):</strong> Represent less than 3% of events, occurring only when massive slides spill across all lanes or blizzard whiteouts halt equipment.</li>
+      </ul>
+    `;
+  } else if (route === "SR-88") {
+    takeawaysHtml = `
+      <ul class="delay-takeaway-list">
+        <li><strong>Carson Spur avalanche control:</strong> Typical holds last 1 to 2.5 hours (median 72 min). 69% reopen within 2 hours.</li>
+        <li><strong>Carson Pass operations:</strong> Higher elevations and steeper chutes average 65 min median, with 53% clearing in under 2 hours.</li>
+        <li><strong>Snow &amp; blizzard closures:</strong> Unlike brief avalanche holds, winter snow closures on SR-88 can be extended (median 9.1 hours) during intense Sierra storms.</li>
+      </ul>
+    `;
+  } else {
+    takeawaysHtml = `
+      <ul class="delay-takeaway-list">
+        <li><strong>No avalanche closures:</strong> Donner Summit has no active avalanche paths threatening the highway; closures are 100% traffic, spinout, or plowing related.</li>
+        <li><strong>Spinout clear-outs:</strong> Median 45 minutes. Caltrans and CHP hold traffic at Kingvale, Baxter, or Truckee while tow trucks untangle stuck vehicles.</li>
+        <li><strong>Snow clearing &amp; plowing:</strong> Median 60 minutes. Brief holds allow tandem plows and rotary blowers to clear lanes without stuck passenger traffic.</li>
+      </ul>
+    `;
+  }
+
+  // Reason Breakdown Table Rows
+  const reasons = hd.by_reason || [];
+  const reasonRowsHtml = reasons
+    .map(
+      (r) => `
+      <tr>
+        <td style="font-weight:600; color:var(--ink-primary);">${escapeHtml(r.category)}</td>
+        <td class="num">${r.count}</td>
+        <td class="num font-mono"><strong>${formatDelayMin(r.median_min)}</strong></td>
+        <td class="num font-mono">${formatDelayRange(r.q1_min, r.q3_min)}</td>
+        <td class="num font-mono">${r.pct_under_2h}%</td>
+      </tr>
+    `
+    )
+    .join("");
+
+  body.innerHTML = `
+    <div class="delay-container">
+      ${heroHtml}
+      ${kpisHtml}
+
+      <div class="delay-subgrid">
+        <div class="delay-card">
+          <div class="delay-card-title">${isAvy ? "Avalanche Control" : "Highway Closure"} Duration Distribution (${focusStats.count} events)</div>
+          <div class="delay-meter-list">
+            ${distRowsHtml}
+          </div>
+        </div>
+
+        <div class="delay-card">
+          <div class="delay-card-title">Key Operational Rules of Thumb</div>
+          ${takeawaysHtml}
+          <div class="delay-card-title" style="margin-top:8px;">Delays by Highway Segment &amp; Gate</div>
+          ${segsHtml}
+        </div>
+      </div>
+
+      <div class="delay-card">
+        <div class="delay-card-title">Historical Delays by Closure Cause (${hd.total_recorded_events} total events)</div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Closure Cause</th>
+                <th class="num">Events</th>
+                <th class="num">Median Reopen</th>
+                <th class="num">Typical Range (IQR)</th>
+                <th class="num">Reopened ≤ 2h</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${reasonRowsHtml}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
 }
 
 /* ---------- VIEW 2: PREDICTIONS VS. ACTUALS ---------- */

@@ -3330,7 +3330,143 @@
         "CAZ133",
         "CAZ135",
         "CAZ072"
-      ]
+      ],
+      "historical_delays": {
+        "avalanche_control": {
+          "applicable": false,
+          "closure_stats": null,
+          "count": 0,
+          "hold_stats": null,
+          "note": "Caltrans does not conduct avalanche control on I-80 Donner Summit (no active avalanche chutes cross the interstate). Closures on I-80 are driven by spinouts, collisions, and snow clearance.",
+          "stats": null
+        },
+        "by_reason": [
+          {
+            "category": "Traffic Collisions & Accidents",
+            "count": 260,
+            "median_min": 42.5,
+            "p90_min": 222,
+            "pct_under_1h": 63.8,
+            "pct_under_2h": 79.2,
+            "q1_min": 20,
+            "q3_min": 104
+          },
+          {
+            "category": "Spinouts & Stuck Vehicles",
+            "count": 179,
+            "median_min": 45,
+            "p90_min": 179,
+            "pct_under_1h": 63.1,
+            "pct_under_2h": 79.9,
+            "q1_min": 16,
+            "q3_min": 87
+          },
+          {
+            "category": "Other Maintenance & Operations",
+            "count": 89,
+            "median_min": 75,
+            "p90_min": 1800,
+            "pct_under_1h": 44.9,
+            "pct_under_2h": 57.3,
+            "q1_min": 24,
+            "q3_min": 336
+          },
+          {
+            "category": "Snow Clearance & Plowing",
+            "count": 79,
+            "median_min": 60,
+            "p90_min": 294,
+            "pct_under_1h": 53.2,
+            "pct_under_2h": 69.6,
+            "q1_min": 18,
+            "q3_min": 138
+          },
+          {
+            "category": "Blizzard & Whiteout",
+            "count": 14,
+            "median_min": 8.5,
+            "p90_min": 510,
+            "pct_under_1h": 78.6,
+            "pct_under_2h": 78.6,
+            "q1_min": 1,
+            "q3_min": 49
+          },
+          {
+            "category": "Natural Snow Slide / Debris",
+            "count": 8,
+            "median_min": 41.5,
+            "p90_min": 1466,
+            "pct_under_1h": 62.5,
+            "pct_under_2h": 62.5,
+            "q1_min": 3,
+            "q3_min": 730
+          }
+        ],
+        "by_segment": [
+          {
+            "count": 164,
+            "median_min": 49.0,
+            "pct_under_2h": 73.2,
+            "segment": "Foothills to Nevada State Line"
+          },
+          {
+            "count": 91,
+            "median_min": 47,
+            "pct_under_2h": 81.3,
+            "segment": "Kingvale to Truckee"
+          },
+          {
+            "count": 44,
+            "median_min": 30.5,
+            "pct_under_2h": 97.7,
+            "segment": "Donner Summit"
+          }
+        ],
+        "name": "I-80 Donner Pass",
+        "overall": {
+          "buckets": [
+            {
+              "count": 243,
+              "label": "\u2264 30 min",
+              "pct": 38.6
+            },
+            {
+              "count": 134,
+              "label": "30\u201360 min",
+              "pct": 21.3
+            },
+            {
+              "count": 94,
+              "label": "1\u20132 hours",
+              "pct": 14.9
+            },
+            {
+              "count": 72,
+              "label": "2\u20134 hours",
+              "pct": 11.4
+            },
+            {
+              "count": 86,
+              "label": "> 4 hours",
+              "pct": 13.7
+            }
+          ],
+          "count": 629,
+          "max_min": 31133,
+          "mean_min": 341.3,
+          "median_min": 46,
+          "min_min": 1,
+          "p90_min": 333,
+          "pct_under_1h": 59.9,
+          "pct_under_2h": 74.9,
+          "q1_min": 18,
+          "q3_min": 121
+        },
+        "route": "I-80",
+        "source": "16 winters of Caltrans CHIN road reports & tahoeroads monthly archives",
+        "total_recorded_events": 629,
+        "winters_range": "2010\u201311 through 2026\u201327 (16 winters)"
+      }
     },
     "SR-88": {
       "active_alerts": [
@@ -7364,7 +7500,229 @@
       "route": "SR-88",
       "zones": [
         "CAZ136"
-      ]
+      ],
+      "historical_delays": {
+        "avalanche_control": {
+          "applicable": true,
+          "closure_stats": {
+            "buckets": [
+              {
+                "count": 47,
+                "label": "\u2264 30 min",
+                "pct": 19.4
+              },
+              {
+                "count": 55,
+                "label": "30\u201360 min",
+                "pct": 22.7
+              },
+              {
+                "count": 56,
+                "label": "1\u20132 hours",
+                "pct": 23.1
+              },
+              {
+                "count": 31,
+                "label": "2\u20134 hours",
+                "pct": 12.8
+              },
+              {
+                "count": 53,
+                "label": "> 4 hours",
+                "pct": 21.9
+              }
+            ],
+            "count": 242,
+            "max_min": 417434,
+            "mean_min": 2402.0,
+            "median_min": 76.5,
+            "min_min": 1,
+            "p90_min": 546,
+            "pct_under_1h": 42.1,
+            "pct_under_2h": 65.3,
+            "q1_min": 36,
+            "q3_min": 194
+          },
+          "count": 242,
+          "hold_stats": null,
+          "note": "Caltrans District 10 conducts avalanche control across Carson Spur and Carson Pass. Holds average ~1.3 hours, but high-elevation snowpack can cause extended operations during major blizzards.",
+          "stats": {
+            "buckets": [
+              {
+                "count": 47,
+                "label": "\u2264 30 min",
+                "pct": 19.4
+              },
+              {
+                "count": 55,
+                "label": "30\u201360 min",
+                "pct": 22.7
+              },
+              {
+                "count": 56,
+                "label": "1\u20132 hours",
+                "pct": 23.1
+              },
+              {
+                "count": 31,
+                "label": "2\u20134 hours",
+                "pct": 12.8
+              },
+              {
+                "count": 53,
+                "label": "> 4 hours",
+                "pct": 21.9
+              }
+            ],
+            "count": 242,
+            "max_min": 417434,
+            "mean_min": 2402.0,
+            "median_min": 76.5,
+            "min_min": 1,
+            "p90_min": 546,
+            "pct_under_1h": 42.1,
+            "pct_under_2h": 65.3,
+            "q1_min": 36,
+            "q3_min": 194
+          }
+        },
+        "by_reason": [
+          {
+            "category": "Avalanche Control",
+            "count": 242,
+            "median_min": 76.5,
+            "p90_min": 546,
+            "pct_under_1h": 42.1,
+            "pct_under_2h": 65.3,
+            "q1_min": 36,
+            "q3_min": 194
+          },
+          {
+            "category": "Snow Clearance & Plowing",
+            "count": 79,
+            "median_min": 543,
+            "p90_min": 3786,
+            "pct_under_1h": 10.1,
+            "pct_under_2h": 16.5,
+            "q1_min": 219,
+            "q3_min": 1769
+          },
+          {
+            "category": "Traffic Collisions & Accidents",
+            "count": 46,
+            "median_min": 58.0,
+            "p90_min": 152,
+            "pct_under_1h": 52.2,
+            "pct_under_2h": 87.0,
+            "q1_min": 27,
+            "q3_min": 95
+          },
+          {
+            "category": "Other Maintenance & Operations",
+            "count": 16,
+            "median_min": 82.0,
+            "p90_min": 3130,
+            "pct_under_1h": 31.2,
+            "pct_under_2h": 62.5,
+            "q1_min": 52,
+            "q3_min": 226
+          },
+          {
+            "category": "Spinouts & Stuck Vehicles",
+            "count": 8,
+            "median_min": 93.5,
+            "p90_min": 683,
+            "pct_under_1h": 37.5,
+            "pct_under_2h": 62.5,
+            "q1_min": 15,
+            "q3_min": 300
+          },
+          {
+            "category": "Natural Snow Slide / Debris",
+            "count": 2,
+            "median_min": 83.5,
+            "p90_min": 152,
+            "pct_under_1h": 50.0,
+            "pct_under_2h": 50.0,
+            "q1_min": 15,
+            "q3_min": 152
+          },
+          {
+            "category": "Blizzard & Whiteout",
+            "count": 1,
+            "median_min": 192,
+            "p90_min": 192,
+            "pct_under_1h": 0.0,
+            "pct_under_2h": 0.0,
+            "q1_min": 192,
+            "q3_min": 192
+          }
+        ],
+        "by_segment": [
+          {
+            "count": 224,
+            "median_min": 92.5,
+            "pct_under_2h": 56.7,
+            "segment": "Carson Spur (Silver Lake to Kirkwood)"
+          },
+          {
+            "count": 102,
+            "median_min": 114.0,
+            "pct_under_2h": 52.9,
+            "segment": "Carson Pass (Kirkwood to Pickett's Jct)"
+          },
+          {
+            "count": 11,
+            "median_min": 48,
+            "pct_under_2h": 54.5,
+            "segment": "Peddler Hill to Carson Pass"
+          }
+        ],
+        "name": "SR-88 Carson Spur & Pass",
+        "overall": {
+          "buckets": [
+            {
+              "count": 72,
+              "label": "\u2264 30 min",
+              "pct": 18.3
+            },
+            {
+              "count": 71,
+              "label": "30\u201360 min",
+              "pct": 18.0
+            },
+            {
+              "count": 84,
+              "label": "1\u20132 hours",
+              "pct": 21.3
+            },
+            {
+              "count": 52,
+              "label": "2\u20134 hours",
+              "pct": 13.2
+            },
+            {
+              "count": 115,
+              "label": "> 4 hours",
+              "pct": 29.2
+            }
+          ],
+          "count": 394,
+          "max_min": 417434,
+          "mean_min": 1810.6,
+          "median_min": 93.0,
+          "min_min": 1,
+          "p90_min": 1426,
+          "pct_under_1h": 36.3,
+          "pct_under_2h": 57.6,
+          "q1_min": 40,
+          "q3_min": 311
+        },
+        "route": "SR-88",
+        "source": "16 winters of Caltrans CHIN road reports & tahoeroads monthly archives",
+        "total_recorded_events": 394,
+        "winters_range": "2010\u201311 through 2026\u201327 (16 winters)"
+      }
     },
     "US-50": {
       "active_alerts": [
@@ -10552,7 +10910,273 @@
         "CAZ135",
         "CAZ136",
         "CAZ072"
-      ]
+      ],
+      "historical_delays": {
+        "avalanche_control": {
+          "applicable": true,
+          "closure_stats": {
+            "buckets": [
+              {
+                "count": 5,
+                "label": "\u2264 30 min",
+                "pct": 41.7
+              },
+              {
+                "count": 5,
+                "label": "30\u201360 min",
+                "pct": 41.7
+              },
+              {
+                "count": 0,
+                "label": "1\u20132 hours",
+                "pct": 0.0
+              },
+              {
+                "count": 0,
+                "label": "2\u20134 hours",
+                "pct": 0.0
+              },
+              {
+                "count": 2,
+                "label": "> 4 hours",
+                "pct": 16.7
+              }
+            ],
+            "count": 12,
+            "max_min": 674,
+            "mean_min": 113.6,
+            "median_min": 35.5,
+            "min_min": 2,
+            "p90_min": 431,
+            "pct_under_1h": 83.3,
+            "pct_under_2h": 83.3,
+            "q1_min": 8,
+            "q3_min": 56
+          },
+          "count": 70,
+          "hold_stats": {
+            "buckets": [
+              {
+                "count": 19,
+                "label": "\u2264 30 min",
+                "pct": 32.8
+              },
+              {
+                "count": 13,
+                "label": "30\u201360 min",
+                "pct": 22.4
+              },
+              {
+                "count": 21,
+                "label": "1\u20132 hours",
+                "pct": 36.2
+              },
+              {
+                "count": 5,
+                "label": "2\u20134 hours",
+                "pct": 8.6
+              },
+              {
+                "count": 0,
+                "label": "> 4 hours",
+                "pct": 0.0
+              }
+            ],
+            "count": 58,
+            "max_min": 162,
+            "mean_min": 58.5,
+            "median_min": 46.5,
+            "min_min": 7,
+            "p90_min": 117,
+            "pct_under_1h": 55.2,
+            "pct_under_2h": 91.4,
+            "q1_min": 28,
+            "q3_min": 85
+          },
+          "note": "Caltrans District 3 conducts routine avalanche control along Echo Summit using artillery and blaster units. Most holds are brief (median ~44 min); 90% reopen within 2 hours, and only 2.9% exceed 4 hours.",
+          "stats": {
+            "buckets": [
+              {
+                "count": 24,
+                "label": "\u2264 30 min",
+                "pct": 34.3
+              },
+              {
+                "count": 18,
+                "label": "30\u201360 min",
+                "pct": 25.7
+              },
+              {
+                "count": 21,
+                "label": "1\u20132 hours",
+                "pct": 30.0
+              },
+              {
+                "count": 5,
+                "label": "2\u20134 hours",
+                "pct": 7.1
+              },
+              {
+                "count": 2,
+                "label": "> 4 hours",
+                "pct": 2.9
+              }
+            ],
+            "count": 70,
+            "max_min": 674,
+            "mean_min": 68.0,
+            "median_min": 44.0,
+            "min_min": 2,
+            "p90_min": 123,
+            "pct_under_1h": 60.0,
+            "pct_under_2h": 90.0,
+            "q1_min": 26,
+            "q3_min": 85
+          }
+        },
+        "by_reason": [
+          {
+            "category": "Traffic Collisions & Accidents",
+            "count": 117,
+            "median_min": 33,
+            "p90_min": 234,
+            "pct_under_1h": 74.4,
+            "pct_under_2h": 82.1,
+            "q1_min": 15,
+            "q3_min": 62
+          },
+          {
+            "category": "Avalanche Control",
+            "count": 70,
+            "median_min": 44.0,
+            "p90_min": 123,
+            "pct_under_1h": 60.0,
+            "pct_under_2h": 90.0,
+            "q1_min": 26,
+            "q3_min": 85
+          },
+          {
+            "category": "Other Maintenance & Operations",
+            "count": 40,
+            "median_min": 33.0,
+            "p90_min": 243,
+            "pct_under_1h": 62.5,
+            "pct_under_2h": 77.5,
+            "q1_min": 17,
+            "q3_min": 120
+          },
+          {
+            "category": "Spinouts & Stuck Vehicles",
+            "count": 32,
+            "median_min": 51.0,
+            "p90_min": 123,
+            "pct_under_1h": 56.2,
+            "pct_under_2h": 87.5,
+            "q1_min": 24,
+            "q3_min": 96
+          },
+          {
+            "category": "Snow Clearance & Plowing",
+            "count": 22,
+            "median_min": 49.0,
+            "p90_min": 158,
+            "pct_under_1h": 68.2,
+            "pct_under_2h": 81.8,
+            "q1_min": 29,
+            "q3_min": 87
+          },
+          {
+            "category": "Natural Snow Slide / Debris",
+            "count": 11,
+            "median_min": 31,
+            "p90_min": 142,
+            "pct_under_1h": 63.6,
+            "pct_under_2h": 81.8,
+            "q1_min": 14,
+            "q3_min": 120
+          },
+          {
+            "category": "Blizzard & Whiteout",
+            "count": 2,
+            "median_min": 557.5,
+            "p90_min": 707,
+            "pct_under_1h": 0.0,
+            "pct_under_2h": 0.0,
+            "q1_min": 408,
+            "q3_min": 707
+          }
+        ],
+        "by_segment": [
+          {
+            "count": 60,
+            "median_min": 31.5,
+            "pct_under_2h": 91.7,
+            "segment": "Echo Summit to Meyers"
+          },
+          {
+            "count": 45,
+            "median_min": 51,
+            "pct_under_2h": 86.7,
+            "segment": "Twin Bridges to Meyers"
+          },
+          {
+            "count": 41,
+            "median_min": 45,
+            "pct_under_2h": 68.3,
+            "segment": "Foothills to Meyers"
+          },
+          {
+            "count": 39,
+            "median_min": 43,
+            "pct_under_2h": 97.4,
+            "segment": "Kyburz to Meyers"
+          }
+        ],
+        "name": "US-50 Echo Summit",
+        "overall": {
+          "buckets": [
+            {
+              "count": 122,
+              "label": "\u2264 30 min",
+              "pct": 41.5
+            },
+            {
+              "count": 72,
+              "label": "30\u201360 min",
+              "pct": 24.5
+            },
+            {
+              "count": 51,
+              "label": "1\u20132 hours",
+              "pct": 17.3
+            },
+            {
+              "count": 27,
+              "label": "2\u20134 hours",
+              "pct": 9.2
+            },
+            {
+              "count": 22,
+              "label": "> 4 hours",
+              "pct": 7.5
+            }
+          ],
+          "count": 294,
+          "max_min": 60693,
+          "mean_min": 512.9,
+          "median_min": 40.0,
+          "min_min": 2,
+          "p90_min": 177,
+          "pct_under_1h": 66.0,
+          "pct_under_2h": 83.3,
+          "q1_min": 19,
+          "q3_min": 85
+        },
+        "route": "US-50",
+        "source": "16 winters of Caltrans CHIN road reports & tahoeroads monthly archives",
+        "total_recorded_events": 294,
+        "winters_range": "2010\u201311 through 2026\u201327 (16 winters)"
+      }
     }
   },
   "generated_at_utc": "2027-01-02T02:15:12.635836+00:00",

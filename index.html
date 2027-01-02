@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=f1f53404">
+  <link rel="stylesheet" href="./styles.css?v=d3baab15">
 </head>
 <body>
   <header class="site-header">
@@ -180,6 +180,32 @@
           <div class="mobile-blocks-list" id="mobile-blocks-list"></div>
         </div>
       </details>
+
+      <details class="panel bulletin-panel" id="historical-delay-details">
+        <summary class="bulletin-summary">
+          <div class="bulletin-head">
+            <div class="bulletin-head-top">
+              <div>
+                <h2 class="panel-title bulletin-title" id="historical-delay-title">Historical Opening Delay</h2>
+                <p class="panel-subtitle" id="historical-delay-subtitle">Observed reopening durations from 16 winters of Caltrans pass reports (2010–2027).</p>
+              </div>
+              <div class="bulletin-counts" id="historical-delay-badge"></div>
+            </div>
+          </div>
+          <div class="bulletin-expand-bar" aria-hidden="true">
+            <span class="bulletin-expand-label">
+              <span class="toggle-show" id="historical-delay-expand-show">Expand historical opening delay</span>
+              <span class="toggle-hide" id="historical-delay-expand-hide">Collapse historical opening delay</span>
+            </span>
+            <span class="bulletin-expand-caret">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
+                <path d="M2.5 5.5L9 13L15.5 5.5H2.5Z"/>
+              </svg>
+            </span>
+          </div>
+        </summary>
+        <div class="blocks-body" id="historical-delay-body"></div>
+      </details>
     </section>
 
     <!-- VIEW 2: PREDICTIONS VS ACTUALS -->
@@ -290,6 +316,6 @@
     </div>
   </footer>
 
-  <script type="module" src="./app.js?v=83597a82"></script>
+  <script type="module" src="./app.js?v=2585ec47"></script>
 </body>
 </html>

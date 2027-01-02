@@ -2268,3 +2268,214 @@ a.ckpt-row:focus-visible {
     font-size: 1.16rem;
   }
 }
+
+/* Historical Opening Delay Section */
+.badge-delay-highlight {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-hairline);
+  letter-spacing: 0.02em;
+}
+
+.delay-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.delay-hero-card {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.delay-hero-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.delay-hero-title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.delay-hero-badge {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-inset);
+  color: var(--ink-secondary);
+  border: 1px solid var(--border-hairline);
+}
+
+.delay-hero-desc {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+.delay-hero-desc strong {
+  color: var(--ink-primary);
+}
+
+.delay-hero-subnotes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  padding-top: 6px;
+  border-top: 1px dashed var(--border-hairline);
+}
+
+.delay-hero-subnotes strong {
+  color: var(--ink-secondary);
+}
+
+.delay-subgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 860px) {
+  .delay-subgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.delay-card {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 15px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.delay-card-title {
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.delay-meter-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.delay-meter-row {
+  display: grid;
+  grid-template-columns: 85px 1fr 95px;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.8rem;
+}
+
+.delay-meter-label {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.delay-meter-track {
+  height: 8px;
+  background: var(--bg-inset);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  position: relative;
+  border: 1px solid var(--border-hairline);
+}
+
+.delay-meter-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--control-active-bg);
+  transition: width 200ms ease;
+}
+
+.delay-meter-val {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  text-align: right;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.delay-meter-val strong {
+  color: var(--ink-primary);
+}
+
+.delay-takeaway-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+  line-height: 1.55;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.delay-takeaway-list li strong {
+  color: var(--ink-primary);
+}
+
+.delay-seg-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.delay-seg-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  font-size: 0.79rem;
+}
+
+.delay-seg-name {
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.delay-seg-stat {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.delay-seg-stat strong {
+  color: var(--ink-primary);
+}
+
